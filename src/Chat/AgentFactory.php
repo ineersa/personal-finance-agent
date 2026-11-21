@@ -9,7 +9,7 @@ use App\Entity\ChatConversation;
 use App\Entity\User;
 use App\Finance\Sql\TenantSqlTool;
 use App\Repository\ChatConversationRepository;
-use Mcp\Client;
+use Mcp\Client\Client;
 use Mcp\Client\Transport\HttpTransport;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Symfony\AI\Agent\Agent;

@@ -1,0 +1,2 @@
+{% set exchange = chat_exchanges(messages)[user.id.toRfc4122]|default([]) %}
+<turbo-stream action="update" target="chat-reply-{{ conversation.id }}-{{ user.id }}"><template>{% include 'chat/_reply.html.twig' %}</template></turbo-stream>

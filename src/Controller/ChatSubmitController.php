@@ -8,6 +8,8 @@ use App\Chat\ChatAction;
 use App\Chat\ChatControl;
 use App\Chat\ChatModel;
 use App\Chat\ChatSelection;
+use App\Chat\ChatSteer;
+use App\Chat\ChatSteering;
 use App\Chat\ChatStop;
 use App\Chat\ChatUpdates;
 use App\Chat\ReasoningEffort;
@@ -123,11 +125,26 @@ final class ChatSubmitController extends AbstractController
     }
 
     #[Route('/home/chat/control', name: ChatControl::STATUS_ROUTE, methods: [Request::METHOD_GET])]
-    public function control(#[CurrentUser] User $user, Workspace $workspace, ChatControl $control, #[MapQueryString] ChatSelection $selection): JsonResponse
+    public function control(#[CurrentUser] User $user, Workspace $workspace, ChatControl $control, ChatSteering $steering, #[MapQueryString] ChatSelection $selection): JsonResponse
     {
         $conversation = $workspace->current($user, $selection->conversation) ?? throw $this->createNotFoundException();
+        $state = $control->state($conversation->id);
 
-        return $this->json($control->state($conversation->id), headers: ['Cache-Control' => 'no-store']);
+        return $this->json(null === $state ? null : [...$state, 'steering' => $steering->state($conversation->id, $state['turn'])], headers: ['Cache-Control' => 'no-store']);
+    }
+
+    #[Route('/home/chat/steer', name: ChatSteering::ROUTE, methods: [Request::METHOD_POST])]
+    #[IsCsrfTokenValid(ChatSteering::CSRF)]
+    public function steer(#[MapRequestPayload] ChatSteer $action, #[CurrentUser] User $user, Workspace $workspace, ChatSteering $steering): JsonResponse
+    {
+        $conversation = $workspace->current($user, $action->conversation) ?? throw $this->createNotFoundException();
+        try {
+            $steering->request($conversation->id, $action->turn, $action->text);
+        } catch (\DomainException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT, ['Cache-Control' => 'no-store']);
+        }
+
+        return $this->json($steering->state($conversation->id, $action->turn), headers: ['Cache-Control' => 'no-store']);
     }
 
     #[Route('/home/chat/stop', name: ChatControl::STOP_ROUTE, methods: [Request::METHOD_POST])]

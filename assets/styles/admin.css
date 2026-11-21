@@ -204,6 +204,11 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 .chat-markdown th, .chat-markdown td { padding: 8px 12px; border: 1px solid #353539; text-align: left; }
 .chat-markdown th { background: #222225; font-weight: 600; }
 .chat-commentary { margin: .75rem 0; color: #a2a2aa; font-size: .9rem; }
+.chat-steering { margin: 1.25rem 0; }
+.chat-steering p, .chat-steering-queued p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-steering-queued { margin: 1rem 0; padding: .5rem .75rem; border-left: 2px solid #657b70; color: #b6b6bd; font-size: .9rem; }
+.chat-steering-queued p { margin: .25rem 0 0; }
+.chat-steering-queued small { color: #a2a2aa; }
 .chat-reasoning { margin: .75rem 0; color: #a2a2aa; font-size: .85rem; }
 .chat-activity { margin-bottom: 18px; }
 .chat-activity > summary { display: inline-flex; align-items: center; gap: 10px; color: #a2a2aa; cursor: pointer; font-size: 12px; list-style: none; }

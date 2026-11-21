@@ -27,13 +27,13 @@
         "ineersa/symfony-ai-openai-chatgpt-platform": "^0.3.1",
         "league/commonmark": "^2.10",
         "league/flysystem-bundle": "^3.0",
-        "mcp/sdk": "^0.9",
+        "mcp/sdk": "^0.10",
         "nyholm/psr7": "^1.8",
         "revolt/event-loop": "^1.0",
-        "symfony/ai-agent": "~1.0.0@beta",
+        "symfony/ai-agent": "~1.0.0@dev",
         "symfony/ai-decision-platform": "~1.0.0@beta",
         "symfony/ai-doctrine-message-store": "~1.0.0@beta",
-        "symfony/ai-mcp-tool": "~1.0.0@beta",
+        "symfony/ai-mcp-tool": "~1.0.0@dev",
         "symfony/ai-open-responses-platform": "~1.0.0@beta",
         "symfony/ai-platform": "~1.0.0@beta",
         "symfony/ai-type-safe-platform": "~1.0.0@beta",
@@ -64,8 +64,69 @@
         "twig/twig": "^3.24"
     },
     "repositories": [
-        {"type": "vcs", "url": "https://github.com/ineersa/sqlite-queue", "only": ["ineersa/sqlite-queue"]},
-        {"type": "vcs", "url": "https://github.com/ineersa/amp-sqlite3", "only": ["fabpot/amphp-sqlite3"]}
+        {
+            "type": "package",
+            "package": {
+                "name": "symfony/ai-agent",
+                "version": "1.0.x-dev",
+                "description": "PHP library for building agentic applications (pinned Finance steering fork).",
+                "type": "library",
+                "license": "MIT",
+                "source": {
+                    "type": "git",
+                    "url": "https://github.com/ineersa/ai.git",
+                    "reference": "5ae1ccbbc3f54cdfc4da08934745085619bbae40"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://api.github.com/repos/ineersa/ai/zipball/5ae1ccbbc3f54cdfc4da08934745085619bbae40",
+                    "reference": "5ae1ccbbc3f54cdfc4da08934745085619bbae40"
+                },
+                "require": {
+                    "php": ">=8.2",
+                    "ext-fileinfo": "*",
+                    "phpdocumentor/reflection-docblock": "^5.4|^6.0",
+                    "phpstan/phpdoc-parser": "^2.1",
+                    "psr/log": "^3.0",
+                    "symfony/ai-platform": "^1.0",
+                    "symfony/clock": "^7.4|^8.0",
+                    "symfony/http-client": "^7.4|^8.0",
+                    "symfony/polyfill-php85": "^1.33",
+                    "symfony/property-access": "^7.4|^8.0",
+                    "symfony/property-info": "^7.4|^8.0",
+                    "symfony/serializer": "^7.4|^8.0",
+                    "symfony/type-info": "^7.4|^8.0",
+                    "symfony/uid": "^7.4|^8.0",
+                    "mcp/sdk": "^0.10",
+                    "symfony/service-contracts": "^2.5|^3"
+                },
+                "conflict": {
+                    "phpstan/phpstan": "2.2.x-dev || 2.3.x-dev"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "Symfony\\AI\\Agent\\": "src/"
+                    }
+                },
+                "replace": {
+                    "symfony/ai-mcp-tool": "self.version"
+                }
+            }
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/ineersa/sqlite-queue",
+            "only": [
+                "ineersa/sqlite-queue"
+            ]
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/ineersa/amp-sqlite3",
+            "only": [
+                "fabpot/amphp-sqlite3"
+            ]
+        }
     ],
     "config": {
         "allow-plugins": {

@@ -6,6 +6,8 @@
         </div>
     {% elseif message.role == roles.ToolCall %}
         {% set anchor = message.toolCall.id %}
+    {% elseif message.role == roles.User and message.metadata.get(constant('App\\Chat\\ChatSteering::TURN_METADATA')) == user.id.toRfc4122 %}
+        {% set anchor = message.id.toRfc4122 %}
     {% endif %}
 {% endfor %}
 {% if running and last and (last.role == roles.User or last.role == roles.ToolCall) %}
