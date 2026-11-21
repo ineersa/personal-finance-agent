@@ -12,6 +12,47 @@ use Symfony\AI\Agent\Execution\ExecutionStatus;
 
 final class ChatTest extends FinanceNetworkBrowserTest
 {
+    public function testSteerReplyAndReload(): void
+    {
+        $this->login();
+        $page = $this->page;
+        $page->goto($this->url.'/home/chat');
+        $page->getByLabel('Your message', ['exact' => true])->fill('Check my September 2026 purchases on the Maple Harbour Rewards Visa in CAD. Use my records to identify the biggest spending category, without a chart.');
+        $page->getByRole('button', ['name' => 'Send message', 'exact' => true])->click();
+        $page->waitForURL('**/home/chat?conversation=*');
+        $this->createdArtifactUrl = $page->url();
+        $page->getByRole('button', ['name' => 'Stop', 'exact' => true])->waitFor();
+        $instruction = 'Keep the final explanation to two sentences.';
+        $page->getByLabel('Your message', ['exact' => true])->fill($instruction);
+        $page->getByRole('button', ['name' => 'Steer', 'exact' => true])->click();
+        $steering = $page->locator('.chat-reply > .chat-steering')->filter(['hasText' => $instruction]);
+        $steering->waitFor(['state' => 'visible', 'timeout' => 120000]);
+        self::assertSame($instruction, $steering->locator('p')->textContent());
+        $page->locator('.chat-turn')->last()->locator('.chat-answer[data-chat-saved]')->waitFor(['timeout' => 120000]);
+        $page->getByRole('button', ['name' => 'Send message', 'exact' => true])->waitFor();
+        $page->getByText('Reply complete', ['exact' => true])->waitFor();
+        $context = <<<'JS'
+            element => !element.closest('details')
+                && Boolean(element.previousElementSibling?.previousElementSibling?.querySelector('.chat-tool-result'))
+                && Boolean(element.nextElementSibling?.nextElementSibling?.querySelector('.chat-answer'))
+            JS;
+        self::assertTrue($steering->isVisible());
+        self::assertTrue($steering->evaluate($context));
+        self::assertSame(0, $page->locator('[data-steering-queued]')->count());
+        self::assertSame('', $page->getByLabel('Your message', ['exact' => true])->inputValue());
+        self::assertSame(1, $page->locator('.chat-turn')->count());
+        self::assertFalse($page->getByRole('button', ['name' => 'Steer', 'exact' => true])->isVisible());
+        $page->reload();
+        $page->getByText('Reply complete', ['exact' => true])->waitFor();
+        self::assertSame(1, $page->locator('.chat-steering')->filter(['hasText' => $instruction])->count());
+        self::assertTrue($steering->isVisible());
+        self::assertSame($instruction, $steering->locator('p')->textContent());
+        self::assertTrue($steering->evaluate($context));
+        self::assertSame(1, $page->locator('.chat-turn')->count());
+        self::assertSame(0, $page->locator('.chat-error')->count());
+        $this->deleteCreatedChat();
+    }
+
     public function testStopReplyAndReload(): void
     {
         $this->login();

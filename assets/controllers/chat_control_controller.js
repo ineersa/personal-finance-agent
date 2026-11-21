@@ -3,10 +3,11 @@ import { Controller } from '@hotwired/stimulus';
 const STATUS = Object.freeze({ pending: 'pending', running: 'running', completed: 'completed', failed: 'failed', cancelled: 'cancelled' });
 const REFRESH_MILLISECONDS = 2000;
 const TERMINAL_EVENT = 'terminal';
+const STEERING_EVENT = 'steering';
 
 export default class extends Controller {
-    static targets = ['button'];
-    static values = { conversation: String, statusUrl: String, stopUrl: String, token: String };
+    static targets = ['button', 'steer', 'hint'];
+    static values = { conversation: String, statusUrl: String, stopUrl: String, token: String, steerUrl: String, steerToken: String };
 
     connect() {
         this.connected = true;
@@ -17,6 +18,7 @@ export default class extends Controller {
         this.connected = false;
         clearTimeout(this.timer);
         this.request?.abort();
+        this.steeringRequest?.abort();
     }
 
     buttonTargetConnected(button) {
@@ -62,6 +64,39 @@ export default class extends Controller {
         }
     }
 
+    async steer() {
+        const input = this.element.querySelector('[data-chat-view-target="input"]');
+        const text = input?.value;
+        if (!this.busy || !this.state?.turn || this.sendingSteering || this.pendingSteering || !text?.trim()) return;
+        this.sendingSteering = true;
+        this.steeringRequest = new AbortController();
+        this.render(this.state);
+        try {
+            const response = await fetch(this.steerUrlValue, {
+                method: 'POST',
+                body: new URLSearchParams({ conversation: this.conversationValue, turn: this.state.turn, text, _token: this.steerTokenValue }),
+                headers: { Accept: 'application/json' },
+                signal: this.steeringRequest.signal,
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Steering was not acknowledged. Your draft is retained.');
+            if (!this.connected) return;
+            if (input.value === text) {
+                input.value = '';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            this.render({ ...this.state, steering: result });
+        } catch (error) {
+            if (this.connected && error.name !== 'AbortError') this.notice(error.message);
+        } finally {
+            this.sendingSteering = false;
+            if (this.connected) {
+                this.render(this.state);
+                this.refresh();
+            }
+        }
+    }
+
     async refresh() {
         if (!this.connected || !this.conversationValue || this.refreshing) return;
         clearTimeout(this.timer);
@@ -96,6 +131,15 @@ export default class extends Controller {
         icon.setAttribute('aria-hidden', 'true');
         icon.textContent = this.busy ? '■' : '↑';
         this.buttonTarget.append(icon);
+        const instruction = state?.steering;
+        this.pendingSteering = Boolean(instruction && !instruction.applied && !document.getElementById(`chat-steering-${instruction.id}`));
+        this.renderSteering(instruction || this.unappliedSteering);
+        if (this.hasSteerTarget) {
+            this.steerTarget.hidden = !this.busy;
+            this.steerTarget.disabled = Boolean(!state?.turn || stopping || this.sendingSteering || this.pendingSteering);
+            this.steerTarget.textContent = 'Steer';
+        }
+        if (this.hasHintTarget) this.hintTarget.textContent = this.busy ? 'Steer after the next tool round · Shift+Enter for a new line' : 'Enter to send · Shift+Enter for a new line';
         if (!this.busy) {
             this.stopping = null;
             const waiting = this.element.querySelector('[data-chat-view-target="submission"]');
@@ -118,6 +162,60 @@ export default class extends Controller {
             this.timer = setTimeout(() => this.refresh(), REFRESH_MILLISECONDS);
         }
         if (wasBusy && !this.busy) this.dispatch(TERMINAL_EVENT);
+    }
+
+    renderSteering(instruction) {
+        const queued = this.element.querySelector('[data-steering-queued]');
+        if (!instruction || instruction.applied || document.getElementById(`chat-steering-${instruction.id}`)) {
+            queued?.remove();
+            this.unappliedSteering = null;
+            if (instruction?.applied && !document.getElementById(`chat-steering-${instruction.id}`) && this.syncedSteering !== instruction.id) {
+                this.syncedSteering = instruction.id;
+                this.dispatch(STEERING_EVENT);
+            }
+            return;
+        }
+        this.unappliedSteering = { ...instruction, turn: instruction.turn || this.state?.turn };
+        const active = this.busy && this.unappliedSteering.turn === this.state?.turn;
+        const input = this.element.querySelector('[data-chat-view-target="input"]');
+        if (!active && this.restoredSteering === instruction.id) {
+            queued?.remove();
+            return;
+        }
+        if (!active && input && !input.value.trim()) {
+            this.restoreSteering();
+            queued?.remove();
+            return;
+        }
+        const reply = document.getElementById(`chat-reply-${this.conversationValue}-${this.unappliedSteering.turn}`);
+        const container = reply || this.element.querySelector('[data-controller~="chat-model"]');
+        if (!container) return;
+        const quote = queued || document.createElement('blockquote');
+        quote.dataset.steeringQueued = instruction.id;
+        quote.className = 'chat-steering-queued';
+        const label = document.createElement('small');
+        label.textContent = active ? 'Queued for the next tool round' : 'Not sent';
+        const text = document.createElement('p');
+        text.textContent = instruction.text;
+        quote.replaceChildren(label, text);
+        if (!active) {
+            const restore = document.createElement('button');
+            restore.type = 'button';
+            restore.textContent = 'Add to draft';
+            restore.dataset.action = 'chat-control#restoreSteering';
+            quote.append(restore);
+        }
+        container.append(quote);
+    }
+
+    restoreSteering() {
+        const input = this.element.querySelector('[data-chat-view-target="input"]');
+        const instruction = this.unappliedSteering;
+        if (!input || !instruction) return;
+        input.value = input.value ? `${input.value}\n\n${instruction.text}` : instruction.text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        this.restoredSteering = instruction.id;
+        this.element.querySelector('[data-steering-queued]')?.remove();
     }
 
     notice(message) {

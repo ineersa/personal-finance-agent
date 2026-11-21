@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Chat\ChartToolset;
+use App\Chat\ChatSteering;
 use App\Chat\ExplicitToolErrors;
 use App\Finance\Sql\TenantSqlTool;
 use Symfony\AI\Agent\Toolbox\ToolResult;
@@ -28,6 +29,7 @@ final class ChatExtension extends AbstractExtension
     {
         return [
             new TwigFunction('chat_exchanges', $this->exchanges(...)),
+            new TwigFunction('chat_segments', $this->segments(...)),
             new TwigFunction('chat_tool_label', $this->toolLabel(...)),
             new TwigFunction('chat_tool_error', $this->toolError(...)),
         ];
@@ -74,6 +76,27 @@ final class ChatExtension extends AbstractExtension
         ];
     }
 
+    /** @param list<MessageInterface> $exchange
+     * @return list<list<MessageInterface>>
+     */
+    public function segments(array $exchange): array
+    {
+        $segments = [];
+        $segment = [];
+        foreach ($exchange as $message) {
+            if ($message instanceof UserMessage && null !== $message->getMetadata()->get(ChatSteering::TURN_METADATA) && [] !== $segment) {
+                $segments[] = $segment;
+                $segment = [];
+            }
+            $segment[] = $message;
+        }
+        if ([] !== $segment) {
+            $segments[] = $segment;
+        }
+
+        return $segments;
+    }
+
     /** Groups native objects only; the first user message is the private finance context.
      * @return array<string, list<MessageInterface>>
      */
@@ -88,7 +111,10 @@ final class ChatExtension extends AbstractExtension
                     $context = false;
                     continue;
                 }
-                $user = $message->getId()->toRfc4122();
+                // Steering belongs to the currently running exchange, not a new queued turn.
+                if (null === $user || $message->getMetadata()->get(ChatSteering::TURN_METADATA) !== $user) {
+                    $user = $message->getId()->toRfc4122();
+                }
             }
             if (null !== $user) {
                 $exchanges[$user][] = $message;
