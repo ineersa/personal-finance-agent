@@ -1,4 +1,6 @@
 # Local production-mode demo. Always select both Compose files explicitly.
+# Temporary by default: nothing restarts with Docker. A permanent deployment opts in with
+# FINANCE_RESTART_POLICY=unless-stopped in its private environment file.
 x-demo-environment: &demo-environment
   APP_ENV: prod
   APP_DEBUG: "0"
@@ -14,7 +16,7 @@ x-demo-environment: &demo-environment
 
 x-demo-runtime: &demo-runtime
   image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-php:prod"
-  restart: unless-stopped
+  restart: "${FINANCE_RESTART_POLICY:-no}"
   init: true
   env_file:
     - path: ${DEMO_ENV_FILE:-.env.prod.local}
@@ -44,7 +46,7 @@ services:
 
   broker:
     image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-php:prod"
-    restart: unless-stopped
+    restart: "${FINANCE_RESTART_POLICY:-no}"
     init: true
     env_file:
       - path: ${DEMO_ENV_FILE:-.env.prod.local}
@@ -61,7 +63,7 @@ services:
 
   worker:
     <<: *demo-runtime
-    command: ['php', 'bin/console', 'app:messenger:consume', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:
@@ -74,8 +76,11 @@ services:
 
   mercure:
     profiles: !reset []
+    restart: "${FINANCE_RESTART_POLICY:-no}"
     environment:
+      # In-memory only: saved state is the source of truth, so chat updates are never written to disk.
       MERCURE_EXTRA_DIRECTIVES: |
+        transport local
         cookie_name mercure_access_token
       GLOBAL_OPTIONS: |
         servers {
@@ -83,10 +88,10 @@ services:
         }
 
   charts:
-    restart: unless-stopped
+    restart: "${FINANCE_RESTART_POLICY:-no}"
 
   markitdown:
-    restart: unless-stopped
+    restart: "${FINANCE_RESTART_POLICY:-no}"
 
   # Explicitly invoked only during first setup; no source/vendor bind mounts.
   demo-setup:

@@ -61,10 +61,9 @@ services:
       - chart_output:/chart-output
       - statement_staging:/statement-staging
     networks: [default, conversion]
-    command: ['php', 'bin/console', 'app:messenger:consume', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
-    restart: unless-stopped
     depends_on:
       broker:
         condition: service_healthy
@@ -74,7 +73,9 @@ services:
     profiles: !reset []
     ports: !reset []
     environment:
+      # In-memory only: saved state is the source of truth, so chat updates are never written to disk.
       MERCURE_EXTRA_DIRECTIVES: |
+        transport local
         cookie_name mercure_access_token
         heartbeat 2s
       GLOBAL_OPTIONS: |

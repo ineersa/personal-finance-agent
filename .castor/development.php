@@ -212,7 +212,8 @@ function developmentStack(string $mode, string $action): int
 {
     $exit = report($mode.':stack:'.$action, ['docker', 'compose', $action], runtime: false, operation: static function () use ($mode, $action): int {
         if ('status' === $action) {
-            stackRun($mode, ['ps', '--format=json']);
+            // Include exited services: a failed worker or broker stays down until the next stack:up.
+            stackRun($mode, ['ps', '--all', '--format=json']);
             echo stackUrl($mode)."\n";
             echo 'ChatGPT callback: http://127.0.0.1:'.stackEnvironment($mode)['CHATGPT_CALLBACK_PORT']."/auth/callback\n";
 
@@ -271,7 +272,7 @@ function developmentStack(string $mode, string $action): int
                 stackRun($mode, ['up', '-d', '--wait']);
                 $routes[$hostname] = stackProject($mode).':8080';
             } else {
-                stackRun($mode, ['down']);
+                stackRun($mode, ['down', '--remove-orphans']);
                 unset($routes[$hostname]);
             }
             writeProxyConfig($state, $routes);

@@ -260,7 +260,7 @@ function aggregate(string $task, array $tasks): int
 #[AsTask(namespace: 'qa', name: 'static')]
 function qaStatic(): int
 {
-    return aggregate('qa:static', ['composer:validate' => composerValidate(...), 'cs:check' => csCheck(...), 'phpstan' => phpstan(...), 'lsp:check' => lspCheck(...)]);
+    return aggregate('qa:static', ['composer:validate' => composerValidate(...), 'cs:check' => csCheck(...), 'phpstan' => phpstan(...), 'compose:check' => composeCheck(...), 'lsp:check' => lspCheck(...)]);
 }
 
 #[AsTask(namespace: '', name: 'check', description: 'Run static checks and headless browser tests; --headed requires an owner request.')]
