@@ -19,6 +19,8 @@ Castor registers exact hostname-to-container routes in the repository's common G
 
 Normal stack stop uses Compose `down` without `--volumes` to remove only the current stack's containers and private networks and unregister its route. Named volumes, bind-mounted data, the shared proxy and its external network, and other stacks remain intact. No global prune runs. The existing `dev:stack:stop` and `browser:stack:stop` command names are retained. Normal explicit proxy stop refuses while any routes remain registered; only the authorized upgrade option described below bypasses that restriction. Stop owned stacks before removing their worktrees. A private development secret is generated only if `.env.local` does not exist.
 
+Amended 2026-12-21: development and browser services have no Docker restart policy. Docker applies policies after a daemon restart without honoring `depends_on`, which left workers crash-looping against a stopped broker. `docker/worker.sh` restarts the Messenger worker inside its container after a clean exit, as Symfony expects of a process manager; a failure ends the container. `on-failure` was rejected because the worker's hourly limit is a clean exit. The static gate checks the merged policies.
+
 Host browsers use localhost hostname handling. Container browser checks use Chromium's native hostname resolver rules targeting the inspected proxy address; host resolution is not evidence of container DNS behavior. The saved direct-network routing scenario runs separately from the self-contained intercepted-browser suite.
 
 ## Alternatives considered

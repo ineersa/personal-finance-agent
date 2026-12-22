@@ -22,7 +22,7 @@ services:
       - .:/app:ro
       - ./var/browser-live:/app/var
   worker:
-    command: ['php', 'bin/console', 'app:messenger:consume', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     environment:
       APP_ENV: test
       APP_DEBUG: '1'
@@ -34,3 +34,15 @@ services:
       - .:/app:ro
       - ./var/browser-live:/app/var
       - chart_output:/chart-output
+  mercure:
+    environment:
+      # Synthetic data only. Unpaced replayed replies finish before the Stop journey can act on the
+      # faster in-memory hub, so this test stack alone keeps the on-disk transport, bounded.
+      MERCURE_EXTRA_DIRECTIVES: |
+        cookie_name mercure_access_token
+        heartbeat 2s
+        transport bolt {
+          path /data/caddy/mercure.db
+          size 1000
+          cleanup_frequency 0.3
+        }

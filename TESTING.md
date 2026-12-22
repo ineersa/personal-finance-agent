@@ -180,7 +180,7 @@ the application's owned deletion actions, never broad directory cleanup.
 
 For owner walkthroughs and free-form chat testing, use the task checkout's normal development stack: `vendor/bin/castor dev:stack:up`, then share its printed URL (without `.browser.`). It uses the real provider services, not test cassettes. Keep its task-owned storage and native ChatGPT connection separate from the automated-test stack; the owner connects ChatGPT through the UI. Never copy credentials between stacks or enable cassette recording just to provide a manual preview.
 
-After changing worker code or streamed templates, warm this checkout's dev cache with `vendor/bin/castor dev:cache:warmup`, then request native graceful worker refresh with `vendor/bin/castor app:console -- messenger:stop-workers --env=dev`. Messenger requests a clean exit and the configured process manager restarts the worker; verify the checkout-scoped `dev:stack:status` report rather than treating the cache-signal acknowledgement as restart proof. Do not force-stop an owner's in-flight generation or restart unrelated stacks.
+After changing worker code or streamed templates, warm this checkout's dev cache with `vendor/bin/castor dev:cache:warmup`, then request native graceful worker refresh with `vendor/bin/castor app:console -- messenger:stop-workers --env=dev`. Messenger requests a clean exit and `docker/worker.sh` starts a fresh worker in the same container; verify the checkout-scoped `dev:stack:status` report rather than treating the cache-signal acknowledgement as restart proof. Do not force-stop an owner's in-flight generation or restart unrelated stacks.
 
 ## Isolated live stack
 
@@ -247,6 +247,30 @@ vendor/bin/castor browser:stack:stop
 ```
 
 `browser:stack:stop` runs Compose `down` without `--volumes`, removing this stack's containers and private networks and unregistering its route. Named volumes and bind-mounted storage (including `var/browser-live`) remain intact, as do the shared proxy, its external network, and other stacks. It does not run a global prune or reset test data.
+
+### Container restarts and orphaned stacks
+
+Development, browser and demo containers have no Docker restart policy, so they stay down after a daemon or machine restart. `docker/worker.sh` replaces the worker after its hourly limit or `messenger:stop-workers`. A worker failure, such as an unreachable broker, stops its container instead of looping. `stack:status` lists stopped services; run `stack:up` to start them again. `vendor/bin/castor compose:check`, part of `qa:static`, verifies the merged policies.
+
+A permanent deployment sets `FINANCE_RESTART_POLICY=unless-stopped` in its private environment file.
+
+If `stack:up` reports that the broker exited after a crash or power loss, a leftover `broker.sock` may be blocking it. Follow the [stale endpoint procedure](vendor/ineersa/sqlite-queue/docs/operations.md#recover-a-stale-endpoint); never delete the socket while a broker is running.
+
+Changing Compose files does not update existing containers. List this repository's containers with their policy and source directory:
+
+```sh
+docker ps --all --quiet --filter label=com.docker.compose.project | xargs docker inspect --format \
+  '{{index .Config.Labels "com.docker.compose.project"}} {{.HostConfig.RestartPolicy.Name}} {{.State.Status}} {{index .Config.Labels "com.docker.compose.project.working_dir"}}' \
+  | grep personal-finance-agent | sort -u
+```
+
+If the source directory still exists, run its `browser:stack:stop` and `dev:stack:stop`. If it is gone, confirm the project is not a preview someone still uses, then remove its containers and private networks by exact name:
+
+```sh
+docker compose --project-name EXACT_PROJECT_NAME down
+```
+
+Do not add `--volumes`: demo databases, statements and credentials live there. Do not use prune commands or name patterns.
 
 ### Chart panel validation
 

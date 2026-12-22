@@ -14,7 +14,7 @@ The re-search prototype demonstrates worker-driven Symfony AI streaming through 
 - Use Symfony AI for model streaming and Mercure for delivering live updates to the browser.
 - Run long-running chat generation in Messenger handlers rather than tying generation to the browser's streaming HTTP request.
 - Use authenticated, private Mercure subscriptions. Check the current user's ownership of the conversation or generation before granting access to its topic.
-- Persist conversation messages, generation status, and completed inline chat output independently of live delivery. Reconstruct the interface from authorized persisted state after a reload or reconnect; hub history is not the source of truth.
+- Persist conversation messages, generation status, and completed inline chat output independently of live delivery. Reconstruct the interface from authorized persisted state after a reload or reconnect; hub history is not the source of truth. Amended 2026-12-21: the hub uses its in-memory `local` transport, which keeps no history, instead of the default on-disk Bolt store. The browser-test stack alone keeps a bounded Bolt store: its unpaced replayed replies otherwise finish before the Stop journey can act.
 - Use Symfony UX and browser-side behavior to display streamed text, status, and completed results. Keep model-stream handling, event delivery, and rendering separate.
 - Keep database transactions short. Do not hold a write transaction while waiting for model output or publishing to the hub.
 

@@ -31,7 +31,7 @@ Open **http://127.0.0.1:8080/** and log in with **demo@test.com / demo**. Connec
 
 Jev is the default Decision API. To use another compatible provider, change `JEV_BASE_URL`, `JEV_MODEL` and `JEV_API_KEY` in the private `.env.prod.local` file.
 
-Use `make stop`, `make start` or `make restart`; your data is kept. `make help` lists commands. Run `make` again to rebuild and update the demo without reloading sample data.
+Use `make stop`, `make start` or `make restart`; your data is kept. The demo does not start by itself after a reboot; run `make start`. `make help` lists commands. Run `make` again to rebuild and update the demo without reloading sample data.
 
 **Use sample data only and keep the demo local.** Statement content is sent to your Decision API provider; chat context is sent to ChatGPT.
 
