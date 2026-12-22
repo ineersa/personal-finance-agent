@@ -19,7 +19,7 @@ final readonly class XlsxParser
     /** @return list<ParsedTransactionDTO> */
     public function parse(#[\SensitiveParameter] string $content, string $currency, InstrumentKind $instrument): array
     {
-        if ('' === $content || \strlen($content) > DocumentConverter::MAX_INPUT_BYTES) {
+        if ('' === $content || \strlen($content) > StatementUpload::MAX_INPUT_BYTES) {
             throw new ImportException('Supply a non-empty XLSX workbook of at most 10 MiB.');
         }
         $file = tmpfile();
@@ -57,7 +57,7 @@ final readonly class XlsxParser
                             throw new ImportException('The workbook contains invalid cell text.');
                         }
                         $bytes += \strlen($text) + 1;
-                        if ($bytes > DocumentConverter::MAX_INPUT_BYTES) {
+                        if ($bytes > StatementUpload::MAX_INPUT_BYTES) {
                             throw new ImportException('The decoded workbook exceeds the 10 MiB tabular input limit.');
                         }
                         $values[] = $text;

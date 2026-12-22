@@ -17,6 +17,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
 
 final readonly class StatementUpload
 {
+    public const int MAX_INPUT_BYTES = 10 * 1024 * 1024;
+
     public function __construct(private StatementStorage $storage, private EntityManagerInterface $entityManager, private MessageBusInterface $bus, private StatementRepository $statements)
     {
     }
@@ -30,7 +32,7 @@ final readonly class StatementUpload
             throw new ImportException('Set the source currency before uploading a statement.');
         }
         $format = StatementFormat::tryFrom(strtolower($file->getClientOriginalExtension()));
-        if (!$file->isValid() || $file->getSize() <= 0 || $file->getSize() > DocumentConverter::MAX_INPUT_BYTES || null === $format || !\in_array($file->getMimeType(), $format->mediaTypes(), true)) {
+        if (!$file->isValid() || $file->getSize() <= 0 || $file->getSize() > self::MAX_INPUT_BYTES || null === $format || !\in_array($file->getMimeType(), $format->mediaTypes(), true)) {
             throw new ImportException('Upload a non-empty PDF, XLSX or CSV of at most 10 MiB.');
         }
         if (StatementFormat::Pdf === $format && null === $owner->getChatGptIdentity()) {

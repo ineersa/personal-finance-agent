@@ -67,7 +67,7 @@ Validation results and owner walkthrough acceptance belong on the current GitHub
 
 | Original scenario | Native-network replacement and limits |
 |---|---|
-| `testChatCapturesEachModelAndReasoningSelection` | Three-turn `Live/ChatTest`: Luna/Low → Luna/High → Sol/High, real job admission/worker, remembered context and saved model/effort after reload. Also checks four choices and GPT-6.1's Extra High slider/range before restoring Luna/Low. The owner-selected three turns replace the old queued-envelope assertions; there is no GPT-6.1 inference claim. |
+| `testChatCapturesEachModelAndReasoningSelection` | Three-turn `Live/ChatTest`: Luna/Low → Luna/High → Sol/High, real job admission/worker, remembered context and saved model/effort after reload. Also checks five choices and GPT-6.1's Extra High slider/range before restoring Luna/Low. The owner-selected three turns replace the old queued-envelope assertions; there is no GPT-6.1 inference claim. |
 | `testMissingModelReturnsFormError` | Real CSRF-protected composer browser POST with only model name removed; HTTP 422 and visible composer. |
 | `testMissingEffortReturnsFormError` | Same previously approved scope for absent effort; actual HTTP 422. |
 | `testFocusPreservesActiveLiveCardAndCatchesUpWhenDisconnected` | Observes genuinely streamed active DOM, dispatches the existing declarative UI focus action and counts fetches without substituting responses. Reconnects the actual native custom element, checks its genuine CONNECTING state, quiet notice and snapshot request, then native reconnect OPEN and canonical snapshot catch-up. The observer is armed on the connected page before the existing follow-up, after the first answer completes; actual follow-up SSE is required before replacement, but remaining same-response tokens after replacement are not asserted. No fake EventSource, injected Turbo messages or artificial provider pacing. This is not an OS-focus or Firefox-abort reproduction. |
@@ -329,10 +329,10 @@ Only two nonsemantic replacements are permitted: the UUID-shaped conversation
 `prompt_cache_key`, and the complete `Current date (UTC): YYYY-MM-DD.` header prefix
 at the start of a line in top-level model `instructions`. The reporting currency
 and remaining instructions on that line are preserved. The same native replacements select and verify
-the cassette; live requests remain unchanged. No normalization of bare dates,
+the cassette. The test client decodes zstd request bodies and removes the encoding header before matching or recording. No normalization of bare dates,
 SQL, model/effort, prompts otherwise, schema, tool IDs/results, or finance values.
-Compressed and stream/callback request bodies are rejected before networking.
-No compression configuration has been changed. Native cassettes redact credentials
+Other compressed and stream/callback request bodies are rejected before networking.
+Native cassettes redact credentials
 and personal request data; this is not proof that response bodies are publishable.
 Main must privately inspect captures for account identity, tokens, private payloads
 and unexpected data before promoting genuine bytes to the reviewed directories.

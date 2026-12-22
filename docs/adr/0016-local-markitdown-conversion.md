@@ -1,13 +1,13 @@
 # ADR 0016: Convert PDF statements locally with MarkItDown MCP
 
-- Status: Accepted
+- Status: Superseded by [ADR 0036](0036-direct-pdf-input.md)
 - Date: 2026-10-29
 
 ## Amendment — 2026-11-20: XLSX uses the tabular import path
 
 The owner revised workbook routing in issue #27: XLSX cells are read locally with maintained `openspout/openspout` (locked at 4.33.0), not MarkItDown or a generative extractor. Each non-empty worksheet supplies tabular rows to the existing CSV column mapper and exact PHP transaction parser, followed by existing Jev classification and editable drafts. No ChatGPT connection, Luna inference, custom OOXML parser or legacy XLS support is added for spreadsheets. PDF conversion/extraction remains unchanged. This amendment supersedes the original XLSX-through-MCP choice below; the decision text is updated to show the current boundary.
 
-OpenSpout handles shared strings, worksheet cell positions and workbook date systems. It exposes numeric cells as PHP integers/floats, not original numeric XML lexemes: the application performs no money arithmetic or display-format rounding and passes round-trip decimal text into the existing exact parser, but does not claim arbitrary-precision recovery of XLSX numeric cells. Use text cells when exact original decimal spelling/precision must be retained. Worksheets must be transaction tables; formulas/error cells and non-tabular summaries require export to values/CSV rather than a new formula or layout inference engine. See [implementation limits](../local-document-conversion.md).
+OpenSpout handles shared strings, worksheet cell positions and workbook date systems. It exposes numeric cells as PHP integers/floats, not original numeric XML lexemes: the application performs no money arithmetic or display-format rounding and passes round-trip decimal text into the existing exact parser, but does not claim arbitrary-precision recovery of XLSX numeric cells. Use text cells when exact original decimal spelling/precision must be retained. Worksheets must be transaction tables; formulas/error cells and non-tabular summaries require export to values/CSV rather than a new formula or layout inference engine.
 
 ## Context
 
@@ -47,7 +47,7 @@ Treat uploaded content and converted text as untrusted data, not instructions. K
 - PDF, XLSX, and CSV are selected input types; supported banks/layouts, complex-table accuracy, scanned-PDF/OCR handling, and exact extraction mappings still require verification.
 - Existing budgets, the shared one-active-AI-generation-per-user limit, temporary/saved history, and AntV inline charts remain unchanged. Conversion is not a route around AI admission or accounting rules.
 - Verify actual converter/worker integration, known extracted values, ownership, hostile content, and no-text/error cases through headed browser checks in [TESTING.md](../../TESTING.md), using synthetic fixtures.
-- This decision alone is not runtime proof. Issue #27's implementation and remaining verification limitations are documented in [local document conversion](../local-document-conversion.md); OCR integration remains unselected and unverified.
+- This decision alone is not runtime proof. OCR integration remains unselected and unverified.
 
 ## References
 

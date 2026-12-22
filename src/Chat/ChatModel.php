@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Chat;
 
-/** ChatGPT choices curated from Hatfield's config/ai-catalog.yaml, not a provider registry. */
+/** ChatGPT choices, not a provider registry. */
 enum ChatModel: string
 {
+    case Gpt61Terra = 'gpt-6.1-terra';
     case Gpt61Sol = 'gpt-6.1-sol';
     case Gpt6Astra = 'gpt-6-astra';
     case Gpt6Sol = 'gpt-6-sol';
@@ -15,6 +16,7 @@ enum ChatModel: string
     public function label(): string
     {
         return match ($this) {
+            self::Gpt61Terra => 'GPT-6.1 Terra',
             self::Gpt61Sol => 'GPT-6.1 Sol',
             self::Gpt6Astra => 'GPT-6 Astra',
             self::Gpt6Sol => 'GPT-6 Sol',
@@ -26,7 +28,7 @@ enum ChatModel: string
     public function efforts(): array
     {
         return match ($this) {
-            self::Gpt6Sol, self::Gpt6Luna => ReasoningEffort::cases(),
+            self::Gpt61Terra, self::Gpt6Sol, self::Gpt6Luna => ReasoningEffort::cases(),
             self::Gpt61Sol, self::Gpt6Astra => [ReasoningEffort::Low, ReasoningEffort::Medium, ReasoningEffort::High, ReasoningEffort::ExtraHigh, ReasoningEffort::Max],
         };
     }

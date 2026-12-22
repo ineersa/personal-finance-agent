@@ -99,7 +99,7 @@ final class ChatTest extends FinanceNetworkBrowserTest
         self::assertSame('Low', $page->getByRole('slider', ['name' => 'Reasoning level', 'exact' => true])->getAttribute('aria-valuetext'));
         $model = $page->getByLabel('Model', ['exact' => true]);
         $effort = $page->getByRole('slider', ['name' => 'Reasoning level', 'exact' => true]);
-        self::assertSame(4, $model->locator('option')->count());
+        self::assertSame(5, $model->locator('option')->count());
         $model->selectOption(ChatModel::Gpt61Sol->value);
         $effort->press('End');
         $effort->press('ArrowLeft');

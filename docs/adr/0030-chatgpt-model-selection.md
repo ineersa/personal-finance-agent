@@ -16,10 +16,11 @@ Use native Symfony `EnumType` fields and backed enums for the ChatGPT models and
 
 Both enum fields carry native `NotNull` constraints, so empty/missing selections use normal form validation and the controller's existing HTTP 422 response rather than reaching its valid-data assertions. Model/effort combination validation remains unchanged.
 
-Offer only GPT-6 and higher, as selected by the owner. Curate their ChatGPT model/effort metadata from the read-only Hatfield `config/ai-catalog.yaml` (the `chatgpt` provider). Deduplicate its `minimal` alias of `low`; unsupported/null mappings are not choices. There is no universal cross-provider reasoning scale:
+Offer only GPT-6 and higher, as selected by the owner. Use [OpenAI’s model reference](https://developers.openai.com/api/docs/models/gpt-6.1-terra.md) for GPT-6.1 Terra. Curate the other models’ ChatGPT model/effort metadata from the read-only Hatfield `config/ai-catalog.yaml` (the `chatgpt` provider). Deduplicate its `minimal` alias of `low`; unsupported/null mappings are not choices. There is no universal cross-provider reasoning scale:
 
 | Model | Supported wire efforts |
 | --- | --- |
+| `gpt-6.1-terra` | `none`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `gpt-6.1-sol` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `gpt-6-astra` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `gpt-6-sol` | `none`, `low`, `medium`, `high`, `xhigh`, `max` |

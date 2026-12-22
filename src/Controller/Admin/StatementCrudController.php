@@ -51,8 +51,8 @@ final class StatementCrudController extends OwnedCrudController
             ->add(Crud::PAGE_DETAIL, $processing)
             ->add(Crud::PAGE_INDEX, $download)
             ->add(Crud::PAGE_DETAIL, $download)
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original CSV file and all linked transactions, including approved transactions and unapproved drafts?'))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original CSV file and all linked transactions, including approved transactions and unapproved drafts?'))
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original file and all linked transactions, including approved transactions and unapproved drafts?'))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original file and all linked transactions, including approved transactions and unapproved drafts?'))
             ->disable(Action::NEW, Action::EDIT);
     }
 

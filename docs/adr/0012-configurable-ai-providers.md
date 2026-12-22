@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-29
-- ChatGPT scheduling superseded by [ADR 0022](0022-local-chatgpt-connection.md); multi-provider chat scope superseded by [ADR 0030](0030-chatgpt-model-selection.md). Independent extraction decisions remain accepted.
+- ChatGPT scheduling superseded by [ADR 0022](0022-local-chatgpt-connection.md); multi-provider chat scope superseded by [ADR 0030](0030-chatgpt-model-selection.md). Extraction choice superseded by [ADR 0036](0036-direct-pdf-input.md).
 
 ## Context
 
@@ -22,7 +22,7 @@ Support exactly these three chat-provider integrations initially:
 
 Make enabled providers configurable through server configuration or an environment-provided allowlist. An installation may enable a subset of these integrations; this decision does not select the enabled or default set for every installation.
 
-[ADR 0018](0018-finance-review-sql-and-jev.md) selects structured transaction extraction through these same three integrations, with extraction provider/model configuration independent of chat. Jev is a separate categorization and decision backend, not a fourth chat-provider integration or automatic fallback.
+[ADR 0018](0018-finance-review-sql-and-jev.md) now follows [ADR 0036](0036-direct-pdf-input.md) for PDF extraction: fixed GPT-6 Luna / medium through the user’s ChatGPT connection, independent of chat settings. Jev is a separate categorization and decision backend, not a fourth chat-provider integration or automatic fallback.
 
 Keep credentials and other secrets server-side in environment or secret configuration. Do not send them to the browser or include them in queued generation payloads.
 

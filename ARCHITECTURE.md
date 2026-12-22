@@ -37,8 +37,8 @@ flowchart LR
     Browser -->|"Loopback callback-only listener"| PHP
     Browser <-->|"Account authorization"| ChatGPT
     PHP <-->|"OAuth exchange / refresh"| ChatGPT
-    Worker <-->|"Native agent / tool loop"| ChatGPT
-    Worker <-->|"CSV interpretation"| Jev
+    Worker <-->|"Native agent / tool loop and separate PDF extraction"| ChatGPT
+    Worker <-->|"Tabular mapping and transaction classification"| Jev
     Worker -->|"Scheduled rates update"| ECB
 ```
 
@@ -48,14 +48,14 @@ Production PHP, broker and worker use the same compiled `--no-dev` image as UID/
 
 ## Statement workflow
 
-The authenticated user selects an account/card and uploads a CSV of at most 10 MiB with explicit provider consent. Symfony stores the bytes privately, saves metadata in the owner's finance database and queues a Messenger import job.
+The authenticated user selects an account/card and uploads a PDF, XLSX or CSV of at most 10 MiB with explicit provider consent. Symfony stores the bytes privately, saves metadata in the owner's finance database and queues a Messenger import job.
 
 ```mermaid
 flowchart TD
-    Upload["Upload CSV + provider consent"]
+    Upload["Upload statement + provider consent"]
     Queued["Queued\nPrivate bytes and metadata saved"]
-    Running["Running: worker reads CSV\nUp to 8 sample rows + source context"]
-    Layout["Decision model: CSV layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
+    Running["Running: worker reads CSV or XLSX\nUp to 8 sample rows + source context"]
+    Layout["Decision model: table layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
     Check{"PHP: layout evidence sufficient\nand mapping consistent?"}
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
     Classify["Decision model: category, meaning and recurrence\nBatches of up to 8 transactions + category catalog\nChoice + evidence probability for each dimension"]
@@ -66,6 +66,9 @@ flowchart TD
     Approved["Approved transactions\nSame rows, no longer drafts"]
     Failed["Failed\nVisible error, no draft results accepted"]
     Upload --> Queued --> Running --> Layout --> Check
+    Queued --> PDF["Send PDF to ChatGPT and validate rows locally"]
+    PDF -->|Valid rows| Classify
+    PDF -->|Extraction failed| Failed
     Check -->|Yes| Parse
     Check -->|No| Failed
     Parse -->|Valid rows| Classify
@@ -85,7 +88,7 @@ Both decision stages use Symfony AI's Decision platform bridge. Jev chooses from
 
 Parsing/provider work is outside database write transactions. Finance records and statement downloads are owner-scoped; stored filenames are not public URLs. Private Mercure/Turbo updates bring completed results or errors into the review page.
 
-Decision-model processing is independent of ChatGPT sign-in. PDF/XLSX conversion through local MarkItDown is an accepted future direction, **not a running service or implemented extraction path in this release**. OCR remains unresolved. The packaged walkthrough uses CSV and the existing synthetic fixture definitions.
+Decision-model processing is independent of ChatGPT sign-in. PDF extraction sends the entire file to the connected ChatGPT account under [ADR 0036](docs/adr/0036-direct-pdf-input.md). XLSX is read locally. OCR remains unresolved. The packaged walkthrough uses CSV and the existing synthetic fixture definitions.
 
 ## Chat, tools and retained history
 

@@ -48,34 +48,34 @@ final readonly class CsvColumnMapper
         $questions['number_format_resolved'] = new NoulQuestion('Do the monetary amounts establish a supported number convention without ambiguity about their magnitude?', 'The amounts establish decimal/grouping usage: 1,234.56, 1.234,56, or 1 234,56 (including non-breaking spaces); unseparated integers also work. Absent grouping does not need to be inferred.', 'Separators leave the monetary magnitude ambiguous (for example only 1,234), or the amounts mix incompatible or unsupported conventions.');
         $answers = $this->jev->evaluate(['source_currency' => $currency, 'instrument' => $instrument->value, 'rows' => $samples], $questions);
         if (!$answers->getNoul('number_format_resolved')->isTrue(0.7)) {
-            throw new ImportException('The CSV number format is unresolved. Export amounts with unambiguous decimal and grouping separators.');
+            throw new ImportException('The number format is unresolved. Export amounts with unambiguous decimal and grouping separators.');
         }
         $mapping = [];
         foreach (array_keys($definitions) as $role) {
             if (!$answers->getNoul($role.'_present')->isTrue(0.7)) {
-                throw new ImportException('CSV column meaning is unresolved for '.$role.' (support '.$answers->getNoul($role.'_present')->getProbability().'). A date, description, debit and credit column are required.');
+                throw new ImportException('Column meaning is unresolved for '.$role.' (support '.$answers->getNoul($role.'_present')->getProbability().'). A date, description, debit and credit column are required.');
             }
             $choice = $answers->getChoice($role)->getChoice();
             $column = array_search($choice, array_keys($columns), true);
             if (false === $column || \in_array($column, $mapping, true)) {
-                throw new ImportException('CSV column mapping is missing or contradictory.');
+                throw new ImportException('Column mapping is missing or contradictory.');
             }
             $mapping[$role] = $column;
         }
         $currencyColumn = null;
         $currencySupport = $answers->getNoul('currency_present')->getProbability();
         if ($currencySupport > 0.3 && $currencySupport < 0.7) {
-            throw new ImportException('It is unclear whether the CSV specifies a separate currency.');
+            throw new ImportException('It is unclear whether the file specifies a separate currency.');
         }
         if ($currencySupport >= 0.7) {
             $currencyColumn = array_search($answers->getChoice('currency')->getChoice(), array_keys($columns), true);
             if (false === $currencyColumn || \in_array($currencyColumn, $mapping, true)) {
-                throw new ImportException('The CSV currency mapping is contradictory.');
+                throw new ImportException('The currency mapping is contradictory.');
             }
         }
         $header = $answers->getNoul('header')->getProbability();
         if ($header > 0.3 && $header < 0.7) {
-            throw new ImportException('It is unclear whether the CSV contains a header.');
+            throw new ImportException('It is unclear whether the file contains a header.');
         }
 
         return ['date' => $mapping['date'], 'description' => $mapping['description'], 'debit' => $mapping['debit'], 'credit' => $mapping['credit'], 'currency' => $currencyColumn, 'hasHeader' => $header >= 0.7, 'numberLocale' => $answers->getChoice('number_format')->getChoice()];
