@@ -40,6 +40,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0032](0032-revolt-amp-worker-runtime.md) | Accepted; temporary executor copy authorized | Replace native worker contexts with one four-in-flight Amp/Revolt consumer, explicit untraced Amp HTTP and a temporary application copy of the unpublished upstream Amp tool executor until release; retain native Worker and Symfony AI semantics. |
 | [0033](0033-chat-feedback-and-chart-panel.md) | Accepted | Continuous transient chat feedback, separate activity/answer regions and a responsive dark chart panel, using official Unovis without a generic artifact subsystem. |
 | [0034](0034-chat-stop-mailbox.md) | Accepted | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
+| [0035](0035-native-chat-steering.md) | Accepted for implementation; design verification pending | Pinned native Agent tool-round hook, owner/turn-scoped bounded steering mailbox, native persisted instructions and unsent-draft fallback. |
 
 ## Recording decisions
 

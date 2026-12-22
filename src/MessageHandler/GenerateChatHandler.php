@@ -7,6 +7,7 @@ namespace App\MessageHandler;
 use App\Chat\AgentFactory;
 use App\Chat\ChartToolset;
 use App\Chat\ChatControl;
+use App\Chat\ChatSteering;
 use App\Chat\ChatUpdates;
 use App\Chat\InitialContext;
 use App\Chat\Workspace;
@@ -19,8 +20,8 @@ use Symfony\AI\Agent\Exception\ConflictException;
 use Symfony\AI\Agent\Execution\ExecutionStatus;
 use Symfony\AI\Agent\Execution\Update\Progress;
 use Symfony\AI\Agent\MessageStore\MessageStoreInterface;
+use Symfony\AI\Agent\Toolbox\Event\BeforeToolRoundContinuation;
 use Symfony\AI\Agent\Toolbox\Event\ToolCallsExecuted;
-use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Result\Stream\AssistantMessageStreamListener;
 use Symfony\AI\Platform\Result\Stream\Delta\CommentaryDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\DeltaInterface;
@@ -37,7 +38,7 @@ final readonly class GenerateChatHandler
 {
     private const float UPDATE_INTERVAL = 0.05;
 
-    public function __construct(private UserRepository $users, private EntityManagerInterface $entityManager, private ChatConversationRepository $conversations, private MessageStoreInterface $store, private InitialContext $context, private AgentFactory $agents, private ChatUpdates $updates, private ChatControl $control)
+    public function __construct(private UserRepository $users, private EntityManagerInterface $entityManager, private ChatConversationRepository $conversations, private MessageStoreInterface $store, private InitialContext $context, private AgentFactory $agents, private ChatUpdates $updates, private ChatControl $control, private ChatSteering $steering)
     {
     }
 
@@ -87,6 +88,14 @@ final readonly class GenerateChatHandler
             }
         };
         $events = new EventDispatcher();
+        $steeringAnchor = null;
+        $events->addListener(BeforeToolRoundContinuation::class, function (BeforeToolRoundContinuation $event) use ($conversation, $turn, &$steeringAnchor): void {
+            $before = $event->getMessageBag();
+            $this->steering->apply($conversation->id, $turn, $event);
+            if ($before !== $event->getMessageBag()) {
+                $steeringAnchor = array_last($event->getMessageBag()->getMessages())?->getId()->toRfc4122();
+            }
+        });
         $events->addListener(ToolCallsExecuted::class, function (ToolCallsExecuted $event) use ($conversation, $question, $publishStage): void {
             foreach ($event->getToolResults() as $result) {
                 $this->updates->publish($conversation, 'chat/tool.stream.html.twig', ['user' => $question, 'tool' => $result->getToolCall(), 'result' => $result]);
@@ -99,20 +108,29 @@ final readonly class GenerateChatHandler
         try {
             // Decide when processing, after earlier queued submissions have saved their native history.
             $request = 0 === $input->count()
-                ? $input->with(Message::ofUser($this->context->forOwner($owner)))->merge($message->input)
+                ? $input->with($this->context->messageForOwner($owner))->merge($message->input)
                 : $message->input;
-            $execution = $this->agents->create($owner, $registration, $message->model->value, $events, $conversation, $question->getId()->toRfc4122())->call($request,
+            // Older conversations identify the private InitialContext by its position in stored history.
+            $initial = $input->getMessages()[0] ?? null;
+            $initialId = $initial instanceof \Symfony\AI\Platform\Message\UserMessage ? $initial->getId()->toRfc4122() : null;
+            $execution = $this->agents->create($owner, $registration, $message->model->value, $events, $conversation, $question->getId()->toRfc4122(), $initialId)->call($request,
                 ['stream' => true, 'prompt_cache_key' => $conversation->id, 'reasoning' => ['effort' => $message->effort->value, 'summary' => 'auto']],
             );
             $this->control->register($conversation->id, $turn, $execution);
             $started = false;
             $nextAnchor = $anchor;
-            $execution->onProgress(function (Progress $update) use ($conversation, $question, $listener, $publishContent, $publishStage, &$anchor, &$nextAnchor, &$started): void {
+            $execution->onProgress(function (Progress $update) use ($conversation, $question, $listener, $publishContent, $publishStage, $id, &$anchor, &$nextAnchor, &$started, &$steeringAnchor): void {
                 if (Progress::STAGE_MODEL_REQUEST === $update->getStage()) {
                     if (!$started) {
                         // The native input checkpoint now exists for acknowledgement snapshots.
                         $this->updates->publish($conversation, 'chat/start.stream.html.twig', ['user' => $question]);
                         $started = true;
+                    }
+                    if (null !== $steeringAnchor) {
+                        // The hook has been adopted and saved; render the actual native boundary once.
+                        $this->updates->publish($conversation, 'chat/steering.stream.html.twig', ['user' => $question, 'messages' => $this->store->load($id), 'status' => ExecutionStatus::Running]);
+                        $nextAnchor = $steeringAnchor;
+                        $steeringAnchor = null;
                     }
                     $listener->reset();
                     $anchor = $nextAnchor;

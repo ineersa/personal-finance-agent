@@ -1,0 +1,31 @@
+# ADR 0035: Native tool-round steering with a bounded mailbox
+
+- Status: Accepted for implementation; browser/design acceptance pending
+- Date: 2026-11-20
+- Amends: ADR 0034's prohibition on follow-up submission while a response is active; ordinary Send remains blocked
+
+## Decision
+
+Keep Stop and add a separate Steer button beside it while the current turn is pending/running. The composer remains editable. Steer submits its text for that exact conversation and turn, without queuing a new generation or changing the accepted model/reasoning pair. Allow one pending instruction; disable Steer while it is waiting. Hide Steer when the turn ends. Enter still cannot submit a follow-up during an active turn.
+
+Use the existing Doctrine-backed `cache.chat_control` pool for a five-minute steering mailbox, separate from cancellation. The POST is CSRF-protected, checks the current owner's conversation through Workspace, and rejects inactive/stopping or mismatched turns. Cache keys include the native conversation and original question IDs. This is bounded best-effort control like Stop, not an atomic admission claim across simultaneous tabs/requests or a durable queue. Do not introduce a lock, custom retry, claim, or recovery engine.
+
+The owning worker reads only that turn's mailbox in Symfony AI's `BeforeToolRoundContinuation` event, after all tool results are complete. Append a native `UserMessage` with its original mailbox-generated message ID. The event's append-only adoption preserves prepared request context and the native Doctrine store saves the instruction before the next model invocation. Every later boundary checks for the same ID in the native bag before appending. A mailbox item is considered applied only when that message ID is present in the native persisted conversation, never merely because the event ran. Cancellation remains independent and prevents new steering adoption once observed.
+
+After mailbox acceptance, clear the submitted composer text only if it is still unchanged, preserving any newer draft. Show one unobtrusive queued quote with the exact submitted text in the active turn, not repeated pending button/status labels. If no continuation boundary occurs, restore it into an empty composer; when newer text exists, retain a Not sent quote with an Add to draft action that appends rather than overwrites. Do not start a follow-up automatically. Within the mailbox lifetime, owner-checked status reload can recover the unconsumed quote/draft. The mailbox is not permanent draft storage, and expiry or page closure does not promise recovery of unsaved drafts. Keyboard guidance must reflect that Enter cannot send during the active turn.
+
+Store only a parent-turn marker on the native steering message for presentation. Group it inside its originating exchange without creating another user turn. Split the rendered exchange at native steering messages: preceding activity/answers, the visible escaped user message outside collapsed activity, then following activity/answers. Preserve exact whitespace and text. At the next model-request progress event, after the instruction checkpoint is saved, publish one native reply snapshot to show that boundary before streaming subsequent content. Later deltas keep using the current segment's existing targeted updates; status can request existing catch-up if the native boundary delivery was missed. All conversation content remains native messages; do not persist a separate readable transcript or mutate tool results. Reload and final rendering use the same canonical message sequence. A generic applied banner is not the steering message.
+
+## Pinned package
+
+The hook is an unpublished development change, not part of installed upstream BETA1. A Composer `package` repository defines `symfony/ai-agent` as `1.0.x-dev`, pinned in both source and archive distribution to the agent-only subtree commit `5ae1ccbbc3f54cdfc4da08934745085619bbae40` in `ineersa/ai`. That tree was extracted from signed monorepo commit `7ae49d6e5c9e02d56d0aa64a54e6aa770d761f0b`.
+
+The archive includes `src/Bridge/Mcp`, unlike the official split release. Its bundled MCP bridge requires SDK `^0.10` and `symfony/service-contracts` `^2.5|^3`. Declare those requirements on the inline package and explicitly replace `symfony/ai-mcp-tool` with `self.version`, because this package really contains those classes. Remove the separate BETA1 bridge installation rather than retaining competing definitions for the same namespace. Agent's existing PSR-4 root loads the bundled bridge from one source. The application uses SDK 0.10's `Mcp\Client\Client`; its builder and PSR-18/PSR-17 HTTP transport options retain the selected bounded configuration. The chart server remains the pinned Node Unovis MCP server using HTTP, independent of the PHP SDK package version.
+
+The package otherwise carries the subtree's runtime requirements, conflict and autoload definitions. It is not a path dependency, branch-head archive, official BETA1 release, or Composer version alias. Root Agent and MCP bridge requirements use `~1.0.0@dev`: this avoids Composer's strict exact-version warning while the canonical inline repository still exposes only the immutable `1.0.x-dev` artifact. SDK is aligned to `^0.10`; Platform BETA1 and the native Doctrine store retain their constraints and locked versions. The installed Platform already accepts `string|Model` in `PlatformInterface::invoke`. Composer solving is not runtime proof; application browser and static validation remain required. Replace this bundled package definition with compatible upstream split releases when the hook is accepted.
+
+## Scope
+
+No compaction, history replacement capability, summary store, or new model loop is introduced. The Doctrine store continues append-only native checkpoints. The fork's replacement restrictions and `ModelHistoryInputProcessor` are consequently not exercised by this steering slice.
+
+One normal native-network Playwright steering journey covers submission, applied instruction, response completion and reload. It requires genuine reviewed provider recordings for its exact requests; missing recordings must fail closed. Do not fabricate responses or add race/fault/security matrices without owner authorization. Main runs the saved browser and static gates and obtains implemented-design approval.
