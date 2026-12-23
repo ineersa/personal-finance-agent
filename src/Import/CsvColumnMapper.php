@@ -36,7 +36,7 @@ final readonly class CsvColumnMapper
         foreach ($definitions as $role => $definition) {
             $questions[$role] = new ChoiceQuestion('Which column contains '.$definition, $columns);
             if ('debit' === $role || 'credit' === $role) {
-                // One wrong choice is rejected: below as a duplicate column, or by CsvParser, which requires exactly one amount per row.
+                // The structure is checked instead: below for duplicate columns, and by CsvParser, which requires exactly one amount per row.
                 continue;
             }
             $questions[$role.'_present'] = new NoulQuestion('Do the CSV sample rows contain a column for '.$definition, 'A CSV column has this meaning.', 'No CSV column has this meaning or the evidence does not establish it.');

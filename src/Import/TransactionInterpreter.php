@@ -56,7 +56,7 @@ final readonly class TransactionInterpreter
             ],
             'recurrence' => [
                 'Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?',
-                'It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership or periodic income.',
+                'It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.',
                 'It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose.',
             ],
         ];
