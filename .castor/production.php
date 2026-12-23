@@ -147,9 +147,26 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
         $process->setTty(true);
     }
 
-    return runTaskProcess($process, false, $quiet ? null : static function (string $type, string $data): void {
+    $exit = runTaskProcess($process, false, $quiet ? null : static function (string $type, string $data): void {
         fwrite(Process::ERR === $type ? \STDERR : \STDOUT, $data);
     });
+    if ($quiet && 0 !== $exit) {
+        // Only prod:up suppresses output. Never capture an interactive console session.
+        $directory = $root.'/var/qa/prod-up';
+        if (!is_dir($directory)) {
+            mkdir($directory, 0700, true);
+        }
+        $path = $directory.'/failure-'.bin2hex(random_bytes(6)).'.log';
+        $handle = fopen($path, 'xb');
+        if (false !== $handle && chmod($path, 0600)) {
+            $output = $process->getOutput()."\n".$process->getErrorOutput();
+            if (\strlen($output) === fwrite($handle, $output) && fclose($handle)) {
+                fwrite(\STDERR, 'Private failure diagnostics: '.$path."\n");
+            }
+        }
+    }
+
+    return $exit;
 }
 
 #[AsTask(namespace: 'prod', name: 'up', description: 'Build, migrate and start the permanent installation without demo fixtures.')]
