@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Controller\Admin\TransactionCrudController;
 use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Source;
@@ -36,6 +37,8 @@ use Symfony\UX\Turbo\TurboBundle;
 #[IsGranted(FinanceRecordVoter::ACCESS)]
 final class StatementImportController extends AbstractController
 {
+    private const string DRAFT_DELETE_TOKEN_ID = 'ea-delete-'.TransactionCrudController::class;
+
     #[AdminRoute('/statement-upload', name: 'statement_upload', options: ['methods' => ['GET', 'POST']])]
     public function upload(Request $request, #[CurrentUser] User $owner, SourceRepository $sources, StatementUpload $uploads, #[Autowire('%env(JEV_BASE_URL)%')] string $providerUrl): Response
     {
@@ -115,7 +118,7 @@ final class StatementImportController extends AbstractController
             return $response;
         }
 
-        $response = $this->render('statement/processing.html.twig', ['statement' => $statement, 'drafts' => $drafts, 'workflowForm' => $form, 'approvalErrors' => $approvalErrors, 'moneyLocale' => $owner->getMoneyLocale()]);
+        $response = $this->render('statement/processing.html.twig', ['statement' => $statement, 'drafts' => $drafts, 'workflowForm' => $form, 'draftDeleteTokenId' => self::DRAFT_DELETE_TOKEN_ID, 'approvalErrors' => $approvalErrors, 'moneyLocale' => $owner->getMoneyLocale()]);
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
