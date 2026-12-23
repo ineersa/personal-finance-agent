@@ -173,7 +173,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return [
             ...($required ? [new Assert\NotBlank()] : []),
-            new Assert\Length(min: 12),
+            new Assert\Length(min: 8),
             new Assert\Length(max: 4096, maxMessage: 'This value is too long. It should have {{ limit }} bytes or less.', countUnit: Assert\Length::COUNT_BYTES),
         ];
     }
