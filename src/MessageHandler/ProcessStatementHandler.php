@@ -10,9 +10,13 @@ use App\Finance\Entity\Category;
 use App\Finance\Entity\Transaction;
 use App\Finance\TenantManagers;
 use App\Import\CsvParser;
+use App\Import\DocumentExtraction;
 use App\Import\ImportException;
 use App\Import\ImportUpdates;
+use App\Import\StatementFormat;
+use App\Import\StatementUpload;
 use App\Import\TransactionInterpreter;
+use App\Import\XlsxParser;
 use App\Message\ProcessStatementMessage;
 use App\Repository\CategoryRepository;
 use App\Repository\StatementRepository;
@@ -23,7 +27,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler]
 final readonly class ProcessStatementHandler
 {
-    public function __construct(private EntityManagerInterface $entityManager, private TenantManagers $tenants, private StatementStorage $storage, private CsvParser $parser, private TransactionInterpreter $interpreter, private ImportUpdates $updates)
+    public function __construct(private EntityManagerInterface $entityManager, private TenantManagers $tenants, private StatementStorage $storage, private CsvParser $parser, private TransactionInterpreter $interpreter, private ImportUpdates $updates, private DocumentExtraction $extraction, private XlsxParser $xlsx)
     {
     }
 
@@ -60,14 +64,23 @@ final readonly class ProcessStatementHandler
                 }
                 $stream = $this->storage->read($statement->storedFilename);
                 try {
-                    $content = stream_get_contents($stream, 10 * 1024 * 1024 + 1);
+                    $content = stream_get_contents($stream, StatementUpload::MAX_INPUT_BYTES + 1);
                 } finally {
                     fclose($stream);
                 }
-                if (false === $content || $statement->byteSize !== \strlen($content) || !hash_equals($statement->sha256, hash('sha256', $content))) {
+                if (false === $content || \strlen($content) > StatementUpload::MAX_INPUT_BYTES || $statement->byteSize !== \strlen($content) || !hash_equals($statement->sha256, hash('sha256', $content))) {
                     throw new ImportException('Statement bytes are unavailable or do not match their saved metadata.');
                 }
-                $rows = $this->parser->parse($content, $statement->source->currency, $statement->source->instrumentKind);
+                $explicitDate = null;
+                if (StatementFormat::isPdf($statement->mediaType)) {
+                    $extracted = $this->extraction->extract($owner, $content, $statement->source->currency, $statement->source->instrumentKind->value, $message->extractionModel, $message->extractionEffort);
+                    $rows = $extracted['rows'];
+                    $explicitDate = $extracted['statementDate'];
+                } else {
+                    $rows = \in_array($statement->mediaType, StatementFormat::Xlsx->mediaTypes(), true)
+                        ? $this->xlsx->parse($content, $statement->source->currency, $statement->source->instrumentKind)
+                        : $this->parser->parse($content, $statement->source->currency, $statement->source->instrumentKind);
+                }
                 $categories = $categories->findAllIndexedByName();
                 $catalog = array_map(static fn (Category $category): string => $category->description ?? $category->name, $categories);
                 $rows = $this->interpreter->interpret($rows, $statement->source->instrumentKind, $catalog);
@@ -92,7 +105,7 @@ final readonly class ProcessStatementHandler
                     ));
                 }
                 $statement->processingStatus = ProcessingStatus::Completed;
-                $statement->statementDate ??= $earliestDate;
+                $statement->statementDate ??= $explicitDate ?? $earliestDate;
                 $statement->processingError = null;
                 $statement->processedAt = new \DateTimeImmutable();
                 $em->flush();

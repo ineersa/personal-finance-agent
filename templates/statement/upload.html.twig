@@ -1,10 +1,11 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 {% form_theme form with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
-{% block content_title %}Upload CSV statement{% endblock %}
+{% block content_title %}Upload statement{% endblock %}
 {% block main %}
     <p>Maximum 10 MiB. Select the account or card that owns this statement. Set its currency and instrument kind in Sources first.</p>
-    <p>Processing sends representative CSV rows and transaction details to <strong>{{ providerUrl }}</strong> using Jev. This is separate from your chat provider. Private descriptions, dates and amounts can leave this installation. Uploaded bytes remain in private local storage.</p>
-    <p>Use UTF-8 comma-separated CSV with separate unsigned debit/credit columns. Number formatting is detected from the file, independently of your display preferences. Dates may include a time; YYYY-MM-DD avoids day/month ambiguity. Processing creates drafts only; nothing is automatically approved or included in financial analysis.</p>
+    <p><strong>PDF:</strong> We send the entire file to your connected ChatGPT account for extraction with GPT-6 Luna (medium), independently of your chat settings and history. PDFs over about 1 MB may fail. Scanned documents may not work.</p>
+    <p><strong>CSV and XLSX:</strong> We read these files locally, without ChatGPT. Use UTF-8 comma-separated CSV or one table per worksheet, with separate unsigned debit and credit columns. Use values, not formulas, and YYYY-MM-DD for unambiguous dates. Legacy XLS is not supported.</p>
+    <p>Jev at <strong>{{ providerUrl }}</strong> receives sample CSV/XLSX rows for column mapping and transaction details from all formats for classification, including descriptions, dates and amounts. You review drafts before approval.</p>
     {{ form_start(form) }}
         {{ form_errors(form) }}
         {{ form_row(form.source) }}

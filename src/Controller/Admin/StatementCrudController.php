@@ -39,7 +39,7 @@ final class StatementCrudController extends OwnedCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $upload = Action::new('uploadCsv', 'Upload CSV')->linkToRoute('admin_statement_upload')->createAsGlobalAction();
+        $upload = Action::new('uploadCsv', 'Upload statement')->linkToRoute('admin_statement_upload')->createAsGlobalAction();
         $processing = Action::new('processing', 'Processing and drafts')->linkToRoute('admin_statement_processing', static fn (Statement $statement): array => ['id' => $statement->getId()]);
         $download = Action::new('download', 'Download')
             ->linkToRoute('app_statement_download', static fn (Statement $statement): array => ['id' => $statement->getId()])
@@ -51,8 +51,8 @@ final class StatementCrudController extends OwnedCrudController
             ->add(Crud::PAGE_DETAIL, $processing)
             ->add(Crud::PAGE_INDEX, $download)
             ->add(Crud::PAGE_DETAIL, $download)
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original CSV file and all linked transactions, including approved transactions and unapproved drafts?'))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original CSV file and all linked transactions, including approved transactions and unapproved drafts?'))
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original file and all linked transactions, including approved transactions and unapproved drafts?'))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $action): Action => $action->askConfirmation('Permanently delete this statement, its original file and all linked transactions, including approved transactions and unapproved drafts?'))
             ->disable(Action::NEW, Action::EDIT);
     }
 

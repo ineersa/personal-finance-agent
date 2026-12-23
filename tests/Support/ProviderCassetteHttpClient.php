@@ -20,6 +20,7 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         withOptions as private withDefaultOptions;
     }
 
+    private const string ZSTD_HEADER = 'Content-Encoding: zstd';
     private const string CACHE_KEY = '00000000-0000-4000-8000-000000000000';
     private const string DATE_HEADER = 'Current date (UTC): 2000-01-01.';
 
@@ -51,6 +52,17 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         // Validate against the complete native option set without passing implicit defaults
         // that would override the real transport's configured timeouts or other defaults.
         $options = array_intersect_key(self::mergeDefaultOptions($options, $this->defaultOptions), $options + $this->explicitDefaults);
+        // Match and record the same plain JSON regardless of bridge compression.
+        foreach ($options['headers'] ?? [] as $index => $header) {
+            if (0 === strcasecmp($header, self::ZSTD_HEADER)) {
+                $body = zstd_uncompress($options['body']);
+                if (!\is_string($body)) {
+                    throw new \InvalidArgumentException('Cannot decompress the provider request.');
+                }
+                $options['body'] = $body;
+                unset($options['headers'][$index]);
+            }
+        }
         self::assertSupported($options);
         $body = $options['json'] ?? $options['body'] ?? null;
         $replacements = self::replacements($body);
@@ -109,7 +121,7 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         }
         foreach ($options['headers'] ?? [] as $header) {
             if (1 === preg_match('/^content-encoding\s*:\s*(?!identity\s*$)\S/i', $header)) {
-                throw new \InvalidArgumentException('Compressed provider requests are unsupported; capture requires uncompressed request bodies.');
+                throw new \InvalidArgumentException('Unsupported provider request encoding; use plain JSON or zstd.');
             }
         }
         // Invalid UTF-8 and binary/compressed strings cannot safely participate in native replacements.

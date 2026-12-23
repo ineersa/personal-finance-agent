@@ -26,15 +26,11 @@ Bound rows and output. In-process SQL has no hard execution deadline. Do not all
 
 ### LLM row extraction and separate Jev decisions
 
-Use a configured llama.cpp, z.ai, or DeepSeek LLM through Symfony AI structured-output facilities to extract transaction rows from MarkItDown Markdown/text. Validate the output into an editable draft. Use Jev for categorization and decision tasks within draft preparation/review, not arbitrary transaction-field extraction. User review/approval remains required before ordinary approved-record analysis; users may explicitly ask about drafts under ADR 0023. This does not prescribe a rigid ordering of editing versus categorization. CSV remains PHP-parsed, without a mandatory LLM extraction step. Local conversion and unresolved OCR remain governed by [ADR 0016](0016-local-markitdown-conversion.md).
-
-Configure the extraction provider/model through settings or environment independently of chat selection. Use only enabled, configured, allowed llama.cpp/z.ai/DeepSeek integrations, validate the combination server-side, and capture those choices for queued extraction work. Keep credentials server-side and preserve data-transfer disclosures, shared AI quotas/accounting, and the one-active-generation-per-user rule. No automatic cross-provider failover, fourth extraction provider, default model, public settings UI, or environment-variable names are selected.
+For PDF, send the original file to the user's connected ChatGPT account using fixed GPT-6 Luna / medium under [ADR 0036](0036-direct-pdf-input.md). Capture the selection in queued work, independently of chat. No selector or fallback. CSV and XLSX use the shared PHP tabular path. Use Jev for categorization and decisions, not arbitrary transaction-field extraction.
 
 Structured output is untrusted: validate complete JSON, row fields, dates, currencies, and monetary decimal strings, not JSON floats, under [ADR 0017](0017-exact-money-and-ecb-reporting.md). Invalid or truncated output must not become approved financial records. Exact DTO/schema, pinned bridge APIs, and runtime compatibility remain implementation details to verify.
 
-Use Symfony Serializer to decode the JSON and denormalize it into extraction DTOs, then validate those DTOs with Symfony Validator. On decoding, denormalization, or validation failure, return concise errors with field paths where available to the same configured model and request a corrected complete response. Keep the original statement in context and instruct the model not to invent missing information. Bound correction attempts; the exact retry count remains an implementation detail. If attempts are exhausted, report extraction failure rather than accept invalid data. Successful validation produces an editable draft, not automatic approval.
-
-Provider support differs: llama.cpp documents JSON/schema-constrained `response_format`, subject to build/template/model compatibility. z.ai documents `json_object` with schema instructions and client validation, not universal strict native JSON Schema. DeepSeek documents `json_object` JSON mode with prompt/token caveats and possible empty output, and separately `text.format`/`json_schema` on its Responses API. Use native schema constraints or JSON mode plus application validation as appropriate; endpoint/model/bridge compatibility is not established by this decision.
+Decode the JSON and use Symfony Serializer to denormalize it into extraction DTOs, then validate those DTOs with Symfony Validator. On decoding, denormalization, or validation failure, return concise errors with field paths where available to the same configured model and request a corrected complete response. Keep the original statement in context and instruct the model not to invent missing information. Allow one correction. If attempts are exhausted, report extraction failure rather than accept invalid data. Successful validation produces an editable draft, not automatic approval.
 
 Jev's Choice/Score/Noul primitives remain for categorization/decision tasks, separate from LLM row extraction, and are not binary PDF OCR. Keep Jev credentials server-side, enforce existing shared AI limits/accounting, and disclose applicable personal-description data transfers. An implementation skill may be added later; no Jev skill installation or mandatory runtime plugin is selected here.
 
@@ -65,9 +61,5 @@ Do not import Hatfield runtime/session/catalog machinery or tests. The simple co
 
 - [TypeSafe primitives](https://docs.typesafe.ai/primitives).
 - [TypeSafe models](https://docs.typesafe.ai/models).
-- [llama.cpp server response formats](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
-- [z.ai structured output](https://docs.z.ai/guides/capabilities/struct-output).
-- [DeepSeek JSON mode](https://api-docs.deepseek.com/guides/json_mode).
-- [DeepSeek Responses API](https://api-docs.deepseek.com/api/create-response).
 - Inspected Symfony AI reference: `/home/ineersa/projects/ai/src/platform/src/Bridge/TypeSafe/Evaluation.php` and adjacent `Question` classes.
 - Legacy read-only reference: `/var/www/finance/src/Enum/TransactionTypeEnum.php` and its Source/Transaction entities.

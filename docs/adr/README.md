@@ -17,11 +17,11 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0009](0009-castor-and-static-checks.md) | Accepted | Use Castor with concise reports, PHPStan strict rules, and mandatory Symfony LSP checks. |
 | [0010](0010-playwright-only-testing.md) | Accepted | Test application behavior only through Playwright, using visible browsers and agent-operated verification. |
 | [0011](0011-layered-rate-limiting.md) | Superseded by 0021 | Original per-user limits, upload quotas and shared AI budgets; implementation deferred. |
-| [0012](0012-configurable-ai-providers.md) | Chat scope superseded by 0030 | Original multi-provider chat selection; independent extraction configuration remains. |
+| [0012](0012-configurable-ai-providers.md) | Chat superseded by 0030; extraction by 0036 | Original multi-provider selection. |
 | [0013](0013-symfony-ai-agent-runtime.md) | Runtime superseded by 0032; loop/context handoff accepted | Preserve Symfony AI's agent loop and simple context handoff; the historical native worker pool is replaced by cooperative Amp/Revolt execution. Quotas, budgets and per-user admission remain deferred by 0021. |
 | [0014](0014-inline-chat-and-antv-charts.md) | Superseded by 0026 | Display chart images inline in chat using a Docker-hosted AntV MCP server and its documented free hosted renderer; remove the separate artifact workspace. |
 | [0015](0015-sqlite-conversation-history.md) | Superseded by 0029 | Original temporary/saved retention and queued/running protection. |
-| [0016](0016-local-markitdown-conversion.md) | Accepted | Convert PDF/XLSX locally with official MarkItDown MCP in Docker; parse CSV in PHP, leaving OCR backend selection unresolved. |
+| [0016](0016-local-markitdown-conversion.md) | Superseded by 0036 | Original local PDF conversion and tabular XLSX decision. |
 | [0017](0017-exact-money-and-ecb-reporting.md) | Accepted | Preserve exact decimal money and present one configurable reporting currency using ECB reference rates. |
 | [0018](0018-finance-review-sql-and-jev.md) | Accepted | Approve editable drafts before analysis; use bounded owner-scoped SQL, Jev decision tasks, and isolated target-model history conversion. |
 | [0019](0019-worktree-development-routing.md) | Accepted | Route checkout-scoped development and live-browser stacks through a shared loopback Caddy proxy. |
@@ -40,6 +40,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0032](0032-revolt-amp-worker-runtime.md) | Accepted; temporary executor copy authorized | Replace native worker contexts with one four-in-flight Amp/Revolt consumer, explicit untraced Amp HTTP and a temporary application copy of the unpublished upstream Amp tool executor until release; retain native Worker and Symfony AI semantics. |
 | [0033](0033-chat-feedback-and-chart-panel.md) | Accepted | Continuous transient chat feedback, separate activity/answer regions and a responsive dark chart panel, using official Unovis without a generic artifact subsystem. |
 | [0034](0034-chat-stop-mailbox.md) | Accepted | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
+| [0036](0036-direct-pdf-input.md) | Accepted | Direct PDF input to GPT-6 Luna / medium; shared local CSV and XLSX parsing. |
 
 ## Recording decisions
 

@@ -32,7 +32,7 @@ final class SourceCrudController extends OwnedCrudController
     {
         yield TextField::new('name');
         yield TextareaField::new('description');
-        yield TextField::new('currency')->setHelp('Three-letter statement currency, for example CAD or USD. Required before CSV processing.')->setRequired(false);
+        yield TextField::new('currency')->setHelp('Three-letter statement currency, for example CAD or USD. Required before statement processing.')->setRequired(false);
         yield ChoiceField::new('instrumentKind', 'Instrument kind')->setFormType(EnumType::class)->setFormTypeOption('class', InstrumentKind::class)
             ->setChoices(['Bank account' => InstrumentKind::BankAccount, 'Credit card' => InstrumentKind::CreditCard, 'Other' => InstrumentKind::Other])->renderAsNativeWidget();
     }

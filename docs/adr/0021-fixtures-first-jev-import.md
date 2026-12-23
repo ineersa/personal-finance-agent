@@ -24,7 +24,7 @@ Bundle number-format selection from labelled examples and its evidence-sufficien
 
 Use Jev separately for transaction meaning, category and recurrence. Choice always selects an option; pair it with evidence-sufficiency questions and retain unknown/unresolved outcomes. Do not treat probability thresholds tuned on a few examples as established accuracy. Use compatible Symfony AI facilities, keep credentials server-side, and disclose the actual external destination. The initial hosted experiment sent only invented data. Do not log personal financial payloads, despite the upstream development skill's payload-logging suggestion.
 
-PDF/XLSX conversion and configured LLM row extraction remain governed by ADRs 0016 and 0018. Jev is not an arbitrary-field generator or OCR engine.
+[ADR 0036](0036-direct-pdf-input.md) sends PDFs directly to GPT-6 Luna / medium via the user’s ChatGPT connection. XLSX uses local worksheet reading and the shared CSV mapping, parsing and Jev classification path.
 
 ### Independent finance dimensions
 

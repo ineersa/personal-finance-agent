@@ -16,10 +16,19 @@ final readonly class CsvParser
     /** @return list<ParsedTransactionDTO> */
     public function parse(#[\SensitiveParameter] string $content, string $currency, InstrumentKind $instrument): array
     {
+        return $this->parseRows($this->read($content), $currency, $instrument);
+    }
+
+    /**
+     * @param non-empty-list<list<string>> $rows
+     *
+     * @return list<ParsedTransactionDTO>
+     */
+    public function parseRows(#[\SensitiveParameter] array $rows, string $currency, InstrumentKind $instrument): array
+    {
         if (1 !== preg_match('/\A[A-Z]{3}\z/D', $currency)) {
             throw new ImportException('Select a source with an explicit three-letter currency before parsing.');
         }
-        $rows = $this->read($content);
         $mapping = $this->mapper->map($rows, $currency, $instrument);
 
         return self::transactions($rows, $mapping, $currency);
@@ -28,7 +37,7 @@ final readonly class CsvParser
     /** @return non-empty-list<list<string>> */
     private function read(#[\SensitiveParameter] string $content): array
     {
-        if ('' === $content || \strlen($content) > 10 * 1024 * 1024 || 1 !== preg_match('//u', $content) || str_contains($content, "\0")) {
+        if ('' === $content || \strlen($content) > StatementUpload::MAX_INPUT_BYTES || 1 !== preg_match('//u', $content) || str_contains($content, "\0")) {
             throw new ImportException('Supply a non-empty UTF-8 CSV of at most 10 MiB.');
         }
         $content = preg_replace('/\A\xEF\xBB\xBF/', '', $content) ?? $content;
@@ -108,7 +117,7 @@ final readonly class CsvParser
             unset($rows[0]);
         }
         if ([] === $rows) {
-            throw new ImportException('The CSV has no transaction rows.');
+            throw new ImportException('The file has no transaction rows.');
         }
         $formatter = new \NumberFormatter($mapping['numberLocale'], \NumberFormatter::DECIMAL);
         $grouping = 'fr_FR' === $mapping['numberLocale'] ? [' ', "\u{00A0}", "\u{202F}"] : [(string) $formatter->getSymbol(\NumberFormatter::GROUPING_SEPARATOR_SYMBOL)];
@@ -116,27 +125,27 @@ final readonly class CsvParser
         foreach ($rows as $index => $row) {
             $date = date_parse($row[$mapping['date']]);
             if ($date['error_count'] > 0 || $date['warning_count'] > 0 || false === $date['year'] || false === $date['month'] || false === $date['day'] || isset($date['relative'])) {
-                throw new ImportException('Expected a valid absolute date or datetime in CSV record '.($index + 1).'.');
+                throw new ImportException('Expected a valid absolute date or datetime in record '.($index + 1).'.');
             }
             $debit = $row[$mapping['debit']];
             $credit = $row[$mapping['credit']];
             $description = $row[$mapping['description']];
             if (null !== $mapping['currency'] && $row[$mapping['currency']] !== $currency) {
-                throw new ImportException('CSV currency must match the selected source in record '.($index + 1).'.');
+                throw new ImportException('Currency must match the selected source in record '.($index + 1).'.');
             }
             if ('' === $description || ('' === $debit) === ('' === $credit)) {
-                throw new ImportException('Invalid description or debit/credit values in CSV record '.($index + 1).'.');
+                throw new ImportException('Invalid description or debit/credit values in record '.($index + 1).'.');
             }
             $amount = '' !== $debit ? $debit : $credit;
             $position = 0;
             if (false === $formatter->parse($amount, \NumberFormatter::TYPE_DOUBLE, $position) || $position !== mb_strlen($amount)) {
-                throw new ImportException('Invalid amount for the detected number format in CSV record '.($index + 1).'.');
+                throw new ImportException('Invalid amount for the detected number format in record '.($index + 1).'.');
             }
             // Normalize the original text, not ICU's floating-point result.
             $amount = str_replace($grouping, '', $amount);
             $amount = str_replace((string) $formatter->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL), '.', $amount);
             if (1 !== preg_match('/\A[0-9]+(?:\.[0-9]+)?\z/D', $amount)) {
-                throw new ImportException('Expected an unsigned decimal amount in CSV record '.($index + 1).'.');
+                throw new ImportException('Expected an unsigned decimal amount in record '.($index + 1).'.');
             }
             $parsed[] = new ParsedTransactionDTO($index + 1, new \DateTimeImmutable($row[$mapping['date']]), $description, $amount, $currency, '' !== $debit ? Direction::Debit : Direction::Credit);
         }
