@@ -11,6 +11,7 @@ services:
       DATABASE_URL: 'sqlite:////app/var/browser/application.db'
       CHAT_MODEL: '${CHAT_MODEL:-gpt-6-luna}'
       CHAT_REASONING_EFFORT: '${CHAT_REASONING_EFFORT:-low}'
+      LOCAL_CASSETTE_RECORD: '${LOCAL_CASSETTE_RECORD:-0}'
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
       - .:/app:ro
@@ -33,6 +34,7 @@ services:
       APP_SECRET: browser-synthetic-only
       CHAT_MODEL: '${CHAT_MODEL:-gpt-6-luna}'
       CHAT_REASONING_EFFORT: '${CHAT_REASONING_EFFORT:-low}'
+      LOCAL_CASSETTE_RECORD: '${LOCAL_CASSETTE_RECORD:-0}'
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
       - .:/app:ro

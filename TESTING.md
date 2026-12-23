@@ -293,6 +293,16 @@ The generic live runner defaults to headless; `--headed` supplies the existing d
 
 Current recordings live under `tests/Fixtures/providers/`; the obsolete finance-only cassette is removed. Live provider proof must still be distinguished from provider replay; local chart requests and HTML generation are not wrapped by the inference cassette.
 
+### Local model journey
+
+The default suite runs without a local model. To exercise the alternative configuration on the isolated stack with the reviewed Basalt recordings (no server needed), run:
+
+```sh
+LOCAL_MODEL_URL=http://host.docker.internal:8052 LOCAL_MODEL_NAME=flash vendor/bin/castor test -- tests/Local/LocalModelTest.php
+```
+
+The journey prints the canonical October chequing CSV to PDF with Chromium. Keep the model alias, URL and rendering environment consistent with the recording; native request signatures include the image bytes. `LOCAL_CASSETTE_RECORD=1` is for explicitly authorized capture only, with `browser:stack:up` followed by `browser:live:test -- tests/Local/LocalModelTest.php` on initialized isolated storage. Set both model variables on stack startup. Leave `PROVIDER_CASSETTE_RECORD=0` to replay Jev and ChatGPT without live credentials. Review private local captures like the provider recordings below; they contain synthetic page images. Return to the default stack with all three local variables unset.
+
 ### Provider cassette recording and offline replay (task 33)
 
 `PROVIDER_CASSETTE_RECORD` is the sole mode flag in the isolated browser stack,

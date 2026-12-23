@@ -69,7 +69,7 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'upload_statement', description: 'With owner consent, copy a listed file (max 10 MiB) and queue processing. The entire PDF goes to the connected ChatGPT account; CSV/XLSX row samples and transaction details from all formats go to the configured Jev provider. Returns queued; check list_statements for dispatch failures and progress.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
+    #[McpTool(name: 'upload_statement', description: 'With owner consent, copy a listed file (max 10 MiB) and queue processing. PDF page images go to the local model if configured, otherwise the entire PDF goes to the connected ChatGPT account; CSV/XLSX row samples and transaction details from all formats go to the configured Jev provider. Returns queued; check list_statements for dispatch failures and progress.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
     public function upload(string $filename, int $sourceId, bool $providerConsent): array
     {
         if (!$providerConsent) {

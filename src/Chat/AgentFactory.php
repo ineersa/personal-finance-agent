@@ -28,6 +28,7 @@ use Symfony\AI\Platform\Message\Content\File;
 use Symfony\AI\Platform\Message\Template;
 use Symfony\AI\Platform\Message\TemplateRenderer\StringTemplateRenderer;
 use Symfony\AI\Platform\Platform;
+use Symfony\AI\Platform\ProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpClient\Psr18Client;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -39,6 +40,8 @@ final readonly class AgentFactory
 
     public function __construct(
         private OAuthFactory $oauth,
+        #[Autowire(service: 'app.local.provider')] private ProviderInterface $localProvider,
+        #[Autowire('%env(LOCAL_MODEL_NAME)%')] private string $localModel,
         private TenantSqlTool $tool,
         private StringTemplateRenderer $templates,
         private ChartFiles $files,
@@ -50,13 +53,14 @@ final readonly class AgentFactory
     ) {
     }
 
-    public function create(User $owner, string $identity, string $model, EventDispatcherInterface $events, ChatConversation $conversation, string $message): Agent
+    public function create(User $owner, ?string $identity, ChatModel $selection, EventDispatcherInterface $events, ChatConversation $conversation, string $message): Agent
     {
+        $model = ChatModel::Local === $selection ? $this->localModel : $selection->value;
         if ('' === $model) {
             throw new \LogicException('Configure a chat model.');
         }
         $catalog = new ModelCatalog([$model => ['class' => ResponsesModel::class, 'capabilities' => [Capability::INPUT_MESSAGES, Capability::OUTPUT_TEXT, Capability::THINKING, Capability::TOOL_CALLING]]]);
-        $provider = Factory::createProvider($this->oauth->create($identity), $this->http, $catalog);
+        $provider = ChatModel::Local === $selection ? $this->localProvider : Factory::createProvider($this->oauth->create($identity ?? throw new \LogicException('Missing ChatGPT identity.')), $this->http, $catalog);
 
         $chartGuidelines = $this->templates->render(Template::string(ChartToolset::GUIDELINES), [
             'finance_name' => TenantSqlTool::QUERY_NAME,

@@ -43,6 +43,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0036](0036-direct-pdf-input.md) | Accepted | Direct PDF input to GPT-6 Luna / medium; shared local CSV and XLSX parsing. |
 | [0037](0037-finance-mcp.md) | Accepted | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
 | [0038](0038-permanent-lan-install.md) | Accepted | Permanent single-owner installation on a trusted LAN. |
+| [0039](0039-local-model.md) | Accepted | Optional local chat and PDF extraction from page images. |
 
 ## Recording decisions
 

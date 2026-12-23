@@ -38,12 +38,12 @@ final class StatementImportController extends AbstractController
     private const string DRAFT_DELETE_TOKEN_ID = 'ea-delete-'.TransactionCrudController::class;
 
     #[AdminRoute('/statement-upload', name: 'statement_upload', options: ['methods' => ['GET', 'POST']])]
-    public function upload(Request $request, #[CurrentUser] User $owner, SourceRepository $sources, StatementUpload $uploads, #[Autowire('%env(JEV_BASE_URL)%')] string $providerUrl): Response
+    public function upload(Request $request, #[CurrentUser] User $owner, SourceRepository $sources, StatementUpload $uploads, #[Autowire('%env(JEV_BASE_URL)%')] string $providerUrl, #[Autowire('%env(LOCAL_MODEL_NAME)%')] string $localModel): Response
     {
         $form = $this->createFormBuilder()
             ->add('source', EntityType::class, ['class' => Source::class, 'choice_label' => 'name', 'query_builder' => static fn () => $sources->query(), 'placeholder' => 'Select your account or card'])
             ->add('file', FileType::class, ['label' => 'Statement file', 'constraints' => [new Assert\NotNull(), new Assert\File(maxSize: StatementUpload::MAX_INPUT_BYTES, extensions: StatementFormat::extensions())]])
-            ->add('providerConsent', CheckboxType::class, ['label' => 'I agree to send the entire PDF file to my connected ChatGPT account for extraction, and CSV/XLSX row samples and transaction details from all formats to the configured Jev provider for interpretation.', 'constraints' => [new Assert\IsTrue(message: 'Consent is required before provider processing.')]])
+            ->add('providerConsent', CheckboxType::class, ['label' => 'I agree to send '.('' !== $localModel ? 'PDF page images to the local model' : 'the entire PDF file to my connected ChatGPT account').' for extraction, and CSV/XLSX row samples and transaction details from all formats to the configured Jev provider for interpretation.', 'constraints' => [new Assert\IsTrue(message: 'Consent is required before provider processing.')]])
             ->getForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {

@@ -15,6 +15,7 @@ x-demo-environment: &demo-environment
   CHATGPT_FINANCE_URL: 'http://${FINANCE_MCP_HOST:-127.0.0.1}:${HTTP_PORT:-8080}'
 
 x-demo-runtime: &demo-runtime
+  extra_hosts: ['host.docker.internal:host-gateway']
   image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-php:prod"
   restart: "${FINANCE_RESTART_POLICY:-no}"
   init: true

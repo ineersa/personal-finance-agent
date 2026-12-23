@@ -6,6 +6,7 @@ services:
     image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-php:dev"
     build:
       target: frankenphp_dev
+    extra_hosts: ['host.docker.internal:host-gateway']
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     environment:
       APP_ENV: dev
@@ -13,6 +14,9 @@ services:
       FINANCE_MCP_TOKEN:
       FINANCE_MCP_EMAIL:
       APP_DEBUG: "1"
+      LOCAL_MODEL_URL:
+      LOCAL_MODEL_NAME:
+      JEV_BASE_URL:
       JEV_API_KEY:
       IMPORT_UPDATES_ENABLED: '1'
       MERCURE_URL: 'http://mercure/.well-known/mercure'
@@ -48,11 +52,15 @@ services:
       timeout: 2s
       retries: 15
   worker:
+    extra_hosts: ['host.docker.internal:host-gateway']
     image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-php:dev"
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     init: true
     environment:
       APP_ENV: dev
+      LOCAL_MODEL_URL:
+      LOCAL_MODEL_NAME:
+      JEV_BASE_URL:
       JEV_API_KEY:
       IMPORT_UPDATES_ENABLED: '1'
       MERCURE_URL: 'http://mercure/.well-known/mercure'

@@ -15,6 +15,8 @@ parameters:
     env(JEV_MODEL): 'jev-1.14.0'
     env(CHATGPT_CALLBACK_PORT): !php/const Symfony\AI\Platform\Bridge\OpenAIChatGPT\Auth\OAuthConfig::DEFAULT_PORT
     env(CHATGPT_FINANCE_URL): ''
+    env(LOCAL_MODEL_URL): ''
+    env(LOCAL_MODEL_NAME): ''
     env(CHAT_MODEL): 'gpt-6-luna'
     env(CHAT_REASONING_EFFORT): 'low'
 
@@ -106,11 +108,24 @@ services:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
 
     # Amp transport without framework tracing: statement payloads stay private.
+    app.local.http_client:
+        class: Symfony\Component\HttpClient\AmpHttpClient
+        autoconfigure: false
+        arguments:
+            $defaultOptions: { timeout: 300, max_redirects: 0, headers: { Connection: close } }
+
+    app.local.provider:
+        class: Symfony\AI\Platform\ProviderInterface
+        factory: ['Symfony\AI\Platform\Bridge\OpenResponses\Factory', 'createProvider']
+        arguments:
+            $baseUrl: '%env(LOCAL_MODEL_URL)%'
+            $httpClient: '@app.local.http_client'
+
     app.jev.http_client:
         class: Symfony\Component\HttpClient\AmpHttpClient
         autoconfigure: false
         arguments:
-            $defaultOptions: { timeout: 30, max_duration: 60 }
+            $defaultOptions: { timeout: 180, max_duration: 180, headers: { Connection: close } }
 
     # Private live HTML must not be retained by the framework HTTP profiler.
     app.mercure.http_client:

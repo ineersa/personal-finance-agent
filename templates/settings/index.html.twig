@@ -12,16 +12,21 @@
         <button class="btn btn-primary" type="submit">Save preferences</button>
     {{ form_end(form) }}
     <section id="{{ constant('App\\ChatGpt\\Connection::SETTINGS_FRAGMENT') }}" class="import-summary chatgpt-settings" aria-labelledby="chatgpt-heading">
-        <h2 id="chatgpt-heading">ChatGPT connection</h2>
+        {% if local_model %}
+            <h2 id="chatgpt-heading">Local model</h2>
+            <p>Chat defaults to the local model. PDF extraction always runs locally. ChatGPT is optional for chat.</p>
+        {% else %}
+            <h2 id="chatgpt-heading">ChatGPT connection</h2>
+        {% endif %}
         {% if chatgpt_status == statuses.Connected %}
             <p class="chatgpt-account">{{ chatgpt_identity ?? 'Connected account · display details unavailable' }}</p>
             <p role="status">ChatGPT connected.</p>
-        {% elseif chatgpt_status == statuses.Disconnected %}
+        {% elseif not local_model and chatgpt_status == statuses.Disconnected %}
             <p role="status">No ChatGPT account connected.</p>
         {% endif %}
         {% if chatgpt_status == statuses.Connected %}
             <p class="chatgpt-settings-help">Disconnecting keeps this account’s registration so you can reconnect later.</p>
-        {% else %}
+        {% elseif not local_model %}
             <div class="chatgpt-settings-connect">
                 {% include 'chatgpt/_connect.html.twig' %}
             </div>

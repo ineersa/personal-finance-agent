@@ -1,6 +1,7 @@
 # ADR 0036: Send PDFs directly to ChatGPT and parse spreadsheets locally
 
 - Status: Accepted
+- Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-12-22
 - Supersedes [ADR 0016](0016-local-markitdown-conversion.md) and amends the extraction choices in [0012](0012-configurable-ai-providers.md), [0018](0018-finance-review-sql-and-jev.md) and [0021](0021-fixtures-first-jev-import.md).
 

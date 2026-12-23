@@ -7,7 +7,7 @@
 {% set last = exchange|last %}
 {% set completed = last and last.role == roles.Assistant and not last.hasToolCalls and last.asText %}
 {% set running = status|default(null) == statuses.Running %}
-<span class="chat-speaker">ChatGPT</span>
+<span class="chat-speaker">{{ local_model ? 'Assistant' : 'ChatGPT' }}</span>
 <details class="chat-activity" id="chat-activity-{{ conversation.id }}-{{ user.id }}" {% if running %}open data-chat-running{% endif %}>
     <summary><span class="chat-activity-label">{{ running ? 'Working' : 'View activity' }}</span> <span aria-hidden="true">⌄</span></summary>
     <div id="chat-responses-{{ conversation.id }}-{{ user.id }}">{% include 'chat/_responses.html.twig' with {activity: true} %}</div>

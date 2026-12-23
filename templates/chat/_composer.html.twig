@@ -1,4 +1,4 @@
-<div id="{{ chat.composer_id }}" data-controller="chat-model" data-chat-model-restore-value="{{ not chat.conversation_id and not form.vars.submitted ? 'true' : 'false' }}">
+<div id="{{ chat.composer_id }}" data-controller="chat-model" data-chat-model-restore-value="{{ not local_model and not chat.conversation_id and not form.vars.submitted ? 'true' : 'false' }}">
     <p id="{{ chat.composer_id }}-error" role="status" data-chat-view-target="error"></p>
     {{ form_label(form.question) }}
     {{ form_widget(form.question) }}

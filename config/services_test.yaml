@@ -1,4 +1,5 @@
 parameters:
+    env(LOCAL_CASSETTE_RECORD): '0'
     env(PROVIDER_CASSETTE_RECORD): '0'
 
 services:
@@ -9,6 +10,22 @@ services:
             $replayDirectory: '%kernel.project_dir%/tests/Fixtures/providers/chat'
             $record: '%env(bool:PROVIDER_CASSETTE_RECORD)%'
             $live: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.chatgpt.http_client') : null"
+        tags: [{ name: kernel.reset, method: reset }]
+
+    app.local.provider:
+        class: Symfony\AI\Platform\ProviderInterface
+        factory: ['Symfony\AI\Platform\Bridge\OpenResponses\Factory', 'createProvider']
+        arguments:
+            $baseUrl: '%env(LOCAL_MODEL_URL)%'
+            $httpClient: '@app.providers.local'
+
+    app.providers.local:
+        class: App\Tests\Support\ProviderCassetteHttpClient
+        arguments:
+            $captureDirectory: '%kernel.project_dir%/var/private/provider-cassettes/local'
+            $replayDirectory: '%kernel.project_dir%/tests/Fixtures/providers/local'
+            $record: '%env(bool:LOCAL_CASSETTE_RECORD)%'
+            $live: "@=env('bool:LOCAL_CASSETTE_RECORD') ? service('app.local.http_client') : null"
         tags: [{ name: kernel.reset, method: reset }]
 
     app.providers.jev:
@@ -44,6 +61,12 @@ services:
             $httpClient: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.chatgpt.http_client') : service('app.providers.oauth_replay')"
 
     App\Chat\AgentFactory:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $http: '@app.providers.chat'
+
+    App\Import\DocumentExtraction:
         autowire: true
         autoconfigure: true
         arguments:

@@ -163,9 +163,11 @@ function lspCheck(): int
 function browserTest(bool $headed = false, #[AsArgsAfterOptionEnd] array $arguments = []): int
 {
     return report('test', ['vendor/bin/castor', 'test', ...($headed ? ['--headed'] : []), '--', ...$arguments], runtime: false, operation: static function () use ($headed, $arguments): int {
-        $record = getenv('PROVIDER_CASSETTE_RECORD');
-        if (false !== $record && '' !== $record && '0' !== $record) {
-            throw new \RuntimeException('Routine tests only replay. Record explicitly through browser:stack:up and browser:live:test.');
+        foreach (['PROVIDER_CASSETTE_RECORD', 'LOCAL_CASSETTE_RECORD'] as $variable) {
+            $record = getenv($variable);
+            if (false !== $record && '' !== $record && '0' !== $record) {
+                throw new \RuntimeException('Routine tests only replay. Record explicitly through browser:stack:up and browser:live:test.');
+            }
         }
         $database = \dirname(__DIR__).'/var/browser-live/browser/application.db';
         foreach ([\dirname(__DIR__).'/var', \dirname(__DIR__).'/var/browser-live', \dirname($database), $database] as $storage) {
