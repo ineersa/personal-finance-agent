@@ -1,0 +1,18 @@
+parameters:
+    env(FINANCE_MCP_HOST): localhost
+    env(FINANCE_MCP_TOKEN): ''
+    env(FINANCE_MCP_EMAIL): ''
+mcp:
+    servers:
+        finance:
+            name: Finance
+            registry: ['App\Mcp\']
+            transports: { http: true, stdio: false }
+            http:
+                path: /mcp
+                allowed_hosts: ['%env(FINANCE_MCP_HOST)%']
+
+# The SDK logs RPC payloads, including tool inputs and structured results.
+monolog:
+    handlers:
+        discard_mcp: { type: 'null', channels: [mcp], priority: 100 }

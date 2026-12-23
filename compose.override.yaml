@@ -9,6 +9,9 @@ services:
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     environment:
       APP_ENV: dev
+      FINANCE_MCP_HOST: '${FINANCE_CHECKOUT_ID}.finance.localhost'
+      FINANCE_MCP_TOKEN:
+      FINANCE_MCP_EMAIL:
       APP_DEBUG: "1"
       JEV_API_KEY:
       IMPORT_UPDATES_ENABLED: '1'
@@ -20,6 +23,7 @@ services:
       CHATGPT_FINANCE_URL: '${CHATGPT_FINANCE_URL}'
     volumes: !override
       - ./:/app
+      - ${FINANCE_STATEMENTS_DIR:-./var/mcp-inbox}:/statement-inbox:ro
       - chart_output:/chart-output
     ports: !override
       - '127.0.0.1:${CHATGPT_CALLBACK_PORT}:8081'

@@ -41,6 +41,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0033](0033-chat-feedback-and-chart-panel.md) | Accepted | Continuous transient chat feedback, separate activity/answer regions and a responsive dark chart panel, using official Unovis without a generic artifact subsystem. |
 | [0034](0034-chat-stop-mailbox.md) | Accepted | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
 | [0036](0036-direct-pdf-input.md) | Accepted | Direct PDF input to GPT-6 Luna / medium; shared local CSV and XLSX parsing. |
+| [0037](0037-finance-mcp.md) | Accepted | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
 
 ## Recording decisions
 

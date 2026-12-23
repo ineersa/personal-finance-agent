@@ -35,6 +35,26 @@ Use `make stop`, `make start` or `make restart`; your data is kept. The demo doe
 
 **Use sample data only and keep the demo local.** Statement content is sent to your Decision API provider; chat context is sent to ChatGPT.
 
+## Manage finances from Hatfield (local development)
+
+Use the [Castor development stack](TESTING.md), not a public deployment. Export `FINANCE_MCP_EMAIL` (an existing non-admin account), `FINANCE_MCP_TOKEN` (a private random bearer secret), and `FINANCE_STATEMENTS_DIR` (an absolute path to a dedicated folder outside the checkout) before `vendor/bin/castor dev:stack:up`. The folder is mounted read-only. Without a token access is denied. Anyone holding it has full access to that account, including deletes and provider uploads.
+
+Start Hatfield here with the same token in its environment. Merge this entry into your private `.hatfield/mcp.json`, replacing the example URL with the printed checkout URL plus `/mcp`:
+
+```json
+{
+  "mcpServers": {
+    "finance": {
+      "enabled": true,
+      "url": "http://CHECKOUT.finance.localhost/mcp",
+      "headers": { "Authorization": "Bearer ${FINANCE_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+Reload Hatfield and use the [finance skill](.agents/skills/finance/SKILL.md). Keep credentials, statements and profiler data private.
+
 ## Built with Hatfield
 
 All development was done with [Hatfield](https://github.com/ineersa/agent-core), our coding agent powered by [Symfony AI](https://symfony.com/ai).

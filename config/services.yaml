@@ -100,8 +100,10 @@ services:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
     App\Import\StatementUpload:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
-    App\Controller\StatementImportController:
-        bind: { $entityManager: '@doctrine.orm.finance_entity_manager' }
+    App\Mcp\TransactionTools:
+        arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
+    App\Mcp\CatalogTools:
+        arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
 
     # Amp transport without framework tracing: statement payloads stay private.
     app.jev.http_client:
