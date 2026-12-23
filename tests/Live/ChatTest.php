@@ -32,6 +32,8 @@ final class ChatTest extends FinanceNetworkBrowserTest
         $page->waitForURL('**/home/chat?conversation=*');
         $this->createdArtifactUrl = $page->url();
         $page->reload();
+        // A pending submission may not have reached its input checkpoint yet.
+        $page->locator('.chat-turn')->waitFor();
         $stop = $page->getByRole('button', ['name' => 'Stop', 'exact' => true]);
         $input = $page->getByLabel('Your message', ['exact' => true]);
         $draft = 'Keep this next question as a draft.';
