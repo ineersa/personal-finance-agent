@@ -127,6 +127,9 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
     if (is_link($file) || !is_file($file) || !filesize($file)) {
         throw new \RuntimeException('Expected a private regular file: '.PRODUCTION_FILE.'. Run prod:up first.');
     }
+    if (!chmod($file, 0600)) {
+        throw new \RuntimeException('Cannot secure private production settings.');
+    }
     // Compose otherwise gives the calling shell precedence over the private file.
     $environment = [
         'DEMO_ENV_FILE' => $file,
