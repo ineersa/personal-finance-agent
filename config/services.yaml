@@ -63,7 +63,7 @@ services:
         class: Symfony\Component\HttpClient\AmpHttpClient
         autoconfigure: false
         arguments:
-            $defaultOptions: { timeout: 15, max_duration: 45, max_redirects: 0 }
+            $defaultOptions: { timeout: 15, max_duration: 45, max_redirects: 0, headers: { Connection: close } }
 
     Symfony\AI\Platform\Bridge\OpenAIChatGPT\Auth\OAuthConfig:
         arguments:
@@ -116,6 +116,9 @@ services:
     app.mercure.http_client:
         class: Symfony\Component\HttpClient\AmpHttpClient
         autoconfigure: false
+        # Remove when Amp's pool wakes waiting POSTs after closing an unusable idle connection.
+        arguments:
+            $defaultOptions: { headers: { Connection: close } }
 
     # Scheduled public-rate requests also yield; retain the existing default HTTP options.
     app.ecb.http_client:

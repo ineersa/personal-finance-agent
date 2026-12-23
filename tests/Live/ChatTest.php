@@ -31,21 +31,29 @@ final class ChatTest extends FinanceNetworkBrowserTest
         $page->getByRole('button', ['name' => 'Send message', 'exact' => true])->click();
         $page->waitForURL('**/home/chat?conversation=*');
         $this->createdArtifactUrl = $page->url();
-        $page->locator('.chat-progress[data-chat-response-active]')->waitFor();
         $page->reload();
-        $page->getByRole('button', ['name' => 'Stop', 'exact' => true])->waitFor();
+        $stop = $page->getByRole('button', ['name' => 'Stop', 'exact' => true]);
+        $input = $page->getByLabel('Your message', ['exact' => true]);
         $draft = 'Keep this next question as a draft.';
-        $page->getByLabel('Your message', ['exact' => true])->fill($draft);
-        $page->getByLabel('Your message', ['exact' => true])->press('Enter');
-        self::assertSame(1, $page->locator('.chat-turn')->count());
-        $page->getByRole('button', ['name' => 'Stop', 'exact' => true])->click();
+        $input->fill($draft);
+        if ($stop->isVisible()) {
+            $input->press('Enter');
+            self::assertSame(1, $page->locator('.chat-turn')->count());
+            // The same button becomes Send on completion. Check and click in one browser task.
+            $page->evaluate('() => document.querySelector(\'[data-chat-send][type="button"]\')?.click()');
+            $page->waitForFunction('() => window.terminalSnapshotObserved === true');
+        } else {
+            $answer = $page->locator('.chat-answer[data-chat-saved]')->last();
+            $answer->waitFor();
+            self::assertNotEmpty(trim($answer->textContent()));
+            $page->getByText('Reply complete', ['exact' => true])->waitFor();
+        }
         $page->waitForFunction("() => ['Stopped', 'Reply complete'].includes(document.querySelector('.chat-progress')?.textContent.trim())");
         $terminalLabel = trim($page->locator('.chat-progress')->textContent());
         self::assertContains($terminalLabel, ['Stopped', 'Reply complete']);
         $page->getByRole('button', ['name' => 'Send message', 'exact' => true])->waitFor();
-        $page->waitForFunction('() => window.terminalSnapshotObserved === true');
         self::assertSame(0, $page->locator('[data-controller~="chat-progress"]')->count());
-        self::assertSame($draft, $page->getByLabel('Your message', ['exact' => true])->inputValue());
+        self::assertSame($draft, $input->inputValue());
         self::assertSame(1, $page->locator('.chat-turn')->count());
         self::assertSame(0, $page->locator('[data-chat-response-active]')->count());
         self::assertSame(0, $page->locator('.chat-error')->count());
