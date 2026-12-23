@@ -3,16 +3,16 @@
         {
             "request": {
                 "method": "POST",
-                "url": "https://api.typesafe.ai/v1/systemone",
-                "signature": "af4d66cf7b80f875e1f0f0974e6f3a82",
-                "signature_v2": "3ffe32ecdba4a1bfbfc2bbf3fe69a7c2",
+                "url": "http://host.docker.internal:8061/v1/systemone",
+                "signature": "18a9e304e00deb907156038d04a64a29",
+                "signature_v2": "a9f4d8fbf9958b1fc46f28b7efa89540",
                 "headers": {
                     "authorization": [
                         "[redacted]"
                     ]
                 },
                 "body": {
-                    "model": "jev-1.14.0",
+                    "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
                     "state": {
                         "source_currency": "CAD",
                         "instrument": "bank_account",
@@ -106,20 +106,12 @@
                         },
                         "debit": {
                             "type": "choice",
-                            "instructions": "Which column contains Debit amounts: purchases, fees and outgoing transfers from a bank account, or charges increasing credit-card debt.",
+                            "instructions": "Which column contains Debit amounts: money leaving a bank account, such as purchases, fees and outgoing transfers, or charges increasing credit-card debt. Money transferred in, deposits and refunds are not debits.",
                             "criteria": {
                                 "column_0": "The values under column_0 across complete sample rows.",
                                 "column_1": "The values under column_1 across complete sample rows.",
                                 "column_2": "The values under column_2 across complete sample rows.",
                                 "column_3": "The values under column_3 across complete sample rows."
-                            }
-                        },
-                        "debit_present": {
-                            "type": "noul",
-                            "instructions": "Do the CSV sample rows contain a column for Debit amounts: purchases, fees and outgoing transfers from a bank account, or charges increasing credit-card debt.",
-                            "criteria": {
-                                "true": "A CSV column has this meaning.",
-                                "false": "No CSV column has this meaning or the evidence does not establish it."
                             }
                         },
                         "credit": {
@@ -132,17 +124,17 @@
                                 "column_3": "The values under column_3 across complete sample rows."
                             }
                         },
-                        "credit_present": {
-                            "type": "noul",
-                            "instructions": "Do the CSV sample rows contain a column for Credit amounts: incoming bank-account money including transfers from the owner’s other accounts, payroll and refunds, or payments/refunds reducing credit-card debt. A credit need not be income.",
-                            "criteria": {
-                                "true": "A CSV column has this meaning.",
-                                "false": "No CSV column has this meaning or the evidence does not establish it."
-                            }
-                        },
                         "header": {
                             "type": "noul",
-                            "instructions": "Is the first sample row a header describing columns rather than an actual transaction?",
+                            "instructions": {
+                                "question": "Is this first row a header describing columns rather than an actual transaction?",
+                                "first_row": {
+                                    "column_0": "2026-10-01",
+                                    "column_1": "PAYROLL LANTERN LABS",
+                                    "column_2": "",
+                                    "column_3": "3115.00"
+                                }
+                            },
                             "criteria": {
                                 "true": "The first row contains field labels.",
                                 "false": "The first row is a transaction with date and values."
@@ -179,7 +171,7 @@
                             "type": "noul",
                             "instructions": "Do the monetary amounts establish a supported number convention without ambiguity about their magnitude?",
                             "criteria": {
-                                "true": "The amounts establish decimal/grouping usage: 1,234.56, 1.234,56, or 1 234,56 (including non-breaking spaces); unseparated integers also work. Absent grouping does not need to be inferred.",
+                                "true": "The amounts establish decimal/grouping usage: 1,234.56, 1.234,56, or 1 234,56 (including non-breaking spaces); unseparated integers also work. Amounts with a decimal separator and two decimals, such as 45.10, are unambiguous. Absent grouping does not need to be inferred.",
                                 "false": "Separators leave the monetary magnitude ambiguous (for example only 1,234), or the amounts mix incompatible or unsupported conventions."
                             }
                         }
@@ -189,24 +181,24 @@
             "response": {
                 "status": 200,
                 "headers": {
+                    "server": [
+                        "uvicorn"
+                    ],
+                    "content-length": [
+                        "2963"
+                    ],
                     "content-type": [
                         "application/json"
                     ],
-                    "x-typesafe-request-id": [
-                        "req_01a1c6d0704574b99c3ff81d96ac1233"
+                    "vary": [
+                        "Origin"
                     ],
-                    "server": [
-                        "cloudflare"
-                    ],
-                    "set-cookie": [
-                        "[redacted]"
-                    ],
-                    "content-encoding": [
-                        "gzip"
+                    "connection": [
+                        "close"
                     ]
                 },
                 "body_format": "json",
-                "body": "{\"model\":\"jev-1.14.0\",\"answers\":{\"date\":{\"type\":\"choice\",\"choice\":\"column_0\",\"confidence\":1.0,\"probabilities\":{\"column_0\":1.0,\"column_1\":0.0,\"column_2\":0.0,\"column_3\":0.0}},\"date_present\":{\"type\":\"noul\",\"noul\":0.97},\"description\":{\"type\":\"choice\",\"choice\":\"column_1\",\"confidence\":1.0,\"probabilities\":{\"column_0\":0.0,\"column_1\":1.0,\"column_2\":0.0,\"column_3\":0.0}},\"description_present\":{\"type\":\"noul\",\"noul\":0.97},\"debit\":{\"type\":\"choice\",\"choice\":\"column_2\",\"confidence\":1.0,\"probabilities\":{\"column_0\":0.0,\"column_1\":0.0,\"column_2\":1.0,\"column_3\":0.0}},\"debit_present\":{\"type\":\"noul\",\"noul\":0.88},\"credit\":{\"type\":\"choice\",\"choice\":\"column_3\",\"confidence\":1.0,\"probabilities\":{\"column_0\":0.0,\"column_1\":0.0,\"column_2\":0.0,\"column_3\":1.0}},\"credit_present\":{\"type\":\"noul\",\"noul\":0.88},\"header\":{\"type\":\"noul\",\"noul\":0.08},\"currency_present\":{\"type\":\"noul\",\"noul\":0.05},\"currency\":{\"type\":\"choice\",\"choice\":\"column_2\",\"confidence\":0.27,\"probabilities\":{\"column_0\":0.07,\"column_1\":0.13,\"column_2\":0.45,\"column_3\":0.35}},\"number_format\":{\"type\":\"choice\",\"choice\":\"en_US\",\"confidence\":1.0,\"probabilities\":{\"en_US\":1.0,\"de_DE\":0.0,\"fr_FR\":0.0}},\"number_format_resolved\":{\"type\":\"noul\",\"noul\":0.89}},\"usage\":{\"input_tokens\":2163,\"output_tokens\":427}}"
+                "body": "{\"id\":\"decision-a6b5303dca3ddac3\",\"object\":\"structured_decision\",\"created\":1798067912,\"model\":\"nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\",\"answers\":{\"date\":{\"type\":\"choice\",\"choice\":\"column_0\",\"probabilities\":{\"column_0\":0.9957456636863132,\"column_1\":0.0009080026753581779,\"column_2\":0.0013630734585884149,\"column_3\":0.001983260179740082},\"confidence\":0.9957456636863132},\"date_present\":{\"type\":\"noul\",\"noul\":0.8519528170040853,\"probabilities\":{\"yes\":0.8519528170040853,\"no\":0.1480471829959148},\"confidence\":0.8519528170040853},\"description\":{\"type\":\"choice\",\"choice\":\"column_1\",\"probabilities\":{\"column_0\":0.0007303531063784181,\"column_1\":0.9967727852854777,\"column_2\":0.0009982743362521636,\"column_3\":0.0014985872718916056},\"confidence\":0.9967727852854777},\"description_present\":{\"type\":\"noul\",\"noul\":0.8872045937171068,\"probabilities\":{\"yes\":0.8872045937171068,\"no\":0.11279540628289324},\"confidence\":0.8872045937171068},\"debit\":{\"type\":\"choice\",\"choice\":\"column_2\",\"probabilities\":{\"column_0\":0.0006832905190400778,\"column_1\":0.000727358971349271,\"column_2\":0.9926866211488877,\"column_3\":0.0059027293607228},\"confidence\":0.9926866211488877},\"credit\":{\"type\":\"choice\",\"choice\":\"column_3\",\"probabilities\":{\"column_0\":0.0008500515065199309,\"column_1\":0.0009335989381071211,\"column_2\":0.005900526974129562,\"column_3\":0.9923158225812434},\"confidence\":0.9923158225812434},\"header\":{\"type\":\"noul\",\"noul\":0.0025509121179699925,\"probabilities\":{\"yes\":0.0025509121179699925,\"no\":0.9974490878820301},\"confidence\":0.9974490878820301},\"currency_present\":{\"type\":\"noul\",\"noul\":0.0075772430607274135,\"probabilities\":{\"yes\":0.0075772430607274135,\"no\":0.9924227569392726},\"confidence\":0.9924227569392726},\"currency\":{\"type\":\"choice\",\"choice\":\"column_3\",\"probabilities\":{\"column_0\":0.005773825932652374,\"column_1\":0.013424547499731288,\"column_2\":0.44455995779453444,\"column_3\":0.5362416687730819},\"confidence\":0.5362416687730819},\"number_format\":{\"type\":\"choice\",\"choice\":\"en_US\",\"probabilities\":{\"en_US\":0.8920219216642616,\"de_DE\":0.06878536102868037,\"fr_FR\":0.03919271730705786},\"confidence\":0.8920219216642616},\"number_format_resolved\":{\"type\":\"noul\",\"noul\":0.9046505351008906,\"probabilities\":{\"yes\":0.9046505351008906,\"no\":0.0953494648991095},\"confidence\":0.9046505351008906}},\"usage\":{\"input_tokens\":2118,\"output_tokens\":1},\"diagnostics\":{\"date\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"date_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"description\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"description_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"debit\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"credit\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"header\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format_resolved\":{\"label_mass\":1.0,\"argmax_is_label\":true}},\"joint\":null}"
             }
         }
     ]

@@ -1,0 +1,1449 @@
+{
+    "interactions": [
+        {
+            "request": {
+                "method": "POST",
+                "url": "http://host.docker.internal:8061/v1/systemone",
+                "signature": "c4f92d7b1c3cc7af865ad74d31d9796f",
+                "signature_v2": "a501f757c7484fd002530cdbb227eeef",
+                "headers": {
+                    "authorization": [
+                        "[redacted]"
+                    ]
+                },
+                "body": {
+                    "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+                    "state": {
+                        "source_context": {
+                            "instrument_kind": "bank_account",
+                            "statement_type": "Bank-account statement: debit is money leaving this account; credit is money arriving."
+                        },
+                        "meaning_options": {
+                            "expense": "A purchase, bill, fee or loan payment. A payment to a credit card is not an expense.",
+                            "income": "Earned or received income such as wages or interest; excludes refunds, own-account transfers and card balance payments.",
+                            "refund": "A reversal or return of a previous purchase or charge; not salary or an account transfer.",
+                            "own_account_transfer": "Money explicitly moved between accounts belonging to the same owner, including savings and investments; not an unrelated incoming payment or credit-card payment.",
+                            "credit_card_payment": "A payment toward a credit-card balance: money sent from a bank account to a credit card, or a payment received on a credit-card statement. Excludes purchases made with a card, salary and merchant refunds."
+                        },
+                        "recurrence_options": {
+                            "recurring_bill": "A periodic service, rent, utility, fee or loan bill; amounts may vary. Excludes subscription/membership products.",
+                            "subscription": "A recurring subscription or membership, monthly or annual, such as streaming, software or gym membership.",
+                            "other_recurring": "Clearly periodic activity other than a bill or subscription, such as payroll or a scheduled contribution.",
+                            "non_recurring": "An ordinary purchase or isolated transaction with no recurring contract or scheduled payment evidence. Repeated grocery/cafe visits alone are not recurring bills."
+                        }
+                    },
+                    "questions": {
+                        "transaction_0_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_0_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_0_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_0_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_0_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_0_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-01",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_1_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_1_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_1_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_1_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_1_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_1_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-02",
+                                    "description": "RENT WILLOW COURT monthly",
+                                    "amount": "1480.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_2_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_2_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_2_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_2_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_2_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_2_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-05",
+                                    "description": "CEDARLINE INTERNET monthly service",
+                                    "amount": "72.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_3_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_3_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_3_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_3_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_3_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_3_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-08",
+                                    "description": "RIVERLIGHT ELECTRIC monthly bill",
+                                    "amount": "72.57",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_4_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_4_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_4_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_4_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_4_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_4_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-12",
+                                    "description": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                    "amount": "1130.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_5_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_5_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_5_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_5_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_5_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_5_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-15",
+                                    "description": "PAYROLL LANTERN LABS",
+                                    "amount": "3115.00",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_6_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_6_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_6_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_6_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_6_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_6_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-18",
+                                    "description": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                    "amount": "430.94",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_7_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_7_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_7_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_7_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_7_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_7_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-21",
+                                    "description": "LOAN PAYMENT monthly",
+                                    "amount": "185.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_8_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_8_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_8_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_8_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_8_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_8_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-24",
+                                    "description": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                    "amount": "275.00",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_9_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_9_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_9_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_9_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_9_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_9_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-27",
+                                    "description": "MONTHLY ACCOUNT FEE",
+                                    "amount": "11.95",
+                                    "currency": "CAD",
+                                    "direction": "Debit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        },
+                        "transaction_10_category": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which category describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "Employment Income": "Salary, wages and employment bonuses; excludes refunds and transfers",
+                                "Housing": "Rent, mortgage payments, property taxes, home insurance and repairs",
+                                "Internet & Phone": "Home internet, mobile and telephone service bills",
+                                "Utilities": "Electricity, water and heating gas",
+                                "Credit-card Payments": "Payments settling card balances; not new purchases or income",
+                                "Own-account Transfers": "Movements between the same owner’s accounts; not income or purchases",
+                                "Loan Payments": "Student, personal and other non-mortgage loan payments",
+                                "Savings & Investments": "Identifiable savings and investment contributions or withdrawals; may also have transfer meaning",
+                                "Fees & Charges": "Bank fees, card fees and interest charges",
+                                "Interest & Other Income": "Account interest and identifiable non-employment income; excludes refunds and transfers",
+                                "Groceries": "Everyday food and household purchases",
+                                "Dining & Takeout": "Restaurants, cafes, takeout and food delivery",
+                                "Subscriptions & Memberships": "Streaming, software, gym and other memberships; excludes internet and phone access",
+                                "Transportation": "Fuel, transit, parking, vehicle maintenance and vehicle insurance",
+                                "Health & Personal Care": "Medical, dental, prescriptions and personal care",
+                                "Shopping": "Clothing, electronics and household goods, including identifiable retail refunds",
+                                "Entertainment & Hobbies": "Events, games, recreation and hobby expenses",
+                                "Education": "Tuition, courses, books and training",
+                                "Gifts & Donations": "Gifts and charitable contributions",
+                                "Travel": "Hotels, flights and identifiable trip expenses",
+                                "Uncategorized": "Insufficient information or no suitable category"
+                            }
+                        },
+                        "transaction_10_meaning": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which meaning from `meaning_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "expense": null,
+                                "income": null,
+                                "refund": null,
+                                "own_account_transfer": null,
+                                "credit_card_payment": null
+                            }
+                        },
+                        "transaction_10_recurrence": {
+                            "type": "choice",
+                            "instructions": {
+                                "question": "Which recurrence from `recurrence_options` describes this transaction?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "recurring_bill": null,
+                                "subscription": null,
+                                "other_recurring": null,
+                                "non_recurring": null
+                            }
+                        },
+                        "transaction_10_category_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what was bought, paid, received or moved?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_10_meaning_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of money movement it is?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, interest, payer or refund, a transfer explicitly between the owner’s own accounts, or a credit-card payment. A payment received on a credit-card statement is a credit-card payment.",
+                                "false": "It is only a reference number, or a payment, transfer, withdrawal or deposit that does not say who or what it is for."
+                            }
+                        },
+                        "transaction_10_recurrence_supported": {
+                            "type": "noul",
+                            "instructions": {
+                                "question": "Does the description of this transaction identify what kind of purchase, bill, income or other activity it is?",
+                                "transaction": {
+                                    "date": "2026-10-28",
+                                    "description": "INTEREST PAID",
+                                    "amount": "0.58",
+                                    "currency": "CAD",
+                                    "direction": "Credit"
+                                }
+                            },
+                            "criteria": {
+                                "true": "It names a merchant, service, bill, payer or purpose, enough to recognize an ordinary purchase, a regular bill, a membership, periodic income or a scheduled transfer between the owner’s own accounts.",
+                                "false": "It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose."
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "server": [
+                        "uvicorn"
+                    ],
+                    "content-length": [
+                        "27827"
+                    ],
+                    "content-type": [
+                        "application/json"
+                    ],
+                    "vary": [
+                        "Origin"
+                    ],
+                    "connection": [
+                        "close"
+                    ]
+                },
+                "body_format": "json",
+                "body": "{\"id\":\"decision-b303b050e9498327\",\"object\":\"structured_decision\",\"created\":1798068238,\"model\":\"nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\",\"answers\":{\"transaction_0_category\":{\"type\":\"choice\",\"choice\":\"Employment Income\",\"probabilities\":{\"Employment Income\":0.9990828378965364,\"Housing\":2.7511194986811485e-05,\"Internet & Phone\":3.7603345115004275e-05,\"Utilities\":3.644641181294583e-05,\"Credit-card Payments\":4.396276441162943e-05,\"Own-account Transfers\":4.981633848557921e-05,\"Loan Payments\":4.129919516567607e-05,\"Savings & Investments\":4.396276441162943e-05,\"Fees & Charges\":4.002855251169801e-05,\"Interest & Other Income\":3.318483559081085e-05,\"Groceries\":4.129919516567607e-05,\"Dining & Takeout\":3.879700342231925e-05,\"Subscriptions & Memberships\":4.129919516567607e-05,\"Transportation\":4.26101723472051e-05,\"Health & Personal Care\":4.129919516567607e-05,\"Shopping\":4.396276441162943e-05,\"Entertainment & Hobbies\":4.396276441162943e-05,\"Education\":4.535829235713483e-05,\"Gifts & Donations\":5.4712544303256506e-05,\"Travel\":3.879700342231925e-05,\"Uncategorized\":0.00013124857079916232},\"confidence\":0.9990828378965364},\"transaction_0_meaning\":{\"type\":\"choice\",\"choice\":\"income\",\"probabilities\":{\"expense\":0.0001909528824117607,\"income\":0.9990162474778761,\"refund\":0.00023033314297919334,\"own_account_transfer\":0.0003248217949355246,\"credit_card_payment\":0.00023764470179733093},\"confidence\":0.9990162474778761},\"transaction_0_recurrence\":{\"type\":\"choice\",\"choice\":\"other_recurring\",\"probabilities\":{\"recurring_bill\":0.0006093531430656032,\"subscription\":0.0004320960810354798,\"other_recurring\":0.9423651324565636,\"non_recurring\":0.05659341831933522},\"confidence\":0.9423651324565636},\"transaction_0_category_supported\":{\"type\":\"noul\",\"noul\":0.9968273167805015,\"probabilities\":{\"yes\":0.9968273167805015,\"no\":0.003172683219498529},\"confidence\":0.9968273167805015},\"transaction_0_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9955316146729233,\"probabilities\":{\"yes\":0.9955316146729233,\"no\":0.004468385327076699},\"confidence\":0.9955316146729233},\"transaction_0_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9908743647666858,\"probabilities\":{\"yes\":0.9908743647666858,\"no\":0.009125635233314118},\"confidence\":0.9908743647666858},\"transaction_1_category\":{\"type\":\"choice\",\"choice\":\"Housing\",\"probabilities\":{\"Employment Income\":2.353565066217841e-05,\"Housing\":0.9992560548488708,\"Internet & Phone\":2.5053569716915366e-05,\"Utilities\":3.533119628262042e-05,\"Credit-card Payments\":3.319058731272054e-05,\"Own-account Transfers\":4.2617557704326855e-05,\"Loan Payments\":4.003549041265173e-05,\"Savings & Investments\":4.397038420515182e-05,\"Fees & Charges\":2.8389413768524535e-05,\"Interest & Other Income\":3.117967128402089e-05,\"Groceries\":3.88037278665011e-05,\"Dining & Takeout\":3.424416965092277e-05,\"Subscriptions & Memberships\":3.760986266978871e-05,\"Transportation\":3.0220373648520753e-05,\"Health & Personal Care\":2.6669386139768694e-05,\"Shopping\":3.2169420295277636e-05,\"Entertainment & Hobbies\":3.117967128402089e-05,\"Education\":3.645272884365042e-05,\"Gifts & Donations\":3.424416965092277e-05,\"Travel\":3.0220373648520753e-05,\"Uncategorized\":0.00010882774608215753},\"confidence\":0.9992560548488708},\"transaction_1_meaning\":{\"type\":\"choice\",\"choice\":\"expense\",\"probabilities\":{\"expense\":0.9989932397028408,\"income\":0.00017937946876152988,\"refund\":0.00025296559697865267,\"own_account_transfer\":0.00030513475513848753,\"credit_card_payment\":0.00026928047628062415},\"confidence\":0.9989932397028408},\"transaction_1_recurrence\":{\"type\":\"choice\",\"choice\":\"recurring_bill\",\"probabilities\":{\"recurring_bill\":0.9979261264957433,\"subscription\":0.00020304632268490784,\"other_recurring\":0.0005875342959581571,\"non_recurring\":0.00128329288561379},\"confidence\":0.9979261264957433},\"transaction_1_category_supported\":{\"type\":\"noul\",\"noul\":0.9981324342443222,\"probabilities\":{\"yes\":0.9981324342443222,\"no\":0.001867565755677859},\"confidence\":0.9981324342443222},\"transaction_1_meaning_supported\":{\"type\":\"noul\",\"noul\":0.997748152720497,\"probabilities\":{\"yes\":0.997748152720497,\"no\":0.00225184727950302},\"confidence\":0.997748152720497},\"transaction_1_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9980122261423513,\"probabilities\":{\"yes\":0.9980122261423513,\"no\":0.0019877738576487536},\"confidence\":0.9980122261423513},\"transaction_2_category\":{\"type\":\"choice\",\"choice\":\"Internet & Phone\",\"probabilities\":{\"Employment Income\":4.534756030794655e-05,\"Housing\":3.7594447933729455e-05,\"Internet & Phone\":0.9988463073932654,\"Utilities\":5.138551781330425e-05,\"Credit-card Payments\":5.643595064137514e-05,\"Own-account Transfers\":5.643595064137514e-05,\"Loan Payments\":5.643595064137514e-05,\"Savings & Investments\":6.198276596856824e-05,\"Fees & Charges\":5.643595064137514e-05,\"Interest & Other Income\":4.2600090520006874e-05,\"Groceries\":7.713879858284318e-05,\"Dining & Takeout\":5.643595064137514e-05,\"Subscriptions & Memberships\":5.643595064137514e-05,\"Transportation\":4.12894235236913e-05,\"Health & Personal Care\":6.198276596856824e-05,\"Shopping\":4.980455163543067e-05,\"Entertainment & Hobbies\":6.007575674150565e-05,\"Education\":4.12894235236913e-05,\"Gifts & Donations\":6.198276596856824e-05,\"Travel\":5.138551781330425e-05,\"Uncategorized\":0.00013121751658515845},\"confidence\":0.9988463073932654},\"transaction_2_meaning\":{\"type\":\"choice\",\"choice\":\"expense\",\"probabilities\":{\"expense\":0.9991659188661095,\"income\":0.00014873648577948265,\"refund\":0.00020975206458958418,\"own_account_transfer\":0.00024522500783382014,\"credit_card_payment\":0.0002303675756876276},\"confidence\":0.9991659188661095},\"transaction_2_recurrence\":{\"type\":\"choice\",\"choice\":\"recurring_bill\",\"probabilities\":{\"recurring_bill\":0.9967201082301317,\"subscription\":0.0005019374219107217,\"other_recurring\":0.0004570192234140939,\"non_recurring\":0.002320935124543391},\"confidence\":0.9967201082301317},\"transaction_2_category_supported\":{\"type\":\"noul\",\"noul\":0.9981324343554299,\"probabilities\":{\"yes\":0.9981324343554299,\"no\":0.001867565644570158},\"confidence\":0.9981324343554299},\"transaction_2_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9985896411676004,\"probabilities\":{\"yes\":0.9985896411676004,\"no\":0.0014103588323994905},\"confidence\":0.9985896411676004},\"transaction_2_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9987156921092233,\"probabilities\":{\"yes\":0.9987156921092233,\"no\":0.0012843078907767464},\"confidence\":0.9987156921092233},\"transaction_3_category\":{\"type\":\"choice\",\"choice\":\"Utilities\",\"probabilities\":{\"Employment Income\":3.117526763939331e-05,\"Housing\":2.8385404204463286e-05,\"Internet & Phone\":3.532620629952282e-05,\"Utilities\":0.9991149701045469,\"Credit-card Payments\":3.644758046148594e-05,\"Own-account Transfers\":4.1300519417961476e-05,\"Loan Payments\":4.679961968931947e-05,\"Savings & Investments\":3.644758046148594e-05,\"Fees & Charges\":4.1300519417961476e-05,\"Interest & Other Income\":3.318589965741543e-05,\"Groceries\":4.981793583874373e-05,\"Dining & Takeout\":4.002983602102385e-05,\"Subscriptions & Memberships\":3.8798247442214623e-05,\"Transportation\":2.9286453657152304e-05,\"Health & Personal Care\":4.1300519417961476e-05,\"Shopping\":4.1300519417961476e-05,\"Entertainment & Hobbies\":4.002983602102385e-05,\"Education\":3.318589965741543e-05,\"Gifts & Donations\":4.5359746763741905e-05,\"Travel\":5.139932687683712e-05,\"Uncategorized\":0.00014415297708999787},\"confidence\":0.9991149701045469},\"transaction_3_meaning\":{\"type\":\"choice\",\"choice\":\"expense\",\"probabilities\":{\"expense\":0.9990401720435255,\"income\":0.00016851929760457047,\"refund\":0.0002610077940345012,\"own_account_transfer\":0.00026929307080098024,\"credit_card_payment\":0.0002610077940345012},\"confidence\":0.9990401720435255},\"transaction_3_recurrence\":{\"type\":\"choice\",\"choice\":\"recurring_bill\",\"probabilities\":{\"recurring_bill\":0.9975982102244715,\"subscription\":0.00024484020176608514,\"other_recurring\":0.0004574217171663782,\"non_recurring\":0.001699527856596107},\"confidence\":0.9975982102244715},\"transaction_3_category_supported\":{\"type\":\"noul\",\"noul\":0.9984021546961562,\"probabilities\":{\"yes\":0.9984021546961562,\"no\":0.0015978453038436834},\"confidence\":0.9984021546961562},\"transaction_3_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9983515168619581,\"probabilities\":{\"yes\":0.9983515168619581,\"no\":0.0016484831380418293},\"confidence\":0.9983515168619581},\"transaction_3_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9987551568461237,\"probabilities\":{\"yes\":0.9987551568461237,\"no\":0.0012448431538762284},\"confidence\":0.9987551568461237},\"transaction_4_category\":{\"type\":\"choice\",\"choice\":\"Credit-card Payments\",\"probabilities\":{\"Employment Income\":4.12817227844731e-05,\"Housing\":4.533910270049381e-05,\"Internet & Phone\":4.826322359698342e-05,\"Utilities\":4.979526277084277e-05,\"Credit-card Payments\":0.9986604626612294,\"Own-account Transfers\":0.00013965426805288603,\"Loan Payments\":6.59680051757114e-05,\"Savings & Investments\":7.022257597540945e-05,\"Fees & Charges\":6.806205444590693e-05,\"Interest & Other Income\":5.3006781299920906e-05,\"Groceries\":6.197120578981026e-05,\"Dining & Takeout\":6.006455223205695e-05,\"Subscriptions & Memberships\":7.475154301676177e-05,\"Transportation\":6.006455223205695e-05,\"Health & Personal Care\":7.022257597540945e-05,\"Shopping\":5.3006781299920906e-05,\"Entertainment & Hobbies\":5.642542497883661e-05,\"Education\":6.806205444590693e-05,\"Gifts & Donations\":7.712441170792954e-05,\"Travel\":5.3006781299920906e-05,\"Uncategorized\":0.00012324445898939074},\"confidence\":0.9986604626612294},\"transaction_4_meaning\":{\"type\":\"choice\",\"choice\":\"credit_card_payment\",\"probabilities\":{\"expense\":0.0005694605184850764,\"income\":0.0003048102506094868,\"refund\":0.00039138410904954125,\"own_account_transfer\":0.0008030680490299486,\"credit_card_payment\":0.9979312770728259},\"confidence\":0.9979312770728259},\"transaction_4_recurrence\":{\"type\":\"choice\",\"choice\":\"non_recurring\",\"probabilities\":{\"recurring_bill\":0.0013559380794219472,\"subscription\":0.0005478485079123922,\"other_recurring\":0.007562815370202784,\"non_recurring\":0.9905333980424629},\"confidence\":0.9905333980424629},\"transaction_4_category_supported\":{\"type\":\"noul\",\"noul\":0.9971104191539611,\"probabilities\":{\"yes\":0.9971104191539611,\"no\":0.002889580846038862},\"confidence\":0.9971104191539611},\"transaction_4_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9971104186387569,\"probabilities\":{\"yes\":0.9971104186387569,\"no\":0.002889581361243189},\"confidence\":0.9971104186387569},\"transaction_4_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.1329642264548166,\"probabilities\":{\"yes\":0.1329642264548166,\"no\":0.8670357735451834},\"confidence\":0.8670357735451834},\"transaction_5_category\":{\"type\":\"choice\",\"choice\":\"Employment Income\",\"probabilities\":{\"Employment Income\":0.9990762328365724,\"Housing\":2.666458305199442e-05,\"Internet & Phone\":3.318460977340609e-05,\"Utilities\":3.532483322514222e-05,\"Credit-card Payments\":4.260988239191785e-05,\"Own-account Transfers\":4.5357983701338214e-05,\"Loan Payments\":3.644616380104575e-05,\"Savings & Investments\":3.879673941502588e-05,\"Fees & Charges\":4.002828012391354e-05,\"Interest & Other Income\":2.9285315338509365e-05,\"Groceries\":3.7603089230361394e-05,\"Dining & Takeout\":3.318460977340609e-05,\"Subscriptions & Memberships\":3.7603089230361394e-05,\"Transportation\":3.7603089230361394e-05,\"Health & Personal Care\":4.002828012391354e-05,\"Shopping\":3.7603089230361394e-05,\"Entertainment & Hobbies\":3.7603089230361394e-05,\"Education\":4.260988239191785e-05,\"Gifts & Donations\":5.4712171993297975e-05,\"Travel\":3.4238002364142024e-05,\"Uncategorized\":0.00020328037980685957},\"confidence\":0.9990762328365724},\"transaction_5_meaning\":{\"type\":\"choice\",\"choice\":\"income\",\"probabilities\":{\"expense\":0.00017388015289336521,\"income\":0.9991057996699098,\"refund\":0.000203286494170407,\"own_account_transfer\":0.0002866799066278817,\"credit_card_payment\":0.0002303537763985751},\"confidence\":0.9991057996699098},\"transaction_5_recurrence\":{\"type\":\"choice\",\"choice\":\"other_recurring\",\"probabilities\":{\"recurring_bill\":0.0005363924891043191,\"subscription\":0.00035731442944618235,\"other_recurring\":0.9698202554846802,\"non_recurring\":0.029286037596769305},\"confidence\":0.9698202554846802},\"transaction_5_category_supported\":{\"type\":\"noul\",\"noul\":0.9962927466853131,\"probabilities\":{\"yes\":0.9962927466853131,\"no\":0.003707253314686849},\"confidence\":0.9962927466853131},\"transaction_5_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9967269350293284,\"probabilities\":{\"yes\":0.9967269350293284,\"no\":0.0032730649706716308},\"confidence\":0.9967269350293284},\"transaction_5_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9850429116504951,\"probabilities\":{\"yes\":0.9850429116504951,\"no\":0.014957088349504917},\"confidence\":0.9850429116504951},\"transaction_6_category\":{\"type\":\"choice\",\"choice\":\"Own-account Transfers\",\"probabilities\":{\"Employment Income\":3.423985817623834e-05,\"Housing\":3.0216568785466165e-05,\"Internet & Phone\":3.532674794703815e-05,\"Utilities\":4.1301152668062975e-05,\"Credit-card Payments\":4.536044225291848e-05,\"Own-account Transfers\":0.9991301106156165,\"Loan Payments\":5.1400114969321683e-05,\"Savings & Investments\":4.680033725569239e-05,\"Fees & Charges\":4.39648481620736e-05,\"Interest & Other Income\":3.0216568785466165e-05,\"Groceries\":4.536044225291848e-05,\"Dining & Takeout\":4.536044225291848e-05,\"Subscriptions & Memberships\":5.1400114969321683e-05,\"Transportation\":3.532674794703815e-05,\"Health & Personal Care\":4.261219198738795e-05,\"Shopping\":3.8798842325632e-05,\"Entertainment & Hobbies\":3.532674794703815e-05,\"Education\":4.828593943229526e-05,\"Gifts & Donations\":5.1400114969321683e-05,\"Travel\":4.003044978806797e-05,\"Uncategorized\":7.71607115093997e-05},\"confidence\":0.9991301106156165},\"transaction_6_meaning\":{\"type\":\"choice\",\"choice\":\"own_account_transfer\",\"probabilities\":{\"expense\":0.0003566095829802926,\"income\":0.0002865438499185073,\"refund\":0.00034563785955724915,\"own_account_transfer\":0.9986315997824644,\"credit_card_payment\":0.00037960892507953},\"confidence\":0.9986315997824644},\"transaction_6_recurrence\":{\"type\":\"choice\",\"choice\":\"non_recurring\",\"probabilities\":{\"recurring_bill\":0.0005860361256443892,\"subscription\":0.0004423632758325906,\"other_recurring\":0.003589906496263866,\"non_recurring\":0.9953816941022592},\"confidence\":0.9953816941022592},\"transaction_6_category_supported\":{\"type\":\"noul\",\"noul\":0.9979492563380994,\"probabilities\":{\"yes\":0.9979492563380994,\"no\":0.0020507436619005516},\"confidence\":0.9979492563380994},\"transaction_6_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9978172831652067,\"probabilities\":{\"yes\":0.9978172831652067,\"no\":0.0021827168347934166},\"confidence\":0.9978172831652067},\"transaction_6_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.7057850278370112,\"probabilities\":{\"yes\":0.7057850278370112,\"no\":0.29421497216298875},\"confidence\":0.7057850278370112},\"transaction_7_category\":{\"type\":\"choice\",\"choice\":\"Loan Payments\",\"probabilities\":{\"Employment Income\":4.5339682484727153e-05,\"Housing\":4.8263840774087174e-05,\"Internet & Phone\":4.1282250684024925e-05,\"Utilities\":6.006532032137264e-05,\"Credit-card Payments\":6.393920065522747e-05,\"Own-account Transfers\":8.209955876400956e-05,\"Loan Payments\":0.998673062126259,\"Savings & Investments\":7.712539795413317e-05,\"Fees & Charges\":6.596884875679326e-05,\"Interest & Other Income\":5.3007459136362904e-05,\"Groceries\":6.197199826089809e-05,\"Dining & Takeout\":6.006532032137264e-05,\"Subscriptions & Memberships\":6.006532032137264e-05,\"Transportation\":6.006532032137264e-05,\"Health & Personal Care\":6.197199826089809e-05,\"Shopping\":5.642614653197317e-05,\"Entertainment & Hobbies\":7.47524989193597e-05,\"Education\":5.1376591070109656e-05,\"Gifts & Donations\":7.245260631280041e-05,\"Travel\":5.1376591070109656e-05,\"Uncategorized\":0.00017932192281995416},\"confidence\":0.998673062126259},\"transaction_7_meaning\":{\"type\":\"choice\",\"choice\":\"expense\",\"probabilities\":{\"expense\":0.9988140538013832,\"income\":0.0001969744563211556,\"refund\":0.0002865961428463693,\"own_account_transfer\":0.0003566746625805107,\"credit_card_payment\":0.0003457009368686671},\"confidence\":0.9988140538013832},\"transaction_7_recurrence\":{\"type\":\"choice\",\"choice\":\"recurring_bill\",\"probabilities\":{\"recurring_bill\":0.9956574527445462,\"subscription\":0.00023684570896170468,\"other_recurring\":0.0031689590427276945,\"non_recurring\":0.0009367425037643197},\"confidence\":0.9956574527445462},\"transaction_7_category_supported\":{\"type\":\"noul\",\"noul\":0.996924630515437,\"probabilities\":{\"yes\":0.996924630515437,\"no\":0.00307536948456307},\"confidence\":0.996924630515437},\"transaction_7_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9968273177230348,\"probabilities\":{\"yes\":0.9968273177230348,\"no\":0.0031726822769652645},\"confidence\":0.9968273177230348},\"transaction_7_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9955316149380697,\"probabilities\":{\"yes\":0.9955316149380697,\"no\":0.004468385061930281},\"confidence\":0.9955316149380697},\"transaction_8_category\":{\"type\":\"choice\",\"choice\":\"Own-account Transfers\",\"probabilities\":{\"Employment Income\":4.891682919417698e-05,\"Housing\":4.18407812779346e-05,\"Internet & Phone\":5.900495907977562e-05,\"Utilities\":4.4539279827155494e-05,\"Credit-card Payments\":6.281045198909618e-05,\"Own-account Transfers\":0.7177461644771475,\"Loan Payments\":7.576386716905202e-05,\"Savings & Investments\":0.28107343653494216,\"Fees & Charges\":5.372462661494062e-05,\"Interest & Other Income\":4.891682919417698e-05,\"Groceries\":6.480426976178889e-05,\"Dining & Takeout\":5.372462661494062e-05,\"Subscriptions & Memberships\":7.576386716905202e-05,\"Transportation\":5.900495907977562e-05,\"Health & Personal Care\":5.543002933031582e-05,\"Shopping\":6.480426976178889e-05,\"Entertainment & Hobbies\":5.900495907977562e-05,\"Education\":8.065021678764461e-05,\"Gifts & Donations\":9.138866839242367e-05,\"Travel\":4.891682919417698e-05,\"Uncategorized\":9.138866839242367e-05},\"confidence\":0.7177461644771475},\"transaction_8_meaning\":{\"type\":\"choice\",\"choice\":\"own_account_transfer\",\"probabilities\":{\"expense\":0.00047237902190221337,\"income\":0.00026915345344307373,\"refund\":0.00035657039288062334,\"own_account_transfer\":0.9985223299243384,\"credit_card_payment\":0.0003795672074355877},\"confidence\":0.9985223299243384},\"transaction_8_recurrence\":{\"type\":\"choice\",\"choice\":\"other_recurring\",\"probabilities\":{\"recurring_bill\":0.0006853667418365549,\"subscription\":0.00044250602692945726,\"other_recurring\":0.9957030235245069,\"non_recurring\":0.003169103706727121},\"confidence\":0.9957030235245069},\"transaction_8_category_supported\":{\"type\":\"noul\",\"noul\":0.9981324343554299,\"probabilities\":{\"yes\":0.9981324343554299,\"no\":0.001867565644570158},\"confidence\":0.9981324343554299},\"transaction_8_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9982453855899006,\"probabilities\":{\"yes\":0.9982453855899006,\"no\":0.001754614410099487},\"confidence\":0.9982453855899006},\"transaction_8_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9976032688448433,\"probabilities\":{\"yes\":0.9976032688448433,\"no\":0.0023967311551567855},\"confidence\":0.9976032688448433},\"transaction_9_category\":{\"type\":\"choice\",\"choice\":\"Fees & Charges\",\"probabilities\":{\"Employment Income\":4.002087494962478e-05,\"Housing\":3.643942131312801e-05,\"Internet & Phone\":4.129127389162135e-05,\"Utilities\":4.980678360520045e-05,\"Credit-card Payments\":6.007844901095775e-05,\"Own-account Transfers\":6.198554369982664e-05,\"Loan Payments\":5.4702050320119097e-05,\"Savings & Investments\":5.301904516425676e-05,\"Fees & Charges\":0.9988908767648621,\"Interest & Other Income\":3.759613271290212e-05,\"Groceries\":6.198554369982664e-05,\"Dining & Takeout\":5.8230029457212694e-05,\"Subscriptions & Memberships\":6.007844901095775e-05,\"Transportation\":5.643847979446705e-05,\"Health & Personal Care\":6.198554369982664e-05,\"Shopping\":4.827438997253177e-05,\"Entertainment & Hobbies\":4.980678360520045e-05,\"Education\":5.4702050320119097e-05,\"Gifts & Donations\":7.023882295596471e-05,\"Travel\":5.643847979446705e-05,\"Uncategorized\":9.600508815960161e-05},\"confidence\":0.9988908767648621},\"transaction_9_meaning\":{\"type\":\"choice\",\"choice\":\"expense\",\"probabilities\":{\"expense\":0.9989653948829154,\"income\":0.00017385560344868912,\"refund\":0.00026927282620865063,\"own_account_transfer\":0.0002957383437136526,\"credit_card_payment\":0.0002957383437136526},\"confidence\":0.9989653948829154},\"transaction_9_recurrence\":{\"type\":\"choice\",\"choice\":\"recurring_bill\",\"probabilities\":{\"recurring_bill\":0.9960605070797276,\"subscription\":0.0003042390381206205,\"other_recurring\":0.002468987002852174,\"non_recurring\":0.001166266879299651},\"confidence\":0.9960605070797276},\"transaction_9_category_supported\":{\"type\":\"noul\",\"noul\":0.9974490880336884,\"probabilities\":{\"yes\":0.9974490880336884,\"no\":0.002550911966311643},\"confidence\":0.9974490880336884},\"transaction_9_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9984512386292008,\"probabilities\":{\"yes\":0.9984512386292008,\"no\":0.0015487613707991553},\"confidence\":0.9984512386292008},\"transaction_9_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.9970189672701452,\"probabilities\":{\"yes\":0.9970189672701452,\"no\":0.0029810327298548972},\"confidence\":0.9970189672701452},\"transaction_10_category\":{\"type\":\"choice\",\"choice\":\"Interest & Other Income\",\"probabilities\":{\"Employment Income\":5.0629369442019185e-05,\"Housing\":5.0629369442019185e-05,\"Internet & Phone\":5.5605484121324796e-05,\"Utilities\":6.707301698083998e-05,\"Credit-card Payments\":6.707301698083998e-05,\"Own-account Transfers\":8.612345857732702e-05,\"Loan Payments\":7.139885491900767e-05,\"Savings & Investments\":0.00011409504529225963,\"Fees & Charges\":0.014038120929154409,\"Interest & Other Income\":0.9841482856409428,\"Groceries\":7.841630139254043e-05,\"Dining & Takeout\":7.139885491900767e-05,\"Subscriptions & Memberships\":8.88573106181792e-05,\"Transportation\":8.612345857732702e-05,\"Health & Personal Care\":9.458811478739484e-05,\"Shopping\":6.500939719442629e-05,\"Entertainment & Hobbies\":0.0001253088928272371,\"Education\":8.612345857732702e-05,\"Gifts & Donations\":8.09055020022163e-05,\"Travel\":7.60036854343638e-05,\"Uncategorized\":0.00039823083781712824},\"confidence\":0.9841482856409428},\"transaction_10_meaning\":{\"type\":\"choice\",\"choice\":\"income\",\"probabilities\":{\"expense\":0.0008288412694426822,\"income\":0.9982694268705951,\"refund\":0.0002450048944372546,\"own_account_transfer\":0.0004039447808843412,\"credit_card_payment\":0.000252782184640651},\"confidence\":0.9982694268705951},\"transaction_10_recurrence\":{\"type\":\"choice\",\"choice\":\"other_recurring\",\"probabilities\":{\"recurring_bill\":0.0013660976891857334,\"subscription\":0.0007783790002026336,\"other_recurring\":0.7532961112844277,\"non_recurring\":0.24455941202618395},\"confidence\":0.7532961112844277},\"transaction_10_category_supported\":{\"type\":\"noul\",\"noul\":0.9755769042651874,\"probabilities\":{\"yes\":0.9755769042651874,\"no\":0.024423095734812623},\"confidence\":0.9755769042651874},\"transaction_10_meaning_supported\":{\"type\":\"noul\",\"noul\":0.9984512390900528,\"probabilities\":{\"yes\":0.9984512390900528,\"no\":0.001548760909947224},\"confidence\":0.9984512390900528},\"transaction_10_recurrence_supported\":{\"type\":\"noul\",\"noul\":0.914900945711678,\"probabilities\":{\"yes\":0.914900945711678,\"no\":0.0850990542883219},\"confidence\":0.914900945711678}},\"usage\":{\"input_tokens\":22652,\"output_tokens\":12},\"diagnostics\":{\"transaction_0_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_0_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_0_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_0_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_0_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_0_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_1_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_2_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_3_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_4_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_5_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_6_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_7_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_8_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_9_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_category\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_meaning\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_recurrence\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_category_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_meaning_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"transaction_10_recurrence_supported\":{\"label_mass\":1.0,\"argmax_is_label\":true}},\"joint\":null}"
+            }
+        }
+    ]
+}
