@@ -119,7 +119,7 @@ final readonly class TransactionTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'read_sql', description: 'Read-only SQLite: use financial_transaction.is_draft = 0 unless drafts are requested. Neither spending nor income includes meaning values '.TransactionMeaning::OwnAccountTransfer->value.' or '.TransactionMeaning::CreditCardPayment->value.'. Group amount by original currency and never total truncated results.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'read_sql', description: "Read-only SQLite: use financial_transaction.is_draft = 0 unless drafts requested. Always filter spending/expenses by meaning = '".TransactionMeaning::Expense->value."', income by meaning = '".TransactionMeaning::Income->value."'. Report '".TransactionMeaning::Refund->value."' separately, never as an expense; ".TransactionMeaning::OwnAccountTransfer->value.' and '.TransactionMeaning::CreditCardPayment->value.' are neither. Group amount by currency; never total truncated results.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function sql(string $sql): array
     {
         $owner = $this->security->getUser();
