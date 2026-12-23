@@ -37,7 +37,7 @@ Use `make stop`, `make start` or `make restart`; your data is kept. The demo doe
 
 ## Manage finances from Hatfield (local development)
 
-Use the [Castor development stack](TESTING.md), not a public deployment. Export `FINANCE_MCP_EMAIL` (an existing non-admin account), `FINANCE_MCP_TOKEN` (a private random bearer secret), and `FINANCE_STATEMENTS_DIR` (an absolute path to a dedicated folder outside the checkout) before `vendor/bin/castor dev:stack:up`. The folder is mounted read-only. Without a token access is denied. Anyone holding it has full access to that account, including deletes and provider uploads.
+Use the [Castor development stack](TESTING.md), not a public deployment. Add `FINANCE_MCP_EMAIL` (an existing non-admin account) and `FINANCE_MCP_TOKEN` (a private random bearer secret) to the checkout’s uncommitted `.env.local`. Preserve its existing `APP_SECRET`. Export `FINANCE_STATEMENTS_DIR` (an absolute path to a dedicated folder outside the checkout) before `vendor/bin/castor dev:stack:up`; Compose needs the path before Symfony reads `.env.local`. The folder is mounted read-only. Without a token access is denied. Anyone holding it has full access to that account, including deletes and provider uploads.
 
 Start Hatfield here with the same token in its environment. Merge this entry into your private `.hatfield/mcp.json`, replacing the example URL with the printed checkout URL plus `/mcp`:
 
