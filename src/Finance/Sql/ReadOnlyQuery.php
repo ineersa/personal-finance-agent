@@ -105,7 +105,8 @@ final class ReadOnlyQuery
     {
         return match ($action) {
             \SQLite3::SELECT, \SQLite3::RECURSIVE => \SQLite3::OK,
-            \SQLite3::READ => self::MAIN_DATABASE === $database ? \SQLite3::OK : \SQLite3::DENY,
+            // SQLite reports an empty column and no database for counts and rowid-only reads.
+            \SQLite3::READ => self::MAIN_DATABASE === $database || (null === $database && '' === $second) ? \SQLite3::OK : \SQLite3::DENY,
             // This fresh connection has no application callbacks or loaded extensions.
             \SQLite3::FUNCTION => !\in_array(strtolower($second ?? ''), self::EXTERNAL_FUNCTIONS, true) ? \SQLite3::OK : \SQLite3::DENY,
             default => \SQLite3::DENY,
