@@ -114,6 +114,10 @@ final readonly class CatalogTools
     private function save(Source|Category $record): array
     {
         foreach ($this->validator->validate($record) as $error) {
+            // A later tool in the same RPC batch may flush this manager.
+            if ($this->entityManager->contains($record)) {
+                $this->entityManager->refresh($record);
+            }
             throw new ToolCallException($error->getPropertyPath().': '.$error->getMessage());
         }
         $this->entityManager->persist($record);

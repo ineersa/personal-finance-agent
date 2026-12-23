@@ -90,8 +90,11 @@ final class StatementTools
 
     /** @return array<string,mixed> */
     #[McpTool(name: 'retry_statement', description: 'Retry a failed or stalled running import without transactions. Same provider disclosure and consent as upload. Returns queued; check list_statements for dispatch failures and progress.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
-    public function retry(int $statementId): array
+    public function retry(int $statementId, bool $providerConsent): array
     {
+        if (!$providerConsent) {
+            throw new ToolCallException('providerConsent: ask the owner before retrying provider processing.');
+        }
         $statement = $this->statement($statementId);
         try {
             $owner = $this->owner();

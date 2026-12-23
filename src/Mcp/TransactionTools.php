@@ -59,6 +59,8 @@ final readonly class TransactionTools
     public function edit(int $transactionId, ?string $date = null, ?string $amount = null, ?string $currency = null, ?Direction $direction = null, ?string $description = null, ?int $sourceId = null, ?int $categoryId = null, ?TransactionMeaning $meaning = null, ?RecurrenceKind $recurrence = null): array
     {
         $row = $this->transaction($transactionId);
+        $source = null === $sourceId ? $row->source : ($this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.'));
+        $category = null === $categoryId ? $row->category : $this->category($categoryId);
         if (null !== $date) {
             $parsed = \DateTimeImmutable::createFromFormat('!'.self::DATE, $date);
             if (false === $parsed || $parsed->format(self::DATE) !== $date) {
@@ -66,12 +68,8 @@ final readonly class TransactionTools
             }
             $row->transactionDate = $parsed;
         }
-        if (null !== $sourceId) {
-            $row->source = $this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.');
-        }
-        if (null !== $categoryId) {
-            $row->category = $this->category($categoryId);
-        }
+        $row->source = $source;
+        $row->category = $category;
         $row->description = $description ?? $row->description;
         $row->amount = $amount ?? $row->amount;
         $row->currency = $currency ?? $row->currency;
@@ -79,6 +77,8 @@ final readonly class TransactionTools
         $row->meaning = $meaning ?? $row->meaning;
         $row->recurrence = $recurrence ?? $row->recurrence;
         foreach ($this->validator->validate($row, groups: ['Default', 'approved']) as $error) {
+            // Do not leave rejected edits for another tool in this batch to flush.
+            $this->entityManager->refresh($row);
             throw new ToolCallException($error->getPropertyPath().': '.$error->getMessage());
         }
         $this->entityManager->flush();
