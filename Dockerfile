@@ -5,6 +5,8 @@ WORKDIR /app
 
 RUN install-php-extensions @composer bcmath intl mbstring pdo_sqlite sqlite3 pcntl posix zip zstd opcache
 
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils && rm -rf /var/lib/apt/lists/*
+
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 COPY docker/frankenphp/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 

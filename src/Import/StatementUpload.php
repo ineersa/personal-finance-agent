@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Import;
 
+use App\Chat\ChatModel;
 use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Source;
@@ -13,6 +14,7 @@ use App\Message\ProcessStatementMessage;
 use App\Repository\StatementRepository;
 use App\Storage\StatementStorage;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -21,8 +23,14 @@ final readonly class StatementUpload
 {
     public const int MAX_INPUT_BYTES = 10 * 1024 * 1024;
 
-    public function __construct(private StatementStorage $storage, private EntityManagerInterface $entityManager, private MessageBusInterface $bus, private StatementRepository $statements, private ValidatorInterface $validator)
-    {
+    public function __construct(
+        #[Autowire('%env(LOCAL_MODEL_NAME)%')] private string $localModel,
+        private StatementStorage $storage,
+        private EntityManagerInterface $entityManager,
+        private MessageBusInterface $bus,
+        private StatementRepository $statements,
+        private ValidatorInterface $validator,
+    ) {
     }
 
     public function upload(User $owner, Source $source, UploadedFile $file, bool $dispatch = true): Statement
@@ -37,7 +45,7 @@ final readonly class StatementUpload
         if (!$file->isValid() || $file->getSize() <= 0 || $file->getSize() > self::MAX_INPUT_BYTES || null === $format || !\in_array($file->getMimeType(), $format->mediaTypes(), true)) {
             throw new ImportException('Upload a non-empty PDF, XLSX or CSV of at most 10 MiB.');
         }
-        if (StatementFormat::Pdf === $format && null === $owner->getChatGptIdentity()) {
+        if (StatementFormat::Pdf === $format && '' === $this->localModel && null === $owner->getChatGptIdentity()) {
             throw new ImportException('Connect ChatGPT before uploading a PDF statement.');
         }
         $sha256 = hash_file('sha256', $file->getPathname());
@@ -146,7 +154,8 @@ final readonly class StatementUpload
         $id = $statement->getId() ?? throw new \LogicException('Statement missing.');
         $ownerId = $owner->getId() ?? throw new \LogicException('Owner missing.');
         try {
-            $this->bus->dispatch(new ProcessStatementMessage($id, $ownerId, $statement->storedFilename, DocumentExtraction::MODEL, DocumentExtraction::EFFORT));
+            $local = '' !== $this->localModel;
+            $this->bus->dispatch(new ProcessStatementMessage($id, $ownerId, $statement->storedFilename, $local ? ChatModel::Local : DocumentExtraction::MODEL, $local ? DocumentExtraction::LOCAL_EFFORT : DocumentExtraction::EFFORT));
         } catch (\Throwable) {
             // A worker may already have claimed or completed this import.
             $this->statements->transition($id, $statement->storedFilename, ProcessingStatus::Queued, ProcessingStatus::Failed, 'The processing queue is unavailable. Retry when the broker is running.');

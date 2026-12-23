@@ -9,6 +9,7 @@ use App\Chat\ChatSelection;
 use App\Chat\ChatUpdates;
 use App\Chat\Workspace;
 use App\ChatGpt\Connection;
+use App\ChatGpt\ConnectionStatus;
 use App\Entity\User;
 use App\Form\ChatMessageType;
 use App\Repository\ChatConversationRepository;
@@ -30,10 +31,12 @@ final class ChatController extends AbstractController
     {
         $conversation = $workspace->current($user, $selection->conversation);
 
+        $status = $connection->status($user);
+
         return $this->render('home/index.html.twig', [
-            'chatgpt_status' => $connection->status($user),
+            'chatgpt_status' => $status,
             'chat' => $updates->view($conversation),
-            'form' => $this->createForm(ChatMessageType::class, ['conversation' => $conversation?->id, 'model' => $conversation?->model, 'effort' => $conversation?->effort])->createView(),
+            'form' => $this->createForm(ChatMessageType::class, ['conversation' => $conversation?->id, 'model' => $conversation?->model, 'effort' => $conversation?->effort], ['connected' => ConnectionStatus::Connected === $status])->createView(),
         ]);
     }
 

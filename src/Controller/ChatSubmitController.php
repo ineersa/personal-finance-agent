@@ -37,11 +37,11 @@ final class ChatSubmitController extends AbstractController
     #[AdminRoute('/chat/message', name: 'chat_submit', options: ['methods' => [Request::METHOD_POST]])]
     public function __invoke(Request $request, #[CurrentUser] User $user, Workspace $workspace, ChatUpdates $updates, Connection $connection): Response
     {
-        $form = $this->createForm(ChatMessageType::class)->handleRequest($request);
+        $status = $connection->status($user);
+        $form = $this->createForm(ChatMessageType::class, null, ['connected' => ConnectionStatus::Connected === $status])->handleRequest($request);
         $question = (string) $form->get('question')->getData();
         $id = (string) $form->get('conversation')->getData();
         $conversation = '' === $id ? null : $workspace->current($user, $id);
-        $status = $connection->status($user);
         $stream = '' !== $id && TurboBundle::STREAM_FORMAT === $request->getPreferredFormat();
         $error = 'Check the message form.';
         if (!$form->isSubmitted() || !$form->isValid()) {
@@ -49,7 +49,7 @@ final class ChatSubmitController extends AbstractController
                 $error = $formError->getMessage();
                 break;
             }
-        } elseif (ConnectionStatus::Connected !== $status) {
+        } elseif (ChatModel::Local !== $form->get('model')->getData() && ConnectionStatus::Connected !== $status) {
             $error = 'Connect ChatGPT before sending a message.';
         } else {
             try {

@@ -1,6 +1,7 @@
 # ADR 0032: Cooperative Messenger and Symfony AI execution on Amp/Revolt
 
 - Status: Accepted
+- Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-11-12
 - Supersedes: the native worker-pool runtime portion of [ADR 0013](0013-symfony-ai-agent-runtime.md), not its native Symfony AI loop or context-handoff decision.
 - Amends: the worker runtime references in [ADR 0029](0029-native-chat-store.md) and [ADR 0031](0031-local-demo-packaging.md); their storage, delivery and packaging decisions remain unchanged.

@@ -24,8 +24,11 @@ use Symfony\Component\Validator\Constraints\Uuid;
 
 final class ChatMessageType extends AbstractType
 {
-    public function __construct(#[Autowire('%env(CHAT_MODEL)%')] private readonly string $model, #[Autowire('%env(CHAT_REASONING_EFFORT)%')] private readonly string $effort)
-    {
+    public function __construct(
+        #[Autowire('%env(LOCAL_MODEL_NAME)%')] private readonly string $localModel,
+        #[Autowire('%env(CHAT_MODEL)%')] private readonly string $model,
+        #[Autowire('%env(CHAT_REASONING_EFFORT)%')] private readonly string $effort,
+    ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -33,6 +36,7 @@ final class ChatMessageType extends AbstractType
         $builder
             ->add('model', EnumType::class, [
                 'class' => ChatModel::class,
+                'choices' => $options['models'],
                 'constraints' => [new NotNull()],
                 'choice_label' => static fn (ChatModel $choice): string => $choice->label(),
                 'choice_attr' => static fn (ChatModel $choice): array => ['data-efforts' => json_encode(array_column($choice->efforts(), 'value'), \JSON_THROW_ON_ERROR)],
@@ -68,14 +72,19 @@ final class ChatMessageType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $model = ChatModel::from($this->model);
-        $effort = ReasoningEffort::from($this->effort);
+        $local = '' !== $this->localModel;
+        $model = $local ? ChatModel::Local : ChatModel::from($this->model);
+        $effort = $local ? ReasoningEffort::Low : ReasoningEffort::from($this->effort);
         $model->validateEffort($effort);
+        $resolver->setDefault('connected', false);
+        $resolver->setDefault('models', static fn (Options $options): array => array_filter(ChatModel::cases(), static fn (ChatModel $choice): bool => ChatModel::Local === $choice ? $local : $options['connected']));
         $resolver->setDefaults(['data' => [], 'csrf_token_id' => Workspace::SUBMIT_CSRF, 'allow_extra_fields' => true]);
         $resolver->setNormalizer('data', static function (Options $options, ?array $data) use ($model, $effort): array {
             $data ??= [];
-            $data['model'] ??= $model;
-            $data['effort'] ??= $effort;
+            if (!\in_array($data['model'] ?? null, $options['models'], true)) {
+                $data['model'] = $model;
+                $data['effort'] = $effort;
+            }
 
             return $data;
         });

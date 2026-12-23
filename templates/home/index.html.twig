@@ -13,13 +13,13 @@
                 <p class="chatgpt-status">ChatGPT connected <span aria-hidden="true">·</span> <a href="{{ path(constant('App\\ChatGpt\\Connection::SETTINGS_ROUTE'), {_fragment: constant('App\\ChatGpt\\Connection::SETTINGS_FRAGMENT')}) }}">Manage</a></p>
             {% endif %}
         </header>
-        {% if chatgpt_status == statuses.Connected %}
+        {% if local_model or chatgpt_status == statuses.Connected %}
             <p class="chat-live-notice" data-import-catch-up-target="disconnected" role="status" hidden>
                 Live updates have stopped. Reload to reconnect and check saved replies.
                 <a href="{{ path(constant('App\\Chat\\Workspace::CHAT_ROUTE'), {conversation: chat.conversation_id}) }}" data-turbo="false">Reload conversation</a>
             </p>
         {% endif %}
-        {% if chatgpt_status != statuses.Connected %}
+        {% if not local_model and chatgpt_status != statuses.Connected %}
             <section class="chat-empty" aria-labelledby="welcome-heading">
                 <span class="intro-mark" aria-hidden="true">pf</span>
                 <h2 id="welcome-heading">Make sense of your money.</h2>
@@ -43,7 +43,7 @@
         <div class="chat-scroll" data-chat-view-target="scroll" data-action="scroll->chat-view#trackScroll toggle->chat-view#rememberSummary:capture" tabindex="0" aria-label="Conversation history">
             {% include 'chat/_workspace.html.twig' %}
         </div>
-        {% if chatgpt_status == statuses.Connected %}
+        {% if local_model or chatgpt_status == statuses.Connected %}
             <div class="chat-compose-area">
                 <button class="chat-jump" type="button" data-chat-view-target="jump" data-action="chat-view#jumpToLatest" hidden>Jump to latest ↓</button>
                 <p class="chat-submission" role="status" data-chat-view-target="submission" {% if chat.conversation_id not in submittedConversations %}hidden{% endif %}>Message sent. Waiting for a response…</p>
@@ -52,7 +52,7 @@
                     {{ form_widget(form._token, {attr: {'data-controller': 'csrf-protection'}}) }}
                     {% include 'chat/_composer.html.twig' %}
                 {{ form_end(form) }}
-                <p class="chat-disclosure">Messages and queried financial records are sent to ChatGPT. Charts are generated locally by Unovis and saved privately with this conversation. Interactive charts run in a restricted sandbox without external network access.</p>
+                <p class="chat-disclosure">Messages and queried financial records are sent to {% if local_model %}{% if chatgpt_status == statuses.Connected %}the selected model (local or ChatGPT){% else %}the local model{% endif %}{% else %}ChatGPT{% endif %}. Charts are generated locally by Unovis and saved privately with this conversation. Interactive charts run in a restricted sandbox without external network access.</p>
             </div>
         {% endif %}
         </div>

@@ -71,7 +71,7 @@ final readonly class Workspace
     public function submit(User $user, string $question, ChatModel $model, ReasoningEffort $effort, string $id = ''): ChatConversation
     {
         $model->validateEffort($effort);
-        if (null === $user->getChatGptIdentity()) {
+        if (ChatModel::Local !== $model && null === $user->getChatGptIdentity()) {
             throw new \DomainException('Connect ChatGPT before sending a message.');
         }
         $input = '' === $id ? new MessageBag() : MessageBag::forId(UuidV7::fromString($id));

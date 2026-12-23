@@ -183,6 +183,7 @@ function productionUp(): int
             'MERCURE_JWT_SECRET='.bin2hex(random_bytes(32)),
             'FINANCE_MCP_TOKEN='.bin2hex(random_bytes(32)),
             'FINANCE_MCP_EMAIL=', 'JEV_API_KEY=',
+            'LOCAL_MODEL_URL=', 'LOCAL_MODEL_NAME=',
             'HTTP_PORT=8094', 'CHATGPT_CALLBACK_PORT=1456',
             'FINANCE_HTTP_BIND=127.0.0.1', 'FINANCE_MCP_HOST=127.0.0.1', 'FINANCE_PROD_INBOX=', '',
         ]);

@@ -7,6 +7,7 @@ namespace App\MessageHandler;
 use App\Chat\AgentFactory;
 use App\Chat\ChartToolset;
 use App\Chat\ChatControl;
+use App\Chat\ChatModel;
 use App\Chat\ChatUpdates;
 use App\Chat\InitialContext;
 use App\Chat\Workspace;
@@ -63,7 +64,7 @@ final readonly class GenerateChatHandler
             return;
         }
         $registration = $owner->getChatGptRegistrationId();
-        if (null === $registration) {
+        if (ChatModel::Local !== $message->model && null === $registration) {
             $this->control->finish($conversation->id, $turn, ExecutionStatus::Failed);
             $this->updates->publish($conversation, 'chat/finish.stream.html.twig', ['user' => $question, 'messages' => $input, 'status' => ExecutionStatus::Failed, 'error' => 'Connect ChatGPT before sending a message.']);
 
@@ -101,8 +102,8 @@ final readonly class GenerateChatHandler
             $request = 0 === $input->count()
                 ? $input->with(Message::ofUser($this->context->forOwner($owner)))->merge($message->input)
                 : $message->input;
-            $execution = $this->agents->create($owner, $registration, $message->model->value, $events, $conversation, $question->getId()->toRfc4122())->call($request,
-                ['stream' => true, 'prompt_cache_key' => $conversation->id, 'reasoning' => ['effort' => $message->effort->value, 'summary' => 'auto']],
+            $execution = $this->agents->create($owner, $registration, $message->model, $events, $conversation, $question->getId()->toRfc4122())->call($request,
+                ['stream' => true, 'store' => false, 'prompt_cache_key' => $conversation->id, 'reasoning' => ['effort' => $message->effort->value, 'summary' => 'auto']],
             );
             $this->control->register($conversation->id, $turn, $execution);
             $started = false;

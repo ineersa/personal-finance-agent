@@ -2,6 +2,7 @@
 twig:
     file_name_pattern: '*.twig'
     globals:
+        local_model: '%env(LOCAL_MODEL_NAME)%'
         import_updates_enabled: '%env(bool:IMPORT_UPDATES_ENABLED)%'
         import_topic: '@App\Import\ImportTopic'
         chat_topic: '@App\Chat\ChatTopic'
