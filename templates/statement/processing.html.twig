@@ -15,7 +15,11 @@
         </ul>
     {% endif %}
     <div data-controller="draft-delete">
-        <button type="button" hidden data-draft-delete-target="confirmation" data-action-confirmation="true" data-action-confirmation-message="Permanently delete this unapproved draft transaction?" data-action-variant="danger" data-bs-toggle="modal" data-bs-target="#modal-action-confirmation">Delete</button>
+        {# EasyAdmin scopes delete tokens to the target CRUD controller, not this processing page. #}
+        <form method="post" hidden>
+            <input type="hidden" name="token" value="{{ csrf_token(draftDeleteTokenId) }}">
+            <button type="button" data-draft-delete-target="confirmation" data-action-confirmation="true" data-action-confirmation-message="Permanently delete this unapproved draft transaction?" data-action-variant="danger" data-bs-toggle="modal" data-bs-target="#modal-action-confirmation">Delete</button>
+        </form>
         <div {{ stimulus_controller('import-catch-up', {url: path('admin_statement_processing', {id: statement.id})}) }}>
             {{ include('statement/_results.html.twig') }}
         </div>

@@ -31,7 +31,7 @@ final class ChatTest extends FinanceNetworkBrowserTest
         $page->getByRole('button', ['name' => 'Send message', 'exact' => true])->click();
         $page->waitForURL('**/home/chat?conversation=*');
         $this->createdArtifactUrl = $page->url();
-        $page->locator('[data-chat-response-active]')->first()->waitFor();
+        $page->locator('.chat-progress[data-chat-response-active]')->waitFor();
         $page->reload();
         $page->getByRole('button', ['name' => 'Stop', 'exact' => true])->waitFor();
         $draft = 'Keep this next question as a draft.';

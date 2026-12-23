@@ -59,7 +59,7 @@ final class SourceCrudTest extends FinanceNetworkBrowserTest
             self::assertSame($editedName, trim($editedRow->locator('td[data-column="name"]')->textContent()));
             self::assertSame($editedDescription, trim($editedRow->locator('td[data-column="description"]')->textContent()));
             self::assertSame('USD', trim($editedRow->locator('td[data-column="currency"]')->textContent()));
-            self::assertSame(InstrumentKind::BankAccount->name, trim($editedRow->locator('td[data-column="instrumentKind"]')->textContent()));
+            self::assertSame('Bank account', trim($editedRow->locator('td[data-column="instrumentKind"]')->textContent()));
         } finally {
             $this->deleteRecord($detailUrl);
         }

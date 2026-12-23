@@ -181,7 +181,7 @@ function browserTest(bool $headed = false, #[AsArgsAfterOptionEnd] array $argume
         // This runner owns an idle isolated stack; a long-running worker must not
         // retain the previous compiled test container or service substitutions.
         stackRun('browser', ['stop', 'worker']);
-        stackRun('browser', ['exec', '-T', 'php', 'php', 'bin/console', 'cache:clear', '--env=test', '--no-interaction']);
+        stackRun('browser', ['exec', '-T', 'php', 'php', '-d', 'memory_limit=256M', 'bin/console', 'cache:clear', '--env=test', '--no-interaction']);
         stackRun('browser', ['exec', '-T', 'php', 'php', 'bin/console', 'doctrine:migrations:migrate', '--no-interaction']);
         if ($fresh) {
             stackRun('browser', ['exec', '-T', 'php', 'php', 'bin/console', 'hautelook:fixtures:load', '--append', '--no-interaction']);
