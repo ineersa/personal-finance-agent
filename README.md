@@ -44,7 +44,7 @@ vendor/bin/castor prod:up
 vendor/bin/castor prod:console -- app:user:create owner@example.org
 ```
 
-This starts an empty installation on loopback, separate from `make`. Enter a password at the hidden prompt (12+ characters, at most 4096 bytes). The new account has standard categories and exchange rates, no sample transactions. If tenant provisioning fails after saving the account, fix the storage or migration error and rerun `prod:up` to provision the missing database; do not recreate the user.
+This starts an empty installation on loopback, separate from `make`. Enter a password at the hidden prompt (8+ characters, at most 4096 bytes). The new account has standard categories and exchange rates, no sample transactions. If tenant provisioning fails after saving the account, fix the storage or migration error and rerun `prod:up` to provision the missing database; do not recreate the user.
 
 1. Edit the generated private `.env.lan.local`. For reliable startup after reboot, use a wildcard `FINANCE_HTTP_BIND` (all IPv4 interfaces). This exposes **every interface**; restrict access to the trusted LAN. Binding a specific IP requires that address to be available before Docker starts. Set `FINANCE_MCP_HOST` to the host or IP used in the browser **without port**, `FINANCE_MCP_EMAIL` to the account above, `FINANCE_PROD_INBOX` to an existing absolute directory outside the checkout readable by UID 1000 (mounted read-only), and `JEV_API_KEY` for imports. Keep the generated secrets private.
 2. Run `vendor/bin/castor prod:up` again. Open `http://SERVER:8094` and connect ChatGPT in Settings from a browser on the server, or forward the loopback callback with `ssh -N -L 1456:127.0.0.1:1456 SERVER` from the browser machine.
