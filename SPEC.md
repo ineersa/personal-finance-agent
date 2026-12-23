@@ -17,6 +17,10 @@ This document defines the product requirements. Technical decisions and their ra
 5. The user asks financial questions in the main chat interface.
 6. The assistant streams text and tables in chat, with turn-linked interactive charts in a collapsible side panel.
 
+## Permanent local installation
+
+Alongside the temporary loopback demo, support a permanent single-owner installation on a trusted home network. It starts without demo accounts or sample finances. The owner creates the first account from a terminal with a hidden password and receives the standard category catalog and exchange rates. Login, live updates and authenticated Hatfield access share one configured HTTP address. Preserve data through updates and service removal, and automatically resume running services when Docker starts. Public deployment and automatic backups are outside this scope.
+
 ## Local finance management
 
 The owner can use Hatfield or another HTTP MCP client alongside the existing pages. Support statement inbox listing, upload by filename, status, retry, draft review, approval and deletion; source and category management; transaction search, correction, deletion and atomic bulk category assignment or clearing; and bounded read-only tenant SQL. Keep originals untouched. Require consent for provider processing, confirmation before approval or deletion, and owner review before applying proposed history changes. The Hatfield agent categorizes history itself without Jev. See [ADR 0037](docs/adr/0037-finance-mcp.md).
