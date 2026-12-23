@@ -58,7 +58,7 @@ flowchart TD
     Layout["Decision model: table layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
     Check{"PHP: layout evidence sufficient\nand mapping consistent?"}
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
-    Classify["Decision model: category, meaning and recurrence\nBatches of up to 8 transactions + category catalog\nChoice + evidence probability for each dimension"]
+    Classify["Decision model: category, meaning and recurrence\nOne request per 80 transactions + category catalog\nChoice + evidence probability for each dimension"]
     Labels["PHP accepts each supported label independently\nOtherwise category unset or meaning / recurrence unknown"]
     Completed["Completed\nAll rows saved as editable drafts"]
     Review["Review drafts\nEdit, save or delete unwanted rows"]

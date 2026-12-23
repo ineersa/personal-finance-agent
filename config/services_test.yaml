@@ -1,4 +1,7 @@
 parameters:
+    # Requests are matched by URL and model, so these must equal the ones the Jev cassettes were recorded with.
+    env(JEV_BASE_URL): 'http://host.docker.internal:8061'
+    env(JEV_MODEL): 'nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4'
     env(LOCAL_CASSETTE_RECORD): '0'
     env(PROVIDER_CASSETTE_RECORD): '0'
 
