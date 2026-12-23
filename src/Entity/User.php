@@ -168,6 +168,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /** @return list<Assert\NotBlank|Assert\Length> */
+    public static function passwordConstraints(bool $required): array
+    {
+        return [
+            ...($required ? [new Assert\NotBlank()] : []),
+            new Assert\Length(min: 12),
+            new Assert\Length(max: 4096, maxMessage: 'This value is too long. It should have {{ limit }} bytes or less.', countUnit: Assert\Length::COUNT_BYTES),
+        ];
+    }
+
     /**
      * @see PasswordAuthenticatedUserInterface
      */

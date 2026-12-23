@@ -9,10 +9,10 @@ x-demo-environment: &demo-environment
   LOCK_DSN: 'flock:///app/var/private/locks'
   IMPORT_UPDATES_ENABLED: "1"
   MERCURE_URL: 'http://mercure/.well-known/mercure'
-  MERCURE_PUBLIC_URL: 'http://127.0.0.1:${HTTP_PORT:-8080}/.well-known/mercure'
+  MERCURE_PUBLIC_URL: 'http://${FINANCE_MCP_HOST:-127.0.0.1}:${HTTP_PORT:-8080}/.well-known/mercure'
   MERCURE_COOKIE_NAME: mercure_access_token
   CHATGPT_CALLBACK_PORT: '${CHATGPT_CALLBACK_PORT:-1455}'
-  CHATGPT_FINANCE_URL: 'http://127.0.0.1:${HTTP_PORT:-8080}'
+  CHATGPT_FINANCE_URL: 'http://${FINANCE_MCP_HOST:-127.0.0.1}:${HTTP_PORT:-8080}'
 
 x-demo-runtime: &demo-runtime
   image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-php:prod"
@@ -32,7 +32,19 @@ x-demo-runtime: &demo-runtime
 services:
   php:
     <<: *demo-runtime
-    ports:
+    volumes:
+      - app_data:/app/var/data
+      - app_private:/app/var/private
+      - app_charts:/app/var/charts
+      - broker_data:/app/var/queue
+      - chart_output:/chart-output
+      - type: bind
+        source: '${FINANCE_PROD_INBOX:-/dev/null}'
+        target: /statement-inbox
+        read_only: true
+        bind: { create_host_path: false }
+    ports: !override
+      - '${FINANCE_HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080'
       - '127.0.0.1:${CHATGPT_CALLBACK_PORT:-1455}:8081'
     depends_on:
       broker:

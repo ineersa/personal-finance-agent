@@ -18,7 +18,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Validator\Constraints as Assert;
 
 /** @extends AbstractCrudController<User> */
 #[IsGranted('ROLE_ADMIN')]
@@ -85,10 +84,6 @@ final class UserCrudController extends AbstractCrudController
             ->setRequired(Crud::PAGE_NEW === $pageName)
             ->setFormTypeOption('mapped', false)
             ->setFormTypeOption('hash_property_path', 'password')
-            ->setFormTypeOption('constraints', [
-                ...(Crud::PAGE_NEW === $pageName ? [new Assert\NotBlank()] : []),
-                new Assert\Length(min: 12),
-                new Assert\Length(max: 4096, maxMessage: 'This value is too long. It should have {{ limit }} bytes or less.', countUnit: Assert\Length::COUNT_BYTES),
-            ]);
+            ->setFormTypeOption('constraints', User::passwordConstraints(Crud::PAGE_NEW === $pageName));
     }
 }

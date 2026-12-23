@@ -42,6 +42,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0034](0034-chat-stop-mailbox.md) | Accepted | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
 | [0036](0036-direct-pdf-input.md) | Accepted | Direct PDF input to GPT-6 Luna / medium; shared local CSV and XLSX parsing. |
 | [0037](0037-finance-mcp.md) | Accepted | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
+| [0038](0038-permanent-lan-install.md) | Accepted | Permanent single-owner installation on a trusted LAN. |
 
 ## Recording decisions
 
