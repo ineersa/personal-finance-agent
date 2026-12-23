@@ -125,7 +125,7 @@ services:
         class: Symfony\Component\HttpClient\AmpHttpClient
         autoconfigure: false
         arguments:
-            $defaultOptions: { timeout: 30, max_duration: 60, headers: { Connection: close } }
+            $defaultOptions: { timeout: 180, max_duration: 180, headers: { Connection: close } }
 
     # Private live HTML must not be retained by the framework HTTP profiler.
     app.mercure.http_client:
