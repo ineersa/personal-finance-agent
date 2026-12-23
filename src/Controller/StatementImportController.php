@@ -15,7 +15,6 @@ use App\Repository\SourceRepository;
 use App\Repository\StatementRepository;
 use App\Repository\TransactionRepository;
 use App\Security\FinanceRecordVoter;
-use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,7 +30,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\UX\Turbo\TurboBundle;
 
 #[IsGranted(FinanceRecordVoter::ACCESS)]
@@ -67,7 +65,7 @@ final class StatementImportController extends AbstractController
     }
 
     #[AdminRoute('/statement-processing/{id}', name: 'statement_processing', options: ['methods' => ['GET', 'POST'], 'requirements' => ['id' => '\d+']])]
-    public function processing(int $id, Request $request, #[CurrentUser] User $owner, StatementRepository $statements, TransactionRepository $transactions, StatementUpload $uploads, ValidatorInterface $validator, EntityManagerInterface $entityManager): Response
+    public function processing(int $id, Request $request, #[CurrentUser] User $owner, StatementRepository $statements, TransactionRepository $transactions, StatementUpload $uploads): Response
     {
         $statement = $statements->find($id) ?? throw $this->createNotFoundException();
         $form = $this->createFormBuilder(null, ['csrf_token_id' => 'statement-workflow-'.$id])
@@ -89,18 +87,8 @@ final class StatementImportController extends AbstractController
         $drafts = $transactions->draftsForStatement($statement);
         $approvalErrors = [];
         if ($form->isSubmitted() && $form->isValid() && $approve instanceof ClickableInterface && $approve->isClicked() && ProcessingStatus::Completed === $statement->processingStatus) {
-            foreach ($drafts as $draft) {
-                foreach ($validator->validate($draft, groups: ['Default', 'approved']) as $violation) {
-                    $approvalErrors[] = ['id' => $draft->getId(), 'field' => $violation->getPropertyPath(), 'message' => $violation->getMessage()];
-                }
-            }
+            $approvalErrors = $uploads->approve($statement, $drafts);
             if ([] === $approvalErrors) {
-                // Validate every remaining row before changing any flags. Flush commits
-                // the same-row promotions together in one short database transaction.
-                foreach ($drafts as $draft) {
-                    $draft->isDraft = false;
-                }
-                $entityManager->flush();
                 $this->addFlash('success', [] === $drafts ? 'No drafts remain for approval.' : 'Statement draft approved.');
 
                 return $this->redirectToRoute('admin_statement_index');

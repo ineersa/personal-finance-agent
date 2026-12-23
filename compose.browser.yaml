@@ -3,6 +3,9 @@ services:
   php:
     environment:
       APP_ENV: test
+      FINANCE_MCP_HOST: '${FINANCE_CHECKOUT_ID}.browser.finance.localhost'
+      FINANCE_MCP_TOKEN: 'browser-${FINANCE_CHECKOUT_ID}'
+      FINANCE_MCP_EMAIL: demo@test.com
       APP_DEBUG: '1'
       APP_SECRET: browser-synthetic-only
       DATABASE_URL: 'sqlite:////app/var/browser/application.db'
@@ -11,6 +14,7 @@ services:
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
       - .:/app:ro
+      - ./resources/demo-statements/chequing:/statement-inbox:ro
       - ./var/browser-live:/app/var
       - chart_output:/chart-output
   broker:

@@ -8,6 +8,12 @@ security:
                 class: App\Entity\User
                 property: email
     firewalls:
+        finance_mcp:
+            pattern: ^/mcp$
+            stateless: true
+            provider: app_user_provider
+            access_token:
+                token_handler: App\Security\FinanceTokenHandler
         main:
             lazy: true
             provider: app_user_provider
@@ -26,5 +32,6 @@ security:
                     mercure_access_token: { path: '/.well-known/mercure' }
                     __Secure-mercure_access_token: { path: '/.well-known/mercure', secure: true }
     access_control:
+        - { path: ^/mcp$, roles: !php/const App\Security\FinanceRecordVoter::ACCESS }
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/home(/|$), roles: IS_AUTHENTICATED_FULLY }

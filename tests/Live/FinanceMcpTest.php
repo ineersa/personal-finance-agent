@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Live;
+
+use App\Enum\InstrumentKind;
+use App\Enum\ProcessingStatus;
+use App\Tests\Support\FinanceNetworkBrowserTest;
+use Mcp\Client;
+use Mcp\Client\Transport\HttpTransport;
+use Mcp\Schema\Enum\ProtocolVersion;
+use Nyholm\Psr7\Response;
+use Playwright\API\APIRequestContextInterface;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+
+final class FinanceMcpTest extends FinanceNetworkBrowserTest
+{
+    public function testImportAndCategorizeThroughMcp(): void
+    {
+        $this->login();
+        $http = new class($this->page->context()->request()) implements ClientInterface {
+            public function __construct(private APIRequestContextInterface $context)
+            {
+            }
+
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                $headers = [];
+                foreach (array_keys($request->getHeaders()) as $name) {
+                    $headers[$name] = $request->getHeaderLine($name);
+                }
+                $response = $this->context->fetch((string) $request->getUri(), [
+                    'method' => $request->getMethod(),
+                    'headers' => $headers,
+                    'data' => (string) $request->getBody(),
+                ]);
+
+                return new Response($response->status(), $response->headers(), $response->body());
+            }
+        };
+        // The API context runs outside Chromium's host-resolver rules. Route via the same proxy.
+        $host = parse_url($this->url, \PHP_URL_HOST);
+        $headers = ['Host' => $host, 'Authorization' => 'Bearer browser-'.explode('.', $host)[0]];
+        $client = Client::builder()->setClientInfo('finance-browser', '1')->setProtocolVersion(ProtocolVersion::latestHandshake())->build();
+        $client->connect(new HttpTransport('http://'.getenv('FINANCE_PROXY_IP').'/mcp', $headers, $http));
+        self::assertContains('upload_statement', array_column($client->listTools()->tools, 'name'));
+        $call = static function (string $name, array $arguments) use ($client): array {
+            $result = $client->callTool($name, $arguments);
+            self::assertFalse($result->isError, $result->isError ? $result->content[0]->text : $name);
+
+            return $result->structuredContent;
+        };
+
+        $suffix = bin2hex(random_bytes(5));
+        $source = $call('create_source', ['name' => 'MCP account '.$suffix, 'currency' => 'CAD', 'instrumentKind' => InstrumentKind::BankAccount->value]);
+        $statement = $call('upload_statement', ['sourceId' => $source['id'], 'filename' => '2026-10.csv', 'providerConsent' => true]);
+        self::assertNotEmpty($statement['id']);
+        $this->visit('/home/statement-processing/'.$statement['id']);
+        $this->page->locator('[data-processing-status]:is([data-status="completed"],[data-status="failed"])')->waitFor(['timeout' => 120000]);
+        $status = $call('list_statements', ['statementId' => $statement['id']])['statements'][0];
+        self::assertSame(ProcessingStatus::Completed->value, $status['status'], $status['error'] ?? '');
+        $drafts = $call('search_transactions', ['statementId' => $statement['id'], 'drafts' => true]);
+        self::assertFalse($drafts['truncated']);
+        $ids = array_column($drafts['transactions'], 'id');
+        self::assertNotEmpty($ids);
+        self::assertSame(\count($ids), $call('approve_statement', ['statementId' => $statement['id']])['approved']);
+        // Create only after classification so the canonical Jev category options stay unchanged.
+        $category = $call('create_category', ['name' => 'MCP category '.$suffix]);
+        self::assertSame(\count($ids), $call('set_transaction_category', ['transactionIds' => $ids, 'categoryId' => $category['id']])['changed']);
+        $client->disconnect();
+        $this->visit('/home/transaction/'.$ids[0]);
+        $this->assertPageContains($source['name']);
+        $this->assertPageContains($category['name']);
+        $this->deleteRecord($this->url.'/home/statement/'.$statement['id']);
+        $this->deleteRecord($this->url.'/home/category/'.$category['id']);
+        $this->deleteRecord($this->url.'/home/source/'.$source['id']);
+    }
+}

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Statement;
 use App\Import\ImportException;
+use App\Import\StatementUpload;
 use App\Security\FinanceRecordVoter;
-use App\Storage\StatementStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -28,7 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(FinanceRecordVoter::ACCESS)]
 final class StatementCrudController extends OwnedCrudController
 {
-    public function __construct(private readonly StatementStorage $storage)
+    public function __construct(private readonly StatementUpload $uploads)
     {
     }
 
@@ -84,20 +83,9 @@ final class StatementCrudController extends OwnedCrudController
         if (!$entityInstance instanceof Statement) {
             throw new \LogicException('Expected a statement.');
         }
-        // EasyAdmin checks the configured entity permission before calling this hook.
-        if (\in_array($entityInstance->processingStatus, [ProcessingStatus::Queued, ProcessingStatus::Running], true)) {
-            throw new ImportException('Deletion refused: wait for this import to finish.');
-        }
-        $filename = $entityInstance->storedFilename;
-        try {
-            parent::deleteEntity($entityManager, $entityInstance);
-        } catch (\Throwable) {
-            throw new ImportException('Statement deletion could not be committed. The original file was retained. Check database availability before retrying.');
-        }
-        try {
-            $this->storage->delete($filename);
-        } catch (\Throwable) {
-            $this->addFlash('warning', 'Statement records were deleted, but its original file could not be removed. Orphaned bytes may remain in private storage.');
+        $warning = $this->uploads->delete($entityInstance);
+        if (null !== $warning) {
+            $this->addFlash('warning', $warning);
         }
     }
 }

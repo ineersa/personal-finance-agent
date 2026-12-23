@@ -11,11 +11,12 @@ use App\Finance\Entity\FinanceRecord;
 use App\Finance\Entity\Transaction;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-/** @extends Voter<string, FinanceRecord|Category|null> */
+/** @extends Voter<string, FinanceRecord|Category|Request|null> */
 final class FinanceRecordVoter extends Voter
 {
     public const string ACCESS = 'FINANCE_RECORD';
@@ -26,7 +27,7 @@ final class FinanceRecordVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::ACCESS === $attribute && (null === $subject || $subject instanceof FinanceRecord || $subject instanceof Category);
+        return self::ACCESS === $attribute && (null === $subject || $subject instanceof Request || $subject instanceof FinanceRecord || $subject instanceof Category);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -35,7 +36,7 @@ final class FinanceRecordVoter extends Voter
         if (!$user instanceof User || null === $user->getId() || \in_array('ROLE_ADMIN', $token->getRoleNames(), true)) {
             return false;
         }
-        if (null === $subject) {
+        if (null === $subject || $subject instanceof Request) {
             return true;
         }
         if (null !== $subject->getId() && !$this->finance->contains($subject)) {
