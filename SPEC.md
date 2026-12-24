@@ -23,7 +23,7 @@ Alongside the temporary loopback demo, support a permanent single-owner installa
 
 ## Local finance management
 
-The owner can use Hatfield or another HTTP MCP client alongside the existing pages. Support statement inbox listing, upload by filename, status, retry, draft review, approval and deletion; source and category management; transaction search, correction, deletion and atomic bulk category assignment or clearing; and bounded read-only tenant SQL. Keep originals untouched. The tools have no confirmation step, as the owner decided. The skill tells the assistant to ask before it approves drafts, deletes something the owner did not ask to delete, or changes the category of many records. Hatfield categorizes history itself without Jev. See [ADR 0037](docs/adr/0037-finance-mcp.md).
+The owner can use Hatfield or another HTTP MCP client alongside the existing pages. Support statement inbox listing, upload by filename, status, retry, draft review, approval and deletion; source and category management; transaction search, correction, deletion and atomic bulk category assignment or clearing; and bounded read-only tenant SQL. Keep originals untouched. The tools have no confirmation step, as the owner decided. The skill tells the assistant to ask before it approves drafts, deletes something the owner did not ask to delete, or changes the category of many records. Hatfield categorizes history itself without Jev. In the chat, the owner attaches up to 10 CSV, XLSX or PDF files of 10 MiB each to a message, with a button or by dropping them, and the assistant imports them the same way. See [ADR 0037](docs/adr/0037-finance-mcp.md).
 
 ## Statement inputs and extraction
 

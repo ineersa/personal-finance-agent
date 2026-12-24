@@ -172,6 +172,7 @@ flowchart TB
         subgraph Untrusted["Hatfield container: runs model-written commands"]
             Talks["hatfield_data volume\nconversations + remembered facts"]
             Exports["hatfield_exports volume\nCSV files, deleted after a day"]
+            Attached["chat_files volume\nattached files, one folder per chat"]
         end
     end
     Providers["Jev and the local model\nfinancial context leaves the containers"]
@@ -187,6 +188,7 @@ flowchart TB
     MCP <--> Staging
     App <--> Providers
     App -->|"writes"| Exports
+    App -->|"writes"| Attached
     Talks -->|"read-only, for search"| App
     Untrusted -->|"model and /mcp only"| Providers
 ```

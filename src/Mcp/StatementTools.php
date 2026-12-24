@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Chat\Attachments;
 use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Statement;
 use App\Import\ImportException;
 use App\Import\StatementFormat;
 use App\Import\StatementUpload;
+use App\Repository\HatfieldChatRepository;
 use App\Repository\SourceRepository;
 use App\Repository\StatementRepository;
 use App\Repository\TransactionRepository;
@@ -36,7 +38,7 @@ final class StatementTools
     /** @var list<array{Statement, User}> */
     private array $pending = [];
 
-    public function __construct(private readonly Security $security, private readonly StatementUpload $uploads, private readonly SourceRepository $sources, private readonly StatementRepository $statements, private readonly TransactionRepository $transactions)
+    public function __construct(private readonly Security $security, private readonly StatementUpload $uploads, private readonly SourceRepository $sources, private readonly StatementRepository $statements, private readonly TransactionRepository $transactions, private readonly HatfieldChatRepository $chats)
     {
     }
 
@@ -79,10 +81,10 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'upload_statement', description: 'Import a listed file (max 10 MiB). The local model and the configured decision server process it. Returns when the import has completed or failed, with the number of drafts.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
+    #[McpTool(name: 'upload_statement', description: 'Import a listed file, or a file attached to a chat message by its full path (max 10 MiB). The local model and the configured decision server process it. Returns when the import has completed or failed, with the number of drafts.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
     public function upload(string $filename, int $sourceId, RequestContext $context): array
     {
-        $path = $this->path($filename) ?? throw new ToolCallException('filename: choose a file from list_files.');
+        $path = $this->path($filename) ?? $this->attachment($filename) ?? throw new ToolCallException('filename: choose a file from list_files, or give the path of an attached file.');
         $source = $this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.');
         $active = $this->statements->findActive($source, (string) hash_file('sha256', $path));
         if (null !== $active) {
@@ -91,7 +93,7 @@ final class StatementTools
         }
         try {
             $owner = $this->owner();
-            $statement = $this->uploads->upload($owner, $source, new UploadedFile($path, $filename, test: true), dispatch: false);
+            $statement = $this->uploads->upload($owner, $source, new UploadedFile($path, basename($path), test: true), dispatch: false);
         } catch (ImportException $e) {
             throw new ToolCallException($e->getMessage());
         }
@@ -193,6 +195,17 @@ final class StatementTools
         $path = self::INBOX.'/'.$name;
 
         return realpath($path) === $path && !is_link($path) && is_file($path) && is_readable($path) ? $path : null;
+    }
+
+    /** A file that the owner sent with a message in one of their own chats. */
+    private function attachment(string $path): ?string
+    {
+        if (str_contains($path, "\0") || !str_starts_with($path, Attachments::DIRECTORY.'/') || realpath($path) !== $path || !is_file($path)) {
+            return null;
+        }
+        $chatId = explode('/', substr($path, \strlen(Attachments::DIRECTORY.'/')), 2)[0];
+
+        return null === $this->chats->owned($this->owner(), $chatId) ? null : $path;
     }
 
     private function statement(int $id): Statement
