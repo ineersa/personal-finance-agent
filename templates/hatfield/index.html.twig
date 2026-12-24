@@ -20,7 +20,7 @@
             <div class="chat-conversation">
                 <div class="chat-scroll" data-chat-view-target="scroll" data-action="scroll->chat-view#trackScroll toggle->chat-view#rememberSummary:capture" tabindex="0" aria-label="Conversation history">
                     <div class="chat-workspace">
-                        <div class="chat-turn" id="hatfield-messages-{{ chat_id }}"></div>
+                        <div class="chat-turn" id="hatfield-messages-{{ chat_id }}"><span id="hatfield-loading-{{ chat_id }}"></span></div>
                         <div id="hatfield-status-{{ chat_id }}">{% if state == constant('App\\MessageHandler\\HatfieldHandler::LOADING') %}<p class="chat-progress" data-chat-response-active role="status">Loading conversation…</p>{% endif %}</div>
                     </div>
                 </div>

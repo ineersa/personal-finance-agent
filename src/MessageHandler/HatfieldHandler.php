@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
+use Amp\Sync\LocalMutex;
 use App\Chat\ChatTopic;
 use App\Entity\HatfieldChat;
 use App\Hatfield\Hatfield;
@@ -14,6 +15,7 @@ use App\Message\LoadHatfield;
 use App\Message\PromptHatfield;
 use App\Repository\HatfieldChatRepository;
 use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Ineersa\AcpSdk\Schema\ContentBlock\Text;
 use Ineersa\AcpSdk\Schema\SessionUpdate;
 use Ineersa\AcpSdk\Schema\SessionUpdate\AgentMessageChunk;
@@ -47,7 +49,7 @@ final readonly class HatfieldHandler
 
     private const float UPDATE_INTERVAL = 0.05;
 
-    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private HubInterface $hub, private ChatTopic $topic, private Environment $twig, private LoggerInterface $logger)
+    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private EntityManagerInterface $entityManager, private HubInterface $hub, private ChatTopic $topic, private Environment $twig, private LoggerInterface $logger)
     {
     }
 
@@ -72,6 +74,8 @@ final readonly class HatfieldHandler
         $waiting = null;
         $status = null;
         $lastUpdate = 0.0;
+        // The SDK handles updates at the same time; the page must get them one by one and in order.
+        $publishing = new LocalMutex();
         /** @param Item $item */
         $show = function (string $key, array $item) use ($chat, $prefix, &$shown, &$waiting): void {
             // Appending an ID that is already last replaces it, also in a page that was reloaded mid-reply.
@@ -81,31 +85,36 @@ final readonly class HatfieldHandler
         };
         $notice = '';
         try {
-            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, &$items, &$waiting, &$status, &$lastUpdate): void {
+            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$items, &$waiting, &$status, &$lastUpdate): void {
                 $key = $this->apply($items, $update);
-                $stage = match (true) {
-                    $update instanceof AgentThoughtChunk => 'Thinking…',
-                    $update instanceof AgentMessageChunk => 'Writing…',
-                    $update instanceof ToolCall => 'Working…',
-                    default => $status,
-                };
-                if ($stage !== $status) {
-                    $status = $stage;
-                    $this->publish($chat, ['status' => $status]);
-                }
-                if (null === $key) {
-                    return;
-                }
-                if (null !== $waiting && $waiting !== $key) {
-                    $show($waiting, $items[$waiting]);
-                }
-                if (self::TOOL !== $items[$key]['kind'] && microtime(true) - $lastUpdate < self::UPDATE_INTERVAL) {
-                    $waiting = $key;
+                $lock = $publishing->acquire();
+                try {
+                    $stage = match (true) {
+                        $update instanceof AgentThoughtChunk => 'Thinking…',
+                        $update instanceof AgentMessageChunk => 'Writing…',
+                        $update instanceof ToolCall => 'Working…',
+                        default => $status,
+                    };
+                    if ($stage !== $status) {
+                        $status = $stage;
+                        $this->publish($chat, ['status' => $status]);
+                    }
+                    if (null === $key) {
+                        return;
+                    }
+                    if (null !== $waiting && $waiting !== $key) {
+                        $show($waiting, $items[$waiting]);
+                    }
+                    if (self::TOOL !== $items[$key]['kind'] && microtime(true) - $lastUpdate < self::UPDATE_INTERVAL) {
+                        $waiting = $key;
 
-                    return;
+                        return;
+                    }
+                    $show($key, $items[$key]);
+                    $lastUpdate = microtime(true);
+                } finally {
+                    $lock->release();
                 }
-                $show($key, $items[$key]);
-                $lastUpdate = microtime(true);
             });
             $notice = match ($reason) {
                 StopReason::EndTurn => '',
@@ -118,6 +127,7 @@ final readonly class HatfieldHandler
             $this->failed($chat, $error);
             $notice = 'The reply could not be completed.';
         }
+        $publishing->acquire()->release();
         if (null !== $waiting) {
             $show($waiting, $items[$waiting]);
         }
@@ -136,6 +146,13 @@ final readonly class HatfieldHandler
         if (null === $chat) {
             return;
         }
+        if ($this->hatfield->isReplying($chat)) {
+            $this->publish($chat, ['state' => self::REPLYING, 'partial' => true]);
+
+            return;
+        }
+        // Also in pages that already show the chat: a question sent now would be refused.
+        $this->publish($chat, ['state' => self::LOADING]);
         $items = [];
         try {
             $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
@@ -168,7 +185,13 @@ final readonly class HatfieldHandler
     {
         $owner = $this->users->find($message->ownerId);
 
-        return null === $owner ? null : $this->chats->owned($owner, $message->chatId);
+        if (null === $owner) {
+            return null;
+        }
+        // Another running action can keep an older copy with the previous currency.
+        $this->entityManager->refresh($owner);
+
+        return $this->chats->owned($owner, $message->chatId);
     }
 
     /**

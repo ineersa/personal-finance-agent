@@ -10,7 +10,9 @@
 {% endif %}
 {% if partial|default(false) %}
     <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template><p class="chat-progress" data-chat-response-active role="status">Still replying…</p></template></turbo-stream>
-    <turbo-stream action="update" target="hatfield-messages-{{ chat_id }}"><template><p class="chat-progress" data-hatfield-target="partial">Still replying. The whole conversation appears when the reply ends.</p></template></turbo-stream>
+    {# Only a page that has not loaded the conversation yet has this placeholder. Every page may have missed something and loads again at the end. #}
+    <turbo-stream action="replace" target="hatfield-loading-{{ chat_id }}"><template><p class="chat-progress">Still replying. The whole conversation appears when the reply ends.</p></template></turbo-stream>
+    <turbo-stream action="append" target="hatfield-messages-{{ chat_id }}"><template><span id="hatfield-partial-{{ chat_id }}" data-hatfield-target="partial" hidden></span></template></turbo-stream>
 {% endif %}
 {% if notice is defined %}<turbo-stream action="update" target="hatfield-notice-{{ chat_id }}"><template>{{ notice }}</template></turbo-stream>{% endif %}
 {% if state is defined %}<turbo-stream action="replace" target="hatfield-send-{{ chat_id }}"><template>{{ include('hatfield/_send.html.twig') }}</template></turbo-stream>{% endif %}

@@ -17,7 +17,7 @@ Hatfield may use only the finance tools. It has no allowlist that accepts MCP to
 
 The model may use every finance tool, including those that edit and delete, without asking. The owner chose this over confirmations. The page says that the chat can change records.
 
-Each session gets a bearer token for its owner, derived from `FINANCE_MCP_TOKEN` and the owner's email with HMAC. Nothing is stored, and changing the secret revokes every token. A chart tool on the finance MCP server saves charts privately for that owner.
+Each session gets a bearer token for its owner, derived from the owner's email and `APP_SECRET` with HMAC. External clients hold `FINANCE_MCP_TOKEN`, so it must not sign tokens for other users. Nothing is stored, and changing the secret revokes every token. A chart tool on the finance MCP server saves charts privately for that owner.
 
 Hatfield runs on the local model only. `App\Hatfield\Hatfield` sets these values instead of relying on Hatfield's defaults:
 
@@ -40,7 +40,7 @@ The intended design is one Hatfield process held by the worker. Hatfield v0.5.1 
 
 Keeping partial replies or run state in the application was rejected: it creates a second source of truth.
 
-Hatfield v0.5.1 does not answer a question that arrives while it compacts the conversation. Compaction starts after a reply, so the next question in a chat above the threshold can wait forever.
+Hatfield v0.5.1 does not answer a question that arrives while it compacts the conversation. Compaction starts after a reply, so the next question in a chat above the threshold can wait forever (ineersa/agent-core#1242).
 
 The stand-in makes each action wait for a process start, and Send stays unavailable until the process has exited. The first request of a new session can lack the finance tools (ineersa/agent-core#1237).
 
