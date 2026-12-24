@@ -21,6 +21,7 @@ Ask before deleting anything the owner did not explicitly ask to delete.
    - [examples/budget.md](examples/budget.md): spending against a budget
    - [examples/python.md](examples/python.md): statistics, forecasts and scenarios with Python
    - [examples/charts.md](examples/charts.md): which chart, and its arguments
+   - [examples/reports.md](examples/reports.md): a PDF report to download
 4. Check the result before you answer: `missing` and `unknown` are 0, the result is not truncated, and the parts add up to the total in the query. If not, say what is missing and do not call the rest a total.
 5. Answer with the period and currency. Converted amounts are approximate; say so once.
 

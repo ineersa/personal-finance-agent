@@ -7,7 +7,7 @@ if [ acp = "${1:-}" ]; then
     exec php /usr/local/lib/hatfield.phar acp --cwd=/hatfield/project "--tools-excluded=$excluded"
 fi
 # /hatfield/project/AGENTS.md holds what the owner told the assistant to remember. Never replace it here.
-mkdir -p "$HOME/.hatfield/skills" /hatfield/project
+mkdir -p "$HOME/.hatfield/skills" /hatfield/project/reports
 rm -rf "$HOME/.hatfield/skills/finance"
 cp -r /usr/local/share/hatfield/skills/finance "$HOME/.hatfield/skills/"
 cp /usr/local/share/hatfield/SYSTEM.md "$HOME/.hatfield/SYSTEM.md"

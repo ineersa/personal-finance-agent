@@ -31,5 +31,12 @@
                 <button type="button" class="chat-chart-link" data-chat-charts-target="link" data-action="chat-charts#open" data-chart-url="{{ path(constant('App\\Controller\\HatfieldController::CHART_ROUTE'), {file: item.chart.file}) }}" data-chart-title="{{ item.chart.title }}" aria-controls="chat-chart-panel" aria-expanded="false">{{ item.chart.title }} <span aria-hidden="true">↗</span></button>
             </div>
         {% endif %}
+        {% if item.report %}
+            <div class="chat-report">
+                <span class="chat-report-type" aria-hidden="true">PDF</span>
+                <span class="chat-report-name"><strong>{{ item.report.title }}</strong><small>{{ item.report.bytes < 1048576 ? (item.report.bytes / 1024)|round(0, 'ceil') ~ ' KB' : (item.report.bytes / 1048576)|round(1) ~ ' MB' }}</small></span>
+                <a href="{{ path(constant('App\\Controller\\HatfieldController::REPORT_ROUTE'), {file: item.report.file}) }}" download="{{ item.report.title }}.pdf" data-turbo="false">Download</a>
+            </div>
+        {% endif %}
     </div>
 {% endif %}

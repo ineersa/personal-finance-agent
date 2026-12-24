@@ -51,6 +51,7 @@ final class HatfieldController extends AbstractController
     public const string DELETE_ROUTE = 'app_chat_delete';
     public const string SEARCH_ROUTE = 'app_chat_search';
     public const string CHART_ROUTE = 'app_chat_chart';
+    public const string REPORT_ROUTE = 'app_chat_report';
     public const string CSRF = 'chat';
     public const string QUESTION = 'question';
     public const string FILES = 'files';
@@ -179,6 +180,12 @@ final class HatfieldController extends AbstractController
     public function chart(string $file, #[CurrentUser] User $user, ChartFiles $files): StreamedResponse
     {
         return $files->response(ChartTools::directory($user), $file);
+    }
+
+    #[Route('/home/chat/report/{file}', name: self::REPORT_ROUTE, requirements: ['file' => '[0-9a-f-]{36}\.pdf'], methods: [Request::METHOD_GET])]
+    public function report(string $file, #[CurrentUser] User $user, ChartFiles $files): StreamedResponse
+    {
+        return $files->download(ChartTools::directory($user), $file);
     }
 
     /** @param array<string, mixed> $variables */
