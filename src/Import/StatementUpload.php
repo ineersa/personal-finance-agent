@@ -51,6 +51,7 @@ final readonly class StatementUpload
         if (false === $sha256) {
             throw new ImportException('Cannot read uploaded statement metadata.');
         }
+        $this->refuseDuplicate($sha256);
         $originalFilename = $file->getClientOriginalName();
         $mediaType = $file->getMimeType();
         $byteSize = $file->getSize();
@@ -83,6 +84,9 @@ final readonly class StatementUpload
     {
         if (\in_array('ROLE_ADMIN', $owner->getRoles(), true) || !$this->entityManager->contains($statement)) {
             throw new ImportException('The statement is not available.');
+        }
+        if (ProcessingStatus::Failed === $statement->processingStatus) {
+            $this->refuseDuplicate($statement->sha256);
         }
         foreach ([ProcessingStatus::Failed, ProcessingStatus::Running] as $status) {
             if ($this->statements->transition($statement->getId() ?? throw new \LogicException('Statement missing.'), $statement->storedFilename, $status, ProcessingStatus::Queued, withoutTransactions: true)) {
@@ -158,6 +162,15 @@ final readonly class StatementUpload
             // A worker may already have claimed or completed this import.
             $this->statements->transition($id, $statement->storedFilename, ProcessingStatus::Queued, ProcessingStatus::Failed, 'The processing queue is unavailable. Retry when the broker is running.');
             $this->entityManager->refresh($statement);
+        }
+    }
+
+    /** The same bytes would count every transaction twice, whichever source is chosen. */
+    private function refuseDuplicate(string $sha256): void
+    {
+        $earlier = $this->statements->findNotFailed($sha256);
+        if (null !== $earlier) {
+            throw new ImportException(\sprintf('This file was already uploaded as "%s" to "%s" on %s. To import it again, delete that statement first.', $earlier->originalFilename, $earlier->source->name, $earlier->uploadedAt->format('Y-m-d')));
         }
     }
 }
