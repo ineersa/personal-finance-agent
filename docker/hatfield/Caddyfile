@@ -1,0 +1,23 @@
+# The only two addresses Hatfield can reach: the local model and the finance tools.
+{
+	admin off
+	auto_https off
+}
+
+http://:8052 {
+	reverse_proxy {$LOCAL_MODEL_URL} {
+		header_up Host {upstream_hostport}
+		flush_interval -1
+	}
+}
+
+http://:8080 {
+	handle /mcp {
+		reverse_proxy php:8080 {
+			header_up Host php
+		}
+	}
+	handle {
+		respond 404
+	}
+}

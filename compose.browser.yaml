@@ -43,6 +43,10 @@ services:
   # Hatfield calls the model itself, so recorded provider replies cannot serve it.
   hatfield:
     profiles: [hatfield]
+  hatfield-proxy:
+    profiles: [hatfield]
+  chat-worker:
+    profiles: [hatfield]
   mercure:
     environment:
       # Synthetic data only. Unpaced replayed replies finish before the Stop journey can act on the

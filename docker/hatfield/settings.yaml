@@ -1,0 +1,33 @@
+# Explicit values instead of Hatfield's defaults (ADR 0040). start.sh fills in the model name.
+ai:
+    default_model: local/MODEL_NAME
+    default_reasoning: high
+    providers:
+        local:
+            type: generic
+            enabled: true
+            base_url: http://hatfield-proxy:8052
+            supports_completions: true
+            compatibility:
+                # Only this format sends the level mapped to "off"; without it the model thinks at its own default.
+                thinking_format: mistral
+            models:
+                MODEL_NAME:
+                    name: Local
+                    context_window: 262144
+                    input: [text]
+                    tool_calling: true
+                    reasoning: true
+                    # Without a map Hatfield sends no reasoning_effort at all. Same levels as App\Chat\ChatModel::Local.
+                    thinking_level_map: { 'off': none, low: low, high: high, xhigh: xhigh }
+compaction:
+    auto_enabled: true
+    # Hatfield's own 250000 leaves too little room: one large result could overflow the window, which does not start a compaction.
+    compact_after_tokens: 200000
+    keep_recent_tokens: 20000
+agents:
+    enabled: false
+extensions:
+    auto_update: false
+    # Replaces Hatfield's own list, which enables SafeGuard.
+    enabled: []

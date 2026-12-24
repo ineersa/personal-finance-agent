@@ -86,16 +86,25 @@ services:
         condition: service_started
 
   hatfield:
+    image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-hatfield:prod"
+    restart: "${FINANCE_RESTART_POLICY:-no}"
+
+  hatfield-proxy:
+    restart: "${FINANCE_RESTART_POLICY:-no}"
+
+  chat-worker:
     <<: *demo-runtime
     volumes:
       - app_data:/app/var/data
       - broker_data:/app/var/queue
-      - hatfield_data:/hatfield
+      - hatfield_socket:/run/hatfield
     command: ['sh', 'docker/worker.sh', 'hatfield', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:
       broker:
+        condition: service_healthy
+      hatfield:
         condition: service_healthy
       mercure:
         condition: service_started
@@ -135,4 +144,3 @@ volumes:
   app_private:
   app_charts:
   broker_data:
-  hatfield_data:

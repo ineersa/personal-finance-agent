@@ -77,26 +77,33 @@ services:
         condition: service_healthy
 
   hatfield:
-    extra_hosts: ['host.docker.internal:host-gateway']
+    image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-hatfield:dev"
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+
+  hatfield-proxy:
+    image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-php:dev"
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+
+  chat-worker:
     image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-php:dev"
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     init: true
     environment:
       APP_ENV: dev
-      LOCAL_MODEL_URL:
       LOCAL_MODEL_NAME:
-      FINANCE_MCP_TOKEN:
       MERCURE_URL: 'http://mercure/.well-known/mercure'
       MERCURE_PUBLIC_URL: '${FINANCE_PUBLIC_URL}/.well-known/mercure'
       MERCURE_JWT_SECRET: '${MERCURE_JWT_SECRET}'
     volumes:
       - ./:/app
-      - hatfield_data:/hatfield
+      - hatfield_socket:/run/hatfield
     command: ['sh', 'docker/worker.sh', 'hatfield', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:
       broker:
+        condition: service_healthy
+      hatfield:
         condition: service_healthy
 
 ###> symfony/mercure-bundle ###
@@ -114,9 +121,6 @@ services:
           trusted_proxies static private_ranges
         }
 ###< symfony/mercure-bundle ###
-
-volumes:
-  hatfield_data:
 
 networks:
   development:
