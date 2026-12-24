@@ -6,8 +6,10 @@ namespace App\Mcp;
 
 use App\Enum\InstrumentKind;
 use App\Finance\Entity\Category;
+use App\Finance\Entity\Rule;
 use App\Finance\Entity\Source;
 use App\Repository\CategoryRepository;
+use App\Repository\RuleRepository;
 use App\Repository\SourceRepository;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,7 +23,7 @@ final readonly class CatalogTools
 {
     private const int LIMIT = 50;
 
-    public function __construct(private EntityManagerInterface $entityManager, private SourceRepository $sources, private CategoryRepository $categories, private ValidatorInterface $validator)
+    public function __construct(private EntityManagerInterface $entityManager, private SourceRepository $sources, private CategoryRepository $categories, private RuleRepository $rules, private ValidatorInterface $validator)
     {
     }
 
@@ -100,6 +102,31 @@ final readonly class CatalogTools
         return ['deleted' => $categoryId];
     }
 
+    /** @return array<string,mixed> */
+    #[McpTool(name: 'save_rule', description: 'Save a lasting fact in the owner\'s words, at most 300 characters, such as "ZORVEX is my rent". Only when the owner asks to save it. Without ruleId it is a new rule; with it, the text and source replace the old ones. Without sourceId the rule is for all accounts and cards.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    public function saveRule(string $text, ?int $sourceId = null, ?int $ruleId = null): array
+    {
+        $rule = null === $ruleId ? new Rule('') : $this->rule($ruleId);
+        $rule->text = trim($text);
+        $rule->source = null === $sourceId ? null : $this->source($sourceId);
+
+        return $this->save($rule) + ($this->rules->areTooLong() ? ['warning' => 'All rules together are too long, so imports do not use them. Ask the owner which to shorten or delete.'] : []);
+    }
+
+    /** @return array<string,int> */
+    #[McpTool(name: 'delete_rule', description: 'Delete a rule. Only when the owner asks for it.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    public function deleteRule(int $ruleId): array
+    {
+        $this->delete($this->rule($ruleId));
+
+        return ['deleted' => $ruleId];
+    }
+
+    private function rule(int $id): Rule
+    {
+        return $this->rules->find($id) ?? throw new ToolCallException('ruleId: choose an existing rule.');
+    }
+
     private function source(int $id): Source
     {
         return $this->sources->find($id) ?? throw new ToolCallException('sourceId: choose an existing source.');
@@ -111,7 +138,7 @@ final readonly class CatalogTools
     }
 
     /** @return array<string,mixed> */
-    private function save(Source|Category $record): array
+    private function save(Source|Category|Rule $record): array
     {
         foreach ($this->validator->validate($record) as $error) {
             // A later tool in the same RPC batch may flush this manager.
@@ -127,12 +154,16 @@ final readonly class CatalogTools
     }
 
     /** @return array<string,mixed> */
-    private function summary(Source|Category $record): array
+    private function summary(Source|Category|Rule $record): array
     {
+        if ($record instanceof Rule) {
+            return ['id' => $record->getId(), 'text' => $record->text, 'source' => $record->source?->name];
+        }
+
         return ['id' => $record->getId(), 'name' => $record->name, 'description' => $record->description] + ($record instanceof Source ? ['currency' => $record->currency, 'instrumentKind' => $record->instrumentKind->value] : ['icon' => $record->icon]);
     }
 
-    private function delete(Source|Category $record): void
+    private function delete(Source|Category|Rule $record): void
     {
         // The same foreign keys enforce this for EasyAdmin (RestrictReferencedDeletionTrait).
         try {
