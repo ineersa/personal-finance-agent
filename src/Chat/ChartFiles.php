@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Chat;
 
 use League\Flysystem\FilesystemOperator;
+use League\Flysystem\UnableToReadFile;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Uid\Uuid;
 
 /** Private retained chart documents and historical images, not a public artifact store. */
@@ -66,10 +69,27 @@ final readonly class ChartFiles
         }
     }
 
-    /** @return resource */
-    public function read(string $conversation, string $filename)
+    public function response(string $conversation, string $file): StreamedResponse
     {
-        return $this->storage->readStream($conversation.'/'.$filename);
+        try {
+            $stream = $this->storage->readStream($conversation.'/'.$file);
+        } catch (UnableToReadFile) {
+            throw new NotFoundHttpException('Chart unavailable.');
+        }
+
+        return new StreamedResponse(static function () use ($stream): void {
+            try {
+                fpassthru($stream);
+            } finally {
+                fclose($stream);
+            }
+        }, 200, [
+            'Content-Type' => str_ends_with($file, '.html') ? 'text/html; charset=UTF-8' : (str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg'),
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => str_ends_with($file, '.html') ? self::HTML_CSP : "default-src 'none'; sandbox",
+        ]);
     }
 
     public function removeConversation(string $conversation): void

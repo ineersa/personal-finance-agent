@@ -1,0 +1,48 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% set controller = 'App\\Controller\\HatfieldController::' %}
+{% block content_title %}Hatfield chat{% endblock %}
+{% block content_header_wrapper %}{% endblock %}
+{% block main %}
+    <div class="finance-chat" data-controller="chat-view chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}">
+        <header class="chat-header">
+            <h1>Hatfield chat <small class="hatfield-trial">Trial</small></h1>
+            <a href="{{ path(constant(controller ~ 'NEW_ROUTE')) }}">New chat</a>
+        </header>
+        {% if recent %}
+            <details class="hatfield-recent">
+                <summary>Recent chats</summary>
+                <ul>{% for chat in recent %}<li><a href="{{ path(constant(controller ~ 'CHAT_ROUTE'), {id: chat.id}) }}" {{ chat.id == chat_id ? 'aria-current="page"' }}>{{ chat.title }}</a></li>{% endfor %}</ul>
+            </details>
+        {% endif %}
+        <p class="chat-live-notice" data-import-catch-up-target="disconnected" role="status" hidden>Live updates have stopped. Reload the page to reconnect.</p>
+        <div class="chat-body">
+            <div class="chat-conversation">
+                <div class="chat-scroll" data-chat-view-target="scroll" data-action="scroll->chat-view#trackScroll toggle->chat-view#rememberSummary:capture" tabindex="0" aria-label="Conversation history">
+                    <div class="chat-workspace">
+                        <div class="chat-turn" id="hatfield-messages-{{ chat_id }}"></div>
+                        <div id="hatfield-status-{{ chat_id }}">{% if state == constant('App\\MessageHandler\\HatfieldHandler::LOADING') %}<p class="chat-progress" data-chat-response-active role="status">Loading conversation…</p>{% endif %}</div>
+                    </div>
+                </div>
+                <div class="chat-compose-area">
+                    <button class="chat-jump" type="button" data-chat-view-target="jump" data-action="chat-view#jumpToLatest" hidden>Jump to latest ↓</button>
+                    <form class="chat-composer" method="post" action="{{ path(constant(controller ~ 'PROMPT_ROUTE'), {id: chat_id}) }}" data-turbo="true" data-action="turbo:submit-start->chat-view#submissionStarted turbo:submit-end->chat-view#submissionFinished">
+                        <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
+                        <p id="hatfield-notice-{{ chat_id }}" role="status" data-chat-view-target="error"></p>
+                        <label class="visually-hidden" for="hatfield-question">Your message</label>
+                        <textarea id="hatfield-question" name="{{ constant(controller ~ 'QUESTION') }}" rows="1" required placeholder="Ask a question or follow up…" data-chat-view-target="input" data-action="input->chat-view#resizeInput keydown->chat-view#handleKey"></textarea>
+                        <div class="composer-toolbar">
+                            <span class="preview-note">Enter to send · Shift+Enter for a new line</span>
+                            <div class="chat-composer-actions">{{ include('hatfield/_send.html.twig') }}</div>
+                        </div>
+                    </form>
+                    <form id="hatfield-stop-{{ chat_id }}" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">
+                        <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
+                    </form>
+                    <p class="chat-disclosure">Messages and queried financial records are sent to the local model. This chat can also change your finance records. Hatfield keeps the conversation on this server.</p>
+                </div>
+            </div>
+            {{ include('chat/_chart_panel.html.twig') }}
+        </div>
+    </div>
+{% endblock %}

@@ -44,6 +44,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0037](0037-finance-mcp.md) | Accepted | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
 | [0038](0038-permanent-lan-install.md) | Accepted | Permanent single-owner installation on a trusted LAN. |
 | [0039](0039-local-model.md) | Accepted | Optional local chat and PDF extraction from page images. |
+| [0040](0040-hatfield-chat-trial.md) | Accepted for a trial | A second chat page answered by Hatfield over ACP with only the finance tools; Hatfield owns the conversation. |
 
 ## Recording decisions
 

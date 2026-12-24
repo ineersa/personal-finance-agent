@@ -1,0 +1,6 @@
+{% set handler = 'App\\MessageHandler\\HatfieldHandler::' %}
+{% if state == constant(handler ~ 'REPLYING') %}
+    <button id="hatfield-send-{{ chat_id }}" class="send-button" type="submit" form="hatfield-stop-{{ chat_id }}">Stop <span aria-hidden="true">■</span></button>
+{% else %}
+    <button id="hatfield-send-{{ chat_id }}" class="send-button" type="submit" data-chat-send {{ state == constant(handler ~ 'LOADING') ? 'disabled' }}>Send message <span aria-hidden="true">↑</span></button>
+{% endif %}

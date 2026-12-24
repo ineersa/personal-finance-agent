@@ -40,6 +40,9 @@ services:
       - .:/app:ro
       - ./var/browser-live:/app/var
       - chart_output:/chart-output
+  # Hatfield calls the model itself, so recorded provider replies cannot serve it.
+  hatfield:
+    profiles: [hatfield]
   mercure:
     environment:
       # Synthetic data only. Unpaced replayed replies finish before the Stop journey can act on the

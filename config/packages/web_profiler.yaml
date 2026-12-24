@@ -11,6 +11,7 @@ when@dev:
                 - '^/auth/callback$'
                 - '^/home/chatgpt/'
                 - '^/home/chat(/|$)'
+                - '^/home/hatfield(/|$)'
 
 when@test:
     framework:

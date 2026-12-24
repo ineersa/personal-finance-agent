@@ -23,6 +23,7 @@
         "easycorp/easyadmin-bundle": "^5.8",
         "fabpot/amphp-sqlite3": "dev-development",
         "firebase/php-jwt": "^7.1",
+        "ineersa/acp-sdk": "^0.3",
         "ineersa/sqlite-queue": "dev-main",
         "ineersa/symfony-ai-openai-chatgpt-platform": "^0.3.1",
         "league/commonmark": "^2.10",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "79723a95ed32dd024dbb947d01b21735",
+    "content-hash": "2e423f63cfea307c1f22b7d61148658a",
     "packages": [
         {
             "name": "amphp/amp",
@@ -3125,6 +3125,66 @@
             ],
             "time": "2026-12-17T02:59:12+00:00",
             "published-time": "2026-12-17T02:59:37+00:00"
+        },
+        {
+            "name": "ineersa/acp-sdk",
+            "version": "v0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ineersa/acp-sdk.git",
+                "reference": "850bb65f2de84d82c3aaa8d0a661bb09b5a72456"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ineersa/acp-sdk/zipball/850bb65f2de84d82c3aaa8d0a661bb09b5a72456",
+                "reference": "850bb65f2de84d82c3aaa8d0a661bb09b5a72456",
+                "shasum": ""
+            },
+            "require": {
+                "amphp/amp": "^3",
+                "amphp/byte-stream": "^2.1.2",
+                "amphp/process": "^2.1.2",
+                "php": "^8.3",
+                "psr/log": "^3.0",
+                "revolt/event-loop": "^1"
+            },
+            "conflict": {
+                "amphp/pipeline": "<1.2.1 || 1.2.2"
+            },
+            "require-dev": {
+                "deptrac/deptrac": "^4.0",
+                "opis/json-schema": "^2.6",
+                "php-cs-fixer/shim": "^3.91",
+                "phpstan/phpstan": "^2.2",
+                "phpunit/phpunit": "^12.5"
+            },
+            "suggest": {
+                "ext-posix": "Required to start an agent process with ProcessTransport on POSIX"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Ineersa\\AcpSdk\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "description": "Agent Client Protocol SDK for PHP: agent and client sides",
+            "keywords": [
+                "Agent",
+                "acp",
+                "agent-client-protocol",
+                "protocol",
+                "sdk"
+            ],
+            "support": {
+                "issues": "https://github.com/ineersa/acp-sdk/issues",
+                "source": "https://github.com/ineersa/acp-sdk/tree/v0.3.0"
+            },
+            "time": "2026-12-13T20:07:35+00:00",
+            "published-time": "2026-12-13T20:08:04+00:00"
         },
         {
             "name": "ineersa/sqlite-queue",
