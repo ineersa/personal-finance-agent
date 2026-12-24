@@ -17,6 +17,7 @@ services:
       - .:/app:ro
       - ./resources/demo-statements:/statement-inbox:ro
       - hatfield_exports:/exports
+      - chat_files:/chat-files
       # Read-only, for the search.
       - hatfield_data:/hatfield:ro
       - ./var/browser-live:/app/var
@@ -76,3 +77,5 @@ services:
       - .:/app:ro
       - ./var/browser-live:/app/var
       - hatfield_socket:/run/hatfield
+      # Deleting a chat deletes its files.
+      - chat_files:/chat-files

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Chat\Attachments;
 use App\Chat\ChartFiles;
 use App\Chat\ChatSearch;
 use App\Chat\ReasoningEffort;
@@ -22,6 +23,7 @@ use App\Security\FinanceRecordVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -51,6 +53,7 @@ final class HatfieldController extends AbstractController
     public const string CHART_ROUTE = 'app_chat_chart';
     public const string CSRF = 'chat';
     public const string QUESTION = 'question';
+    public const string FILES = 'files';
     public const string EFFORT = 'effort';
     public const string FAVOURITE = 'favourite';
 
@@ -78,17 +81,25 @@ final class HatfieldController extends AbstractController
 
     #[Route('/home/chat/{id}/prompt', name: self::PROMPT_ROUTE, requirements: ['id' => Requirement::UUID_V7], methods: [Request::METHOD_POST])]
     #[IsCsrfTokenValid(self::CSRF)]
-    public function prompt(string $id, Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    public function prompt(string $id, Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager, Attachments $attachments): Response
     {
         $question = trim($request->getPayload()->getString(self::QUESTION));
         $effort = $request->getPayload()->getEnum(self::EFFORT, ReasoningEffort::class);
         if (null === $effort) {
             throw new UnprocessableEntityHttpException('Choose a supported reasoning level.');
         }
-        if ('' !== $question) {
+        // The browser sends an empty part when no file is chosen.
+        $files = array_filter($request->files->all(self::FILES), static fn (mixed $file): bool => $file instanceof UploadedFile);
+        if ('' !== $question || [] !== $files) {
             $created = null === $this->find($id, $user);
+            try {
+                $question = $attachments->save($id, $question, $files);
+            } catch (\DomainException $error) {
+                // A failed submission leaves the text and the files in the message box.
+                return $this->turboStream('hatfield/update.stream.html.twig', ['chat_id' => $id, 'notice' => $error->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
             if ($created) {
-                $entityManager->persist(new HatfieldChat($id, $user, mb_strimwidth($question, 0, self::TITLE_LENGTH, '…')));
+                $entityManager->persist(new HatfieldChat($id, $user, mb_strimwidth(Attachments::plain($question), 0, self::TITLE_LENGTH, '…')));
                 $entityManager->flush();
             }
             $this->bus->dispatch(new PromptHatfield($id, (int) $user->getId(), $question, $effort));
@@ -171,9 +182,9 @@ final class HatfieldController extends AbstractController
     }
 
     /** @param array<string, mixed> $variables */
-    private function turboStream(string $template, array $variables): Response
+    private function turboStream(string $template, array $variables, int $status = Response::HTTP_OK): Response
     {
-        return $this->render($template, $variables, new Response(headers: ['Content-Type' => TurboBundle::STREAM_MEDIA_TYPE]));
+        return $this->render($template, $variables, new Response(status: $status, headers: ['Content-Type' => TurboBundle::STREAM_MEDIA_TYPE]));
     }
 
     /** A free ID is a new chat; one that belongs to somebody else does not exist for this user. */

@@ -18,7 +18,9 @@ Its network is internal and also isolated from the host: a Docker network withou
 
 Hatfield stores its home, settings and conversations in one private volume. Query results that scripts read are in a second volume, which the application writes and Hatfield can only read. The application names those files and deletes them after a day, when it writes a new one.
 
-**Accepted limit:** all users of an installation share this container, so bash can read the conversations and exported results of other users. The installation is used by its owner alone.
+Files that the user sends with a message are in a third volume, which the application writes and Hatfield can only read, with one folder per chat. Hatfield takes only text over ACP, so the application saves a file when the message is sent and adds a reference to it, as Hatfield's terminal does: `[File #1: <path> — a statement, import it with upload_statement]`. The conversation keeps the reference, and the page, the title and the search show the file's name instead. The application stores nothing else about these files. `upload_statement` takes such a path only when the chat belongs to the token's owner.
+
+**Accepted limit:** all users of an installation share this container, so bash can read the conversations, attached files and exported results of other users. The installation is used by its owner alone.
 
 ### Conversation
 
@@ -32,7 +34,7 @@ Nothing about a reply is stored in the application.
 
 Search reads Hatfield's files with `rg`, without an index. Only questions and answers of the user's own chats count. The files are untrusted, because bash can write them.
 
-Deleting a chat deletes the Hatfield session and the chat's charts.
+Deleting a chat deletes the Hatfield session, the chat's charts and its attached files. Deleting an account deletes the attached files of its chats too.
 
 ### Tools and instructions
 

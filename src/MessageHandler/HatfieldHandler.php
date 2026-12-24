@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MessageHandler;
 
 use Amp\Sync\LocalMutex;
+use App\Chat\Attachments;
 use App\Chat\ChartFiles;
 use App\Chat\ChatTopic;
 use App\Entity\HatfieldChat;
@@ -57,7 +58,7 @@ final readonly class HatfieldHandler
 
     private const float UPDATE_INTERVAL = 0.05;
 
-    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private EntityManagerInterface $entityManager, private HubInterface $hub, private ChatTopic $topic, private ChartFiles $charts, private Environment $twig, private LoggerInterface $logger)
+    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private EntityManagerInterface $entityManager, private HubInterface $hub, private ChatTopic $topic, private ChartFiles $charts, private Attachments $attachments, private Environment $twig, private LoggerInterface $logger)
     {
     }
 
@@ -166,6 +167,7 @@ final readonly class HatfieldHandler
         try {
             $this->hatfield->delete($chat);
             $this->charts->remove(ChartTools::directory($chat->user), array_values(array_filter(array_map(static fn (array $item): ?string => $item['chart']['file'] ?? null, $items), is_string(...))));
+            $this->attachments->remove($chat->id);
             $this->chats->remove($chat);
         } catch (\Throwable $error) {
             $this->failed($chat, $error);
