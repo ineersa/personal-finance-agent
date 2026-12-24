@@ -77,7 +77,8 @@ final class StatementImportController extends AbstractController
             try {
                 $uploads->retry($owner, $statement);
             } catch (ImportException $error) {
-                $this->addFlash('danger', $error->getMessage());
+                // EasyAdmin prints flash messages as HTML, and this one can name an uploaded file.
+                $this->addFlash('danger', htmlspecialchars($error->getMessage()));
             }
 
             return $this->redirectToRoute('admin_statement_processing', ['id' => $id]);

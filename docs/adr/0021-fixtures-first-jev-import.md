@@ -16,6 +16,8 @@ Retain the 10 MiB limit per uploaded file. Defer upload frequency, daily bytes, 
 
 Keep authorization, validation, short database writes, basic processing failure states and message-redelivery idempotency. Parse, call providers and communicate with the broker outside database write transactions. Do not add overlapping-upload deduplication, automatic transfer reconciliation, or a broad broker/recovery framework.
 
+Owner decision of 2026-12-24: refuse a file that was already uploaded, compared by its SHA-256 across all sources of the owner, unless that import failed. `StatementUpload` looks it up before storing a file and before retrying a failed import. The same file cannot belong to two accounts, and a warning is easy to miss. There is no database constraint, so two uploads in the same instant are not covered. Files with different contents for the same period are still not matched.
+
 ### PHP facts and Jev judgments
 
 PHP reads CSV records and preserves exact original decimal amounts, dates, currency and direction. PHP first proves from all rows which columns can hold the date, the description and the amounts; Jev selects among those candidates from a bounded sample of complete rows. Missing fields remain missing; trusted source context can supply currency and instrument kind. A model-selected account identifier never authorizes access to a source.
