@@ -53,8 +53,8 @@ final readonly class ChartTools
         #[Schema(items: ['type' => 'string'], minItems: 1)] array $y,
         #[Schema(description: 'Set true when x holds dates (line and area charts).')] bool $xIsTime = false,
         #[Schema(description: 'Horizontal bars, for ranking categories.')] bool $horizontal = false,
-        #[Schema(description: 'Names the bottom axis: the categories or dates, or the values of horizontal bars. Include the currency for money.')] ?string $xAxisLabel = null,
-        #[Schema(description: 'Names the side axis: the values, or the categories of horizontal bars. Include the currency for money.')] ?string $yAxisLabel = null,
+        #[Schema(description: 'Names the bottom axis: the categories or dates, or the values of horizontal bars. Add the currency only when this axis shows the values.')] ?string $xAxisLabel = null,
+        #[Schema(description: 'Names the side axis: the values, or the categories of horizontal bars. Add the currency only when this axis shows the values.')] ?string $yAxisLabel = null,
     ): array {
         $owner = $this->security->getUser();
         if (!$owner instanceof User) {

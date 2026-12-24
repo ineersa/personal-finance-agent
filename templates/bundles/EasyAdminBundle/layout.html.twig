@@ -36,7 +36,7 @@
     {{ parent() }}
 {% endblock %}
 {% block responsive_header_logo %}{{ include('chrome/brand.html.twig') }}{% endblock %}
-{% block content_footer %}{{ include('chrome/footer.html.twig') }}{% endblock %}
+{% block content_footer %}{% if chat_id is not defined %}{{ include('chrome/footer.html.twig') }}{% endif %}{% endblock %}
 {% block content_top_header %}
     <span class="workspace-context">{{ is_granted('ROLE_ADMIN') ? 'Administration' : 'Your finances' }}</span>
     {{ parent() }}

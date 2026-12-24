@@ -42,7 +42,6 @@
                     <form id="hatfield-stop-{{ chat_id }}" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">
                         <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
                     </form>
-                    <p class="chat-disclosure">Messages and queried financial records are sent to the local model. This chat can also change your finance records. Hatfield keeps the conversation on this server.</p>
                 </div>
             </div>
             {{ include('chat/_chart_panel.html.twig') }}

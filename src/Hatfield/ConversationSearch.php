@@ -7,8 +7,10 @@ namespace App\Hatfield;
 use App\Entity\HatfieldChat;
 use App\Entity\User;
 use App\Repository\HatfieldChatRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
+use Twig\Extra\Markdown\MarkdownInterface;
 
 use function Symfony\Component\String\u;
 
@@ -34,7 +36,7 @@ final readonly class ConversationSearch
     private const int SNIPPET_BEFORE = 60;
     private const int SNIPPET_LENGTH = 200;
 
-    public function __construct(private HatfieldChatRepository $chats)
+    public function __construct(private HatfieldChatRepository $chats, #[Autowire(service: 'twig.markdown.default')] private MarkdownInterface $markdown)
     {
     }
 
@@ -98,8 +100,12 @@ final readonly class ConversationSearch
                 if (isset($snippets[$session])) {
                     continue;
                 }
-                foreach (self::messages(json_decode($event, true)) as $text) {
+                $event = json_decode($event, true);
+                foreach (self::messages($event) as $text) {
                     if (self::matches($text, $words)) {
+                        if (self::ANSWERED === $event[self::TYPE]) {
+                            $text = html_entity_decode(strip_tags($this->markdown->convert($text)));
+                        }
                         $snippets[$session] = self::snippet($text, $longest);
                         break;
                     }

@@ -12,7 +12,7 @@ export default class extends Controller {
 
     connect() {
         this.resize = () => {
-            this.element.style.setProperty('--chat-height', `${Math.max(240, window.innerHeight - this.element.getBoundingClientRect().top - 16)}px`);
+            this.element.style.setProperty('--chat-height', `${Math.max(240, window.innerHeight - this.element.getBoundingClientRect().top - 28)}px`);
             this.resizeInput();
         };
         window.addEventListener('resize', this.resize);
