@@ -11,6 +11,7 @@ final class StatementImportTest extends FinanceNetworkBrowserTest
     public function testUploadEditDeleteAndApproveStatementDraft(): void
     {
         $this->login();
+        $this->deleteLeftImports();
         $page = $this->page;
         $url = $this->url;
         $page->goto($url.'/home/transaction');
