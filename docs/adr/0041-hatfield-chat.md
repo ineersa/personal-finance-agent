@@ -50,7 +50,7 @@ Hatfield has no allowlist that accepts MCP tools, so the start script lists the 
 
 The system prompt holds only what every answer needs. The rest is a skill in `.agents/skills/finance`, shared with terminal clients and read when needed.
 
-The assistant keeps lasting facts the owner explains in `AGENTS.md` in Hatfield's project folder. Hatfield adds that file to a chat when it starts or opens again. An open chat keeps the older text until it has been closed. The file is private, survives updates, and is shared by all users like the rest of the container.
+The assistant keeps wishes about how to answer in `AGENTS.md` in Hatfield's project folder. Hatfield adds that file to a chat when it starts or opens again. An open chat keeps the older text until it has been closed. The file is private, survives updates, and is shared by all users like the rest of the container. Facts about the owner's money are rules since [ADR 0042](0042-owner-rules.md).
 
 Each session gets a bearer token for its owner, derived from the owner's email and `APP_SECRET` with HMAC. Nothing is stored, and changing the secret revokes every token.
 

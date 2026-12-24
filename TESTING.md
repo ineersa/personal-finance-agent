@@ -26,7 +26,7 @@ Headed launches request a 2560×1440 window with native 1000ms slow motion and
 Headless launches use a 1920×1080 viewport without slow motion.
 
 The non-provider journeys are AuthenticationTest, CategoryCrudTest, HomepageTest,
-SettingsTest, SourceCrudTest and UserCrudTest. CRUD creates
+RuleCrudTest, SettingsTest, SourceCrudTest and UserCrudTest. CRUD creates
 uniquely named records and deletes only those records through normal confirmation;
 Settings restores its original preferences in `finally`. The owner additionally approved
 one invalid-currency validation step within the existing SourceCrudTest scenario; this
@@ -40,7 +40,7 @@ clicks Download. Provider interactions use genuine reviewed recordings during re
 Run only this slice with the existing runner (stack must already be prepared):
 
 ```sh
-vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrudTest|HomepageTest|SettingsTest|SourceCrudTest|UserCrudTest' tests/E2E
+vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrudTest|HomepageTest|RuleCrudTest|SettingsTest|SourceCrudTest|UserCrudTest' tests/E2E
 ```
 
 `test` discovers both E2E and Live native-network journeys.
@@ -55,6 +55,7 @@ vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrud
 | Sources | Create, list, edit, detail, delete |
 | Transactions (within Live import) | List, detail, edit, reload and delete only its own approved imported transaction |
 | Categories | Ordinary-owner create, list, edit, detail, delete |
+| Rules | Create, list, edit, detail, delete |
 | Users | Administrator create, list, edit email/password, verify login, detail, delete |
 | Live import | Upload one canonical CSV, correct draft fields and classifications, save and continue editing, save and return, delete another row, approve remaining statement rows, reload corrections, view statement detail, verify and click the original CSV download, delete that uploaded statement |
 | PDF import | Upload a PDF statement, read by the local model, and review its drafts |
@@ -213,7 +214,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 | Folder | Answers | Switch for recording |
 |---|---|---|
 | `jev` | Decision API, for imports | `PROVIDER_CASSETTE_RECORD=1` |
-| `local` | Local model, for PDF statements | `LOCAL_CASSETTE_RECORD=1` |
+| `local` | Local model, for PDF statements and the open fields of every import | `LOCAL_CASSETTE_RECORD=1` |
 | `hatfield` | Local model, for the chat | `LOCAL_CASSETTE_RECORD=1` |
 
 Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings. Without one, the reply fails at once, and the log of the `model` service names the missing file. After a failed `test`, that log is also in `var/qa/test/stdout.log`.

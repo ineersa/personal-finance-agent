@@ -75,6 +75,7 @@ flowchart TD
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
     Classify["Decision model: category, meaning and recurrence\nOne request per 80 transactions + category catalog\nChoice + evidence probability for each dimension"]
     Labels["PHP accepts each supported label independently\nOtherwise category unset or meaning / recurrence unknown"]
+    Local["Local model: only the fields still open\nUnknown stays allowed; a failure changes nothing"]
     Completed["Completed\nAll rows saved as editable drafts"]
     Review["Review drafts\nEdit, save or delete unwanted rows"]
     Validate{"Approve: all remaining rows valid?"}
@@ -89,6 +90,7 @@ flowchart TD
     Parse -->|Valid rows| Classify
     Parse -->|Invalid rows| Failed
     Classify --> Labels --> Completed --> Review --> Validate
+    Labels -->|Open fields and a local model| Local --> Completed
     Validate -->|No, show field errors| Review
     Validate -->|Yes, approve together| Approved
     Queued -->|Queue or worker failure| Failed
@@ -197,7 +199,7 @@ flowchart TB
 
 Administrators manage central users; that role does not confer access to tenant finances. HTTP endpoints, EasyAdmin actions, handlers, tools, downloads and event subscriptions must resolve ownership, not just test roles. The central database locates tenants; the model cannot choose a tenant path. Worker calls use the persisted conversation/statement owner, not a browser-supplied identity.
 
-Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. The worker can upload a daily archive of the databases, private files and conversations; only it mounts the key for that ([ADR 0042](docs/adr/0042-daily-backups.md)). Restoring is a manual procedure in the [README](README.md#restore-a-backup).
+Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. The worker can upload a daily archive of the databases, private files and conversations; only it mounts the key for that ([ADR 0043](docs/adr/0043-daily-backups.md)). Restoring is a manual procedure in the [README](README.md#restore-a-backup).
 
 All users of an installation share the Hatfield container, so bash can read the conversations, attached files and exports of other users. This is accepted for an installation with one owner.
 

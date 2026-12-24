@@ -97,6 +97,28 @@ abstract class FinanceNetworkBrowserTest extends TestCase
         $this->page->locator('body.ea-index')->waitFor();
     }
 
+    /** The app refuses a file that a failed run left behind. The credit card's file has the same name. */
+    protected function deleteLeftImports(): void
+    {
+        $this->deleteLeftRecords('statement', '2026-10.csv', 'Maple Harbour Chequing · 7318');
+        $this->deleteLeftRecords('statement', '2026-10.csv', 'MCP account ');
+        // Imports send the rules to the local model, so a left rule would need another recording.
+        $this->deleteLeftRecords('rule', 'QTX ', 'QTX ');
+    }
+
+    /** Deletes the records matching both texts. Use only texts that identify a journey's own records. */
+    protected function deleteLeftRecords(string $type, string $query, string $text): void
+    {
+        $links = $this->visit('/home/'.$type.'?query='.rawurlencode($query))->locator('tbody tr')->filter(['hasText' => $query])->filter(['hasText' => $text])->locator('a.action-detail');
+        $urls = [];
+        for ($i = 0, $count = $links->count(); $i < $count; ++$i) {
+            $urls[] = (string) $links->nth($i)->getAttribute('href');
+        }
+        foreach ($urls as $url) {
+            $this->deleteRecord($url);
+        }
+    }
+
     /** Call only for a conversation created by this journey, after its last reply ended. */
     protected function deleteCreatedChat(): void
     {

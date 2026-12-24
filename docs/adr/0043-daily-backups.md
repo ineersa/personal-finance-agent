@@ -1,4 +1,4 @@
-# ADR 0042: Daily backups to Google Cloud Storage
+# ADR 0043: Daily backups to Google Cloud Storage
 
 - Status: Accepted
 - Date: 2026-12-24

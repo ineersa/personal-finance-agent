@@ -59,6 +59,8 @@ services:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
     App\Repository\TransactionRepository:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
+    App\Repository\RuleRepository:
+        arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
     App\Repository\CategoryRepository:
         arguments: { $entityManager: '@doctrine.orm.finance_entity_manager' }
     App\Repository\CurrencyRateRepository:

@@ -15,17 +15,18 @@ final readonly class TransactionInterpreter
     /** The decision server accepts at most 512 questions per request, and each row has 6. */
     private const int ROWS_PER_REQUEST = 80;
 
-    public function __construct(private JevDecisions $jev)
+    public function __construct(private JevDecisions $jev, private LocalClassification $local, private OwnerFacts $ownerFacts)
     {
     }
 
     /**
      * @param list<ParsedTransactionDTO> $transactions Only rows from one authorized source
      * @param array<string, string>      $categories   Shared category names and descriptions
+     * @param list<string>               $sourceFacts  What the owner says about this source
      *
      * @return list<ParsedTransactionDTO>
      */
-    public function interpret(#[\SensitiveParameter] array $transactions, InstrumentKind $instrument, array $categories): array
+    public function interpret(#[\SensitiveParameter] array $transactions, InstrumentKind $instrument, array $categories, #[\SensitiveParameter] array $sourceFacts): array
     {
         if ([] === $categories) {
             throw new ImportException('Configure the shared category catalog before processing statements.');
@@ -60,6 +61,7 @@ final readonly class TransactionInterpreter
                 'It is only a reference number, or a generic payment, transfer, withdrawal or deposit with no merchant or purpose.',
             ],
         ];
+        $statementType = InstrumentKind::CreditCard === $instrument ? 'Credit-card statement: charges increase debt; received account payments reduce this credit-card debt.' : 'Bank-account statement: debit is money leaving this account; credit is money arriving.';
         $result = [];
         foreach (array_chunk($transactions, self::ROWS_PER_REQUEST) as $chunk) {
             $questions = [];
@@ -74,7 +76,7 @@ final readonly class TransactionInterpreter
                     $questions[$id.'_'.$dimension.'_supported'] = new NoulQuestion(['question' => $question, 'transaction' => $facts], $supported, $unsupported);
                 }
             }
-            $answers = $this->jev->evaluate(['source_context' => ['instrument_kind' => $instrument->value, 'statement_type' => InstrumentKind::CreditCard === $instrument ? 'Credit-card statement: charges increase debt; received account payments reduce this credit-card debt.' : 'Bank-account statement: debit is money leaving this account; credit is money arriving.'], 'meaning_options' => $meanings, 'recurrence_options' => $recurrences], $questions);
+            $answers = $this->jev->evaluate(['source_context' => ['instrument_kind' => $instrument->value, 'statement_type' => $statementType], 'meaning_options' => $meanings, 'recurrence_options' => $recurrences], $questions);
             foreach ($chunk as $index => $transaction) {
                 $id = 'transaction_'.$index;
                 $category = $answers->getNoul($id.'_category_supported')->isTrue(0.7) ? $answers->getChoice($id.'_category')->getChoice() : null;
@@ -90,6 +92,9 @@ final readonly class TransactionInterpreter
             }
         }
 
-        return $result;
+        $result = $this->local->fill($result, $statementType, $categories, $meanings, $recurrences);
+
+        // Last, because the owner's word counts more than a guess.
+        return $this->ownerFacts->apply($result, $sourceFacts, $instrument, $categories, $meanings, $recurrences);
     }
 }

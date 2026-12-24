@@ -21,6 +21,9 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
     public function testImportAndCategorizeThroughMcp(): void
     {
         $this->login();
+        $this->deleteLeftImports();
+        $this->deleteLeftRecords('category', 'MCP category ', 'MCP category ');
+        $this->deleteLeftRecords('source', 'MCP account ', 'MCP account ');
         $http = new class($this->page->context()->request()) implements ClientInterface {
             public function __construct(private APIRequestContextInterface $context)
             {
@@ -56,7 +59,7 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         };
 
         // The structure is written by hand, so a renamed column must show here.
-        self::assertSame(5, preg_match_all('/^(\w+)\(([\w, ]+)\)/m', $descriptions['read_sql'], $tables, \PREG_SET_ORDER));
+        self::assertSame(6, preg_match_all('/^(\w+)\(([\w, ]+)\)/m', $descriptions['read_sql'], $tables, \PREG_SET_ORDER));
         foreach ($tables as [, $table, $columns]) {
             self::assertSame(explode(', ', $columns), $call('read_sql', ['sql' => 'SELECT '.$columns.' FROM "'.$table.'" LIMIT 0'])['columns']);
         }

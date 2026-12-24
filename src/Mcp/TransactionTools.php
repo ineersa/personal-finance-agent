@@ -34,7 +34,8 @@ final readonly class TransactionTools
         .'- recurrence, independent of meaning: '.RecurrenceKind::RecurringBill->value.', '.RecurrenceKind::Subscription->value.', '.RecurrenceKind::OtherRecurring->value.', '.RecurrenceKind::NonRecurring->value.', '.RecurrenceKind::Unknown->value.".\n"
         ."- is_draft = 0 unless drafts are requested.\n"
         ."category(id, name, description): names can repeat.\n"
-        ."source(id, name, currency, instrument_kind): an account or card, not a merchant.\n"
+        ."source(id, name, description, currency, instrument_kind): an account or card, not a merchant.\n"
+        ."rule(id, text, source_id): lasting facts the owner saved about their money. source_id is NULL when a rule is for all sources.\n"
         ."statement(id, original_filename, statement_date, processing_status, source_id, sha256): sha256 is the checksum of the imported file.\n"
         ."currency_rate(day, currency, rate, is_provisional): units per 1 EUR, decimal text. Every day has a row, weekends included. EUR has none.\n"
         .'Group amounts by currency. Never total a truncated result.';
