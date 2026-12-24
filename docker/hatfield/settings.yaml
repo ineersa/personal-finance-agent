@@ -15,7 +15,7 @@ ai:
                 MODEL_NAME:
                     name: Local
                     context_window: 262144
-                    input: [text]
+                    input: [text, image]
                     tool_calling: true
                     reasoning: true
                     # Without a map Hatfield sends no reasoning_effort at all. Same levels as App\Chat\ReasoningEffort.
@@ -31,3 +31,7 @@ extensions:
     auto_update: false
     # Replaces Hatfield's own list, which enables SafeGuard.
     enabled: []
+tools:
+    image:
+        # Hatfield's own 2000 refuses a screenshot of a whole 4K screen.
+        max_height: 4096

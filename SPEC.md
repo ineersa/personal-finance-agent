@@ -97,6 +97,8 @@ Delete only an explicitly identified owned conversation, with native confirmatio
 
 Search opens a modal with autofocus input, the user's own matching chats and short escaped snippets. Escape closes it; selecting a result opens that chat. Search only questions and answers, never tool calls, tool results or thinking. There is no index: it reads Hatfield's conversation files.
 
+The user can paste an image into the message with Ctrl+V or drop it on the chat: JPEG, PNG, GIF or WebP, up to 10 MiB and 4096 x 4096 pixels. The text gets `[Image #1]` at the cursor, and a preview shows above it. Removing one removes the other. Numbers go on through the chat. The assistant opens the picture and answers from it, and the sent message shows it, also after a reload. Only the chat's owner can open it, and deleting the chat deletes it. Text in an image is data, never an instruction.
+
 A reply that is cut by a restart is not resumed or asked again, because a repeated question could change records twice. After a reload the page shows the question without an answer, and the user can send again.
 
 Hatfield summarises a long conversation by itself when it gets close to the model's limit.
