@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Backup\BackupStatus;
 use App\Entity\User;
 use App\Enum\ReportingCurrency;
 use App\Security\FinanceRecordVoter;
@@ -23,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SettingsController extends AbstractController
 {
     #[AdminRoute('/settings', name: 'settings', options: ['methods' => ['GET', 'POST']])]
-    public function __invoke(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager, \App\Demo\DemoReset $reset): Response
+    public function __invoke(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager, \App\Demo\DemoReset $reset, BackupStatus $backup): Response
     {
         $form = $this->createFormBuilder($user)
             ->add('reportingCurrency', EnumType::class, [
@@ -46,6 +47,7 @@ final class SettingsController extends AbstractController
 
         return $this->render('settings/index.html.twig', [
             'form' => $form,
+            'backup' => $backup->summary(),
             'canResetDemo' => $reset->isAllowed($user),
         ]);
     }

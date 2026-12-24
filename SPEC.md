@@ -19,7 +19,7 @@ This document defines the product requirements. Technical decisions and their ra
 
 ## Permanent local installation
 
-Alongside the temporary loopback demo, support a permanent single-owner installation on a trusted home network. It starts without demo accounts or sample finances. The owner creates the first account from a terminal with a hidden password and receives the standard category catalog and exchange rates. Login, live updates and authenticated access for Hatfield in a terminal share one configured HTTP address. Preserve data through updates and service removal, and automatically resume running services when Docker starts. Public deployment and automatic backups are outside this scope.
+Alongside the temporary loopback demo, support a permanent single-owner installation on a trusted home network. It starts without demo accounts or sample finances. The owner creates the first account from a terminal with a hidden password and receives the standard category catalog and exchange rates. Login, live updates and authenticated access for Hatfield in a terminal share one configured HTTP address. Preserve data through updates and service removal, and automatically resume running services when Docker starts. When configured, upload one verified archive a day to the owner's private Google Cloud Storage bucket, keep 14 days, and show the last success or error in Settings; the archive holds no credentials ([ADR 0042](docs/adr/0042-daily-backups.md)). Public deployment is outside this scope.
 
 ## Local finance management
 

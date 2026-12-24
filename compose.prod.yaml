@@ -76,6 +76,23 @@ services:
 
   worker:
     <<: *demo-runtime
+    environment:
+      <<: *demo-environment
+      APP_VERSION: '${APP_VERSION:-}'
+    volumes:
+      - app_data:/app/var/data
+      - app_private:/app/var/private
+      - app_charts:/app/var/charts
+      - broker_data:/app/var/queue
+      - chart_output:/chart-output
+      # Read-only, for the daily backup. Only this service gets the key.
+      - chat_files:/chat-files:ro
+      - hatfield_data:/hatfield:ro
+      - type: bind
+        source: '${BACKUP_KEY_FILE:-/dev/null}'
+        target: /run/backup-key.json
+        read_only: true
+        bind: { create_host_path: false }
     command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true

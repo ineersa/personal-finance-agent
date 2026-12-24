@@ -1,6 +1,8 @@
 parameters:
     statement_storage_directory: '%env(resolve:STATEMENT_STORAGE_DIR)%'
     chart_storage_directory: '%kernel.project_dir%/var/charts'
+    # Compose mounts the private key here, in the worker only.
+    backup_key_file: '/run/backup-key.json'
 
 flysystem:
     storages:
@@ -14,6 +16,20 @@ flysystem:
                 directory: '%statement_storage_directory%'
             visibility: private
             directory_visibility: private
+        # Only for trying backups without Google: BACKUP_STORAGE chooses it.
+        backups.local:
+            local:
+                directory: '/backups'
+                lazy_root_creation: true
+        backups.gcloud:
+            gcloud:
+                client: app.backup.google_client
+                bucket: '%env(BACKUP_BUCKET)%'
+                # Sets no access list on the objects: the bucket decides who can read them.
+                visibility_handler: 'flysystem.adapter.gcloud.visibility.uniform'
+        backups.storage:
+            lazy:
+                source: '%env(BACKUP_STORAGE)%'
 
 when@test:
     parameters:

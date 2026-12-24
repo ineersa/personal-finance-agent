@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Amended by [ADR 0041](0041-hatfield-chat.md): Hatfield runs as part of the installation; there is no ChatGPT connection or callback port.
+- Amended by [ADR 0042](0042-daily-backups.md): optional daily backups.
 - Date: 2026-12-23
 - Extends [0031](0031-local-demo-packaging.md) and [0037](0037-finance-mcp.md)
 

@@ -12,6 +12,7 @@ flowchart LR
     Jev["Jev / Decision API"]
     Model["Local model server"]
     ECB["ECB reference feed"]
+    Bucket["Private Google Cloud Storage bucket"]
     subgraph Docker["Compose project"]
         PHP["FrankenPHP / Symfony\nEasyAdmin + Twig + Turbo\nfinance tools at /mcp"]
         Broker["sqlite-queue broker\nUnix socket + separate SQLite"]
@@ -53,6 +54,7 @@ flowchart LR
     Worker -->|"PDF page images"| Model
     Worker <-->|"Column mapping and classification"| Jev
     Worker -->|"Scheduled rates update"| ECB
+    Worker -->|"Daily backup, when configured"| Bucket
 ```
 
 Only the application listener publishes a host port. SSE reaches Mercure through Caddy's application route; the broker, the chart service, Hatfield and the hub have no published ports. The `/mcp` endpoint needs a bearer token. The Unovis service sees only chart staging, not databases or uploads.
@@ -195,7 +197,7 @@ flowchart TB
 
 Administrators manage central users; that role does not confer access to tenant finances. HTTP endpoints, EasyAdmin actions, handlers, tools, downloads and event subscriptions must resolve ownership, not just test roles. The central database locates tenants; the model cannot choose a tenant path. Worker calls use the persisted conversation/statement owner, not a browser-supplied identity.
 
-Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. There is no backup/restore tooling or automatic cleanup/recovery promise in this packaging slice.
+Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. The worker can upload a daily archive of the databases, private files and conversations; only it mounts the key for that ([ADR 0042](docs/adr/0042-daily-backups.md)). Restoring is a manual procedure in the [README](README.md#restore-a-backup).
 
 All users of an installation share the Hatfield container, so bash can read the conversations, attached files and exports of other users. This is accepted for an installation with one owner.
 
