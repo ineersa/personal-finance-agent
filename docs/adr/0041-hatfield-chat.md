@@ -36,11 +36,15 @@ Nothing about a reply is stored in the application.
 
 Search reads Hatfield's files with `rg`, without an index. Only questions and answers of the user's own chats count. The files are untrusted, because bash can write them.
 
-Deleting a chat deletes the Hatfield session, the chat's charts and its attached files. Deleting an account deletes the attached files of its chats too.
+Deleting a chat deletes the Hatfield session, the chat's charts and PDF reports, and its attached files. Deleting an account deletes the attached files of its chats too.
 
 ### Tools and instructions
 
-The model gets the finance tools, bash, read, write and edit. Two finance tools are new: `create_chart` saves a chart privately for the user, and `export_sql` writes a query result as CSV for scripts. The model may use every finance tool, including those that edit and delete, without a confirmation step; the owner chose this. Only the skill tells it when to ask first. There are no extensions, subagents or web tools.
+The model gets the finance tools, bash, read, write and edit. Three finance tools are new: `create_chart` saves a chart privately for the user, `export_sql` writes a query result as CSV for scripts, and `share_report` hands over a PDF. The model may use every finance tool, including those that edit and delete, without a confirmation step; the owner chose this. Only the skill tells it when to ask first. There are no extensions, subagents or web tools.
+
+**PDF reports:** the model writes the document with Python in its container, with the layout of the skill (`examples/report.py`). The application has no PDF renderer. `share_report` copies the finished file from `/hatfield/project/reports` to the private charts, and the chat shows a card with a download link. Bash can write that folder, so the tool refuses links, files over 20 MB, and copied bytes that are not a complete PDF. The file is served only to its owner, as a download. The folder is emptied when the container starts; the owner's copy goes with its chat.
+
+WeasyPrint, Matplotlib, NumPy and pandas come from PyPI at fixed versions, because Debian's packages would add 700 MB to the image instead of 200 MB. The font Inter covers Latin, Greek and Cyrillic text.
 
 Hatfield has no allowlist that accepts MCP tools, so the start script lists the built-in tools to exclude. A newer Hatfield can bring a tool that this list does not name. This is accepted: whatever the tool does, it stays inside the container and its network.
 

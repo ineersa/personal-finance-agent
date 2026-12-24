@@ -59,7 +59,7 @@ vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrud
 | Live import | Upload one canonical CSV, correct draft fields and classifications, save and continue editing, save and return, delete another row, approve remaining statement rows, reload corrections, view statement detail, verify and click the original CSV download, delete that uploaded statement |
 | PDF import | Upload a PDF statement, read by the local model, and review its drafts |
 | Finance MCP | The finance tools as a terminal client uses them |
-| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, ask about a pasted image, reload, delete the chat |
+| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, ask about a pasted image, ask for a PDF report, reload, download the report, delete the chat |
 
 CRUD and authentication views are in `tests/E2E/`; imports, the finance tools and the chat are in `tests/Live/`. Jev and the local model answer from genuine recordings. The application, worker, broker, Mercure, chart service and Hatfield are real. Apart from the owner-approved invalid currency step for sources, the journeys do not cover invalid submissions, repeated approval, ownership attacks, failures, redelivery, hostile input or concurrent processing. Those require separate permission. Reset remains untested by owner instruction.
 
@@ -204,7 +204,7 @@ Do not add `--volumes`: databases, statements and conversations live there. Do n
 
 ### Charts
 
-`HatfieldChatTest` checks that the chart panel shows the chart, that its amounts match the canonical statement, and that the saved chart returns after a reload. Build the pinned official Unovis release without affecting running services with `vendor/bin/castor charts:build --browser`; `browser:stack:up` then deploys it. Chart files are in `var/browser-live/browser/charts` for this stack and in `var/charts` for development. The `chart_output` volume is staging only.
+`HatfieldChatTest` checks that the chart panel shows the chart, that its amounts match the canonical statement, and that the saved chart returns after a reload. Build the pinned official Unovis release without affecting running services with `vendor/bin/castor charts:build --browser`; `browser:stack:up` then deploys it. Charts and PDF reports are in `var/browser-live/browser/charts` for this stack and in `var/charts` for development. The `chart_output` volume is staging only.
 
 ### Recorded model answers
 

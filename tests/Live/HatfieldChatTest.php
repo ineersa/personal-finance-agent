@@ -20,6 +20,7 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     private const string ABOUT_ATTACHED = 'What is the largest withdrawal in this file? Do not import it.';
     private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
     private const string IMAGE_TOTAL = '41.87';
+    private const string REPORT_QUESTION = 'Make a short PDF report of the spending in that chart.';
 
     public function testChartReloadFollowUpAndAttachments(): void
     {
@@ -82,7 +83,14 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         self::assertStringContainsString(self::IMAGE_TOTAL, $page->locator('.chat-reply:not([hidden])')->last()->textContent());
 
+        $this->ask(self::REPORT_QUESTION);
+        $page->locator('.chat-report')->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+
         $page->reload();
+        $report = $page->request()->get((string) $page->locator('.chat-report a')->evaluate('link => link.href'));
+        self::assertSame('application/pdf', $report->headers()['content-type'] ?? null);
+        self::assertStringStartsWith('%PDF-', $report->body());
         $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
         $page->locator('.chat-question img')->waitFor();
         self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));

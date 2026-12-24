@@ -93,7 +93,7 @@ Keep every conversation until its owner deletes it. Hatfield owns the conversati
 
 Show compact borderless compose-icon New chat navigation and a search icon beside the sidebar heading throughout the ordinary-user workspace, never for administrators. Show Favourites followed by Chats excluding favourites, five entries per independently paged group with native full-page Show more/Show latest links; keep an out-of-page selected entry visible and highlighted. Use direct title links and an accessible ellipsis menu offering Favourite/Remove favourite and Delete. No folders, projects, rename or archive.
 
-Delete only an explicitly identified owned conversation, with native confirmation and a CSRF-protected POST. This deletes the Hatfield session and the private charts, never financial records or uploads. The page of a deleted chat says so and offers a new chat; deleting another keeps the open one.
+Delete only an explicitly identified owned conversation, with native confirmation and a CSRF-protected POST. This deletes the Hatfield session and the private charts and reports, never financial records or uploads. The page of a deleted chat says so and offers a new chat; deleting another keeps the open one.
 
 Search opens a modal with autofocus input, the user's own matching chats and short escaped snippets. Escape closes it; selecting a result opens that chat. Search only questions and answers, never tool calls, tool results or thinking. There is no index: it reads Hatfield's conversation files.
 
@@ -121,6 +121,7 @@ Hatfield summarises a long conversation by itself when it gets close to the mode
 - Automatically retained conversations, unstored New chat drafts, favourites and modal full-text search.
 - Streamed assistant responses while generation is in progress.
 - Answers presented as text and tables in chat, with turn-linked interactive charts in a responsive side panel.
+- PDF reports on request, written by the assistant and downloaded from a card in the chat ([ADR 0041](docs/adr/0041-hatfield-chat.md)).
 - A locally installable demo for judges.
 
 ## User roles
