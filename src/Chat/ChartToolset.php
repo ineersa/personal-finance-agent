@@ -28,6 +28,28 @@ final readonly class ChartToolset implements ToolsetInterface
     {
     }
 
+    /**
+     * Unovis wraps long names on horizontal bars over the next row. Non-breaking spaces keep each on one line.
+     *
+     * @param array<string, mixed> $arguments
+     *
+     * @return array<string, mixed>
+     */
+    public static function keepBarLabelsOnOneLine(array $arguments): array
+    {
+        $field = $arguments['x'] ?? null;
+        if ('horizontal' !== ($arguments['orientation'] ?? null) || !\is_string($field) || !\is_array($arguments['data'] ?? null)) {
+            return $arguments;
+        }
+        foreach ($arguments['data'] as $index => $row) {
+            if (\is_array($row) && \is_string($row[$field] ?? null)) {
+                $arguments['data'][$index][$field] = str_replace(' ', "\u{A0}", $row[$field]);
+            }
+        }
+
+        return $arguments;
+    }
+
     public function getName(): string
     {
         return self::NAME;
@@ -51,7 +73,7 @@ final readonly class ChartToolset implements ToolsetInterface
                 // Chart options belong to the server; only presentation and the destination belong to us.
                 // Native HTML rendering is responsive; model-selected pixel sizes must not dictate the panel.
                 unset($arguments['width'], $arguments['height']);
-                $result = $this->connection->callTool($name, [...$arguments, 'theme' => self::THEME, 'colors' => self::COLORS, 'outputType' => self::OUTPUT_TYPE, 'outputPath' => $path]);
+                $result = $this->connection->callTool($name, [...self::keepBarLabelsOnOneLine($arguments), 'theme' => self::THEME, 'colors' => self::COLORS, 'outputType' => self::OUTPUT_TYPE, 'outputPath' => $path]);
             } catch (\Throwable $error) {
                 return CallToolResult::error([new TextContent(str_replace($path, '[private chart output]', $error->getMessage()))]);
             }

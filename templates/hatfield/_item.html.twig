@@ -1,0 +1,27 @@
+{% set handler = 'App\\MessageHandler\\HatfieldHandler::' %}
+{% set id = 'hatfield-' ~ chat_id ~ '-' ~ key %}
+{% if item.kind == constant(handler ~ 'USER') %}
+    <div class="chat-question" id="{{ id }}"><span class="visually-hidden">You</span><p>{{ item.text }}</p></div>
+{% elseif item.kind == constant(handler ~ 'ASSISTANT') %}
+    <div class="chat-reply" id="{{ id }}"><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
+{% else %}
+    {% set failed = item.status == constant('Ineersa\\AcpSdk\\Schema\\ToolCallStatus::Failed').value %}
+    {% set finished = failed or item.status == constant('Ineersa\\AcpSdk\\Schema\\ToolCallStatus::Completed').value %}
+    <div id="{{ id }}">
+        <details class="chat-tool{{ failed ? ' chat-tool-error' }}" id="{{ id }}-details">
+            <summary>
+                <span class="chat-tool-indicator{{ not finished ? ' chat-tool-spinner' }}" aria-hidden="true">{{ finished ? (failed ? '!' : '·') }}</span>
+                <span class="chat-tool-label">{{ item.title|replace({(constant('App\\Hatfield\\Hatfield::MCP_SERVER') ~ '_'): '', '_': ' '})|capitalize }}</span>
+                <span class="chat-tool-status">{{ finished ? (failed ? 'Error' : 'Finished') : 'Running' }}</span>
+                <span class="chat-tool-chevron" aria-hidden="true">›</span>
+            </summary>
+            {% if item.input %}<h4>Arguments</h4><pre>{{ item.input|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE'))|slice(0, 10000) }}</pre>{% endif %}
+            {% if item.text %}<h4>{{ failed ? 'Error' : 'Result' }}</h4><pre>{{ item.text|slice(0, 10000) }}</pre>{% endif %}
+        </details>
+        {% if item.chart %}
+            <div class="chat-chart-links">
+                <button type="button" class="chat-chart-link" data-chat-charts-target="link" data-action="chat-charts#open" data-chart-url="{{ path(constant('App\\Controller\\HatfieldController::CHART_ROUTE'), {file: item.chart.file}) }}" data-chart-title="{{ item.chart.title }}" aria-controls="chat-chart-panel" aria-expanded="false">{{ item.chart.title }} <span aria-hidden="true">↗</span></button>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

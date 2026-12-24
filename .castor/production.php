@@ -195,7 +195,7 @@ function productionUp(): int
     $console = ['run', '--rm', '--no-deps', '-T', 'php', 'php', 'bin/console'];
     foreach ([
         'Build' => ['build', 'php', 'charts'],
-        'Stop writers' => ['stop', '--timeout', '60', 'php', 'worker'],
+        'Stop writers' => ['stop', '--timeout', '60', 'php', 'worker', 'hatfield'],
         'Central migration' => [...$console, 'doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration'],
         'Tenant migration' => [...$console, 'app:tenant:migrate', '--no-interaction'],
         'Start' => ['up', '-d', '--no-build', '--wait'],

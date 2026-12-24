@@ -46,6 +46,8 @@ LOCAL_MODEL_URL=http://host.docker.internal:8052
 LOCAL_MODEL_NAME=flash
 ```
 
+With a local model set, the menu also offers **Hatfield chat (trial)**: a second chat page answered by Hatfield with only the finance tools ([ADR 0040](docs/adr/0040-hatfield-chat-trial.md)). It can change records without asking.
+
 Use the server root **without** `/v1/responses` and its model alias. The example uses Basalt with a vision model supporting Open Responses streaming, tools, image input and JSON schema. Allow the Docker network to reach the server; restrict access to trusted clients. Leave both empty to retain ChatGPT-only behavior.
 
 New chats default to Local / low. To keep ChatGPT available as an optional chat model, connect it **before** enabling local inference. To renew an expired connection, temporarily clear both local variables, recreate the containers and reconnect in Settings. Then restore both variables and recreate the containers. Every PDF is rendered as page images for local extraction, never sent to ChatGPT, even on failure. **Jev is separate**: transaction details still go to `JEV_BASE_URL`. Configure a trusted local decision server too before treating the whole flow as local.

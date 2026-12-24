@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Controller\HatfieldController;
 use App\Controller\StatementImportController;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
@@ -14,6 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 use EasyCorp\Bundle\EasyAdminBundle\Config\UserMenu;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -21,7 +23,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[AdminDashboard(routePath: '/home', routeName: 'admin')]
 final class DashboardController extends AbstractDashboardController
 {
-    public function __construct(private readonly RequestStack $requests)
+    public function __construct(private readonly RequestStack $requests, #[Autowire('%env(LOCAL_MODEL_NAME)%')] private readonly string $localModel)
     {
     }
 
@@ -69,6 +71,9 @@ final class DashboardController extends AbstractDashboardController
         $statements->getAsDto()->setSelected(StatementImportController::class === $this->requests->getCurrentRequest()?->attributes->get(EA::CRUD_CONTROLLER_FQCN));
         yield $statements;
         yield MenuItem::linkTo(TransactionCrudController::class, 'Transactions');
+        if ('' !== $this->localModel) {
+            yield MenuItem::linkToRoute('Hatfield chat (trial)', null, HatfieldController::NEW_ROUTE);
+        }
         yield MenuItem::linkToRoute('Settings', null, 'admin_settings');
     }
 }

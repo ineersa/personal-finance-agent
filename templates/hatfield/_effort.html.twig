@@ -1,0 +1,20 @@
+{# Until the conversation is loaded its level is unknown: this copy has its own ID, so only the first load replaces it. #}
+{% set id = 'hatfield-effort-' ~ chat_id %}
+{% set local = enum('App\\Chat\\ChatModel').Local %}
+<fieldset id="{{ loading ? 'loading-' }}{{ id }}" data-controller="chat-model" {{ loading ? 'disabled' }}>
+    <details class="chat-model-menu" data-chat-model-target="menu" data-action="keydown.esc->chat-model#close click@window->chat-model#dismiss">
+        <summary aria-controls="{{ id }}-panel" data-chat-model-target="selected">{{ local.label }}</summary>
+        <div id="{{ id }}-panel" class="chat-model-panel">
+            <select data-chat-model-target="model" hidden><option value="{{ local.value }}" data-efforts="{{ local.efforts|map(effort => effort.value)|json_encode|e('html_attr') }}">{{ local.label }}</option></select>
+            <div class="chat-reasoning-control">
+                <div data-chat-model-target="fallback">
+                    <label for="{{ id }}-level">Reasoning level</label>
+                    <select id="{{ id }}-level" name="{{ constant('App\\Controller\\HatfieldController::EFFORT') }}" data-chat-model-target="effort">
+                        {% for choice in local.efforts %}<option value="{{ choice.value }}" data-color="{{ choice.color }}" {{ choice == effort ? 'selected' }}>{{ choice.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                {{ include('chat/_reasoning_slider.html.twig', {effort_id: id ~ '-level', effort_label: 'Reasoning level'}, with_context: false) }}
+            </div>
+        </div>
+    </details>
+</fieldset>

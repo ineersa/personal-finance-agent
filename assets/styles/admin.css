@@ -253,6 +253,8 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 .chat-reasoning-steps { position: relative; height: 19px; margin: 0 calc(var(--chat-slider-thumb-size) / 2); color: #878790; font-size: 9px; line-height: 16px; }
 .chat-reasoning-steps span { position: absolute; transform: translateX(-50%); white-space: nowrap; text-align: center; }
 .chat-reasoning-steps span::before { content: ''; display: block; width: 1px; height: 3px; margin: 0 auto; background: currentColor; }
+.chat-reasoning-steps span:last-child { transform: translateX(calc(-100% + var(--chat-slider-thumb-size) / 2)); }
+.chat-reasoning-steps span:last-child::before { margin-right: calc(var(--chat-slider-thumb-size) / 2); }
 .chat-reasoning-steps .is-current { font-weight: 700; }
 .finance-chat .chat-composer .send-button { width: auto; height: auto; flex-shrink: 0; padding: 7px 12px; color: #111112; background: #b9edd1; font-size: 12px; font-weight: 600; }
 .finance-chat .chat-composer .send-button:disabled { opacity: .45; }
@@ -293,3 +295,9 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 
 .chat-search-trigger { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #a2a2aa; }
 .chat-search-trigger:hover, .chat-row-menu:hover, .chat-row-menu:focus-visible { background: #303035; color: #ededee; }
+
+.hatfield-trial { margin-left: 6px; color: #a2a2aa; font-size: 11px; font-weight: 500; }
+.hatfield-recent { flex-shrink: 0; padding: 0 4px 12px; color: #a2a2aa; font-size: 12px; }
+.hatfield-recent ul { max-height: 160px; margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.hatfield-recent a { display: block; padding: 5px 0; overflow: hidden; color: #ededee; text-overflow: ellipsis; white-space: nowrap; }
+.hatfield-recent a[aria-current] { color: #b9edd1; }

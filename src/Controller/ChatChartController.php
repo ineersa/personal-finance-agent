@@ -8,7 +8,6 @@ use App\Chat\ChartFiles;
 use App\Entity\User;
 use App\Repository\ChatConversationRepository;
 use App\Security\FinanceRecordVoter;
-use League\Flysystem\UnableToReadFile;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -34,24 +33,7 @@ final class ChatChartController extends AbstractController
         if (!$retained) {
             throw $this->createNotFoundException();
         }
-        try {
-            $stream = $files->read($conversation, $file);
-        } catch (UnableToReadFile) {
-            throw $this->createNotFoundException('Chart unavailable.');
-        }
 
-        return new StreamedResponse(static function () use ($stream): void {
-            try {
-                fpassthru($stream);
-            } finally {
-                fclose($stream);
-            }
-        }, 200, [
-            'Content-Type' => str_ends_with($file, '.html') ? 'text/html; charset=UTF-8' : (str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg'),
-            'Content-Disposition' => 'inline',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => str_ends_with($file, '.html') ? ChartFiles::HTML_CSP : "default-src 'none'; sandbox",
-        ]);
+        return $files->response($conversation, $file);
     }
 }

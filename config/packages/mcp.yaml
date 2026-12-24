@@ -10,7 +10,8 @@ mcp:
             transports: { http: true, stdio: false }
             http:
                 path: /mcp
-                allowed_hosts: ['%env(FINANCE_MCP_HOST)%']
+                # php is the Compose service name Hatfield uses inside the private network.
+                allowed_hosts: ['%env(FINANCE_MCP_HOST)%', php]
 
 # The SDK logs RPC payloads, including tool inputs and structured results.
 monolog:

@@ -10,6 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils &
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 COPY docker/frankenphp/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
+# The trial chat agent. Recheck App\Hatfield\Hatfield::EXCLUDED_TOOLS with every version (ADR 0040).
+ADD --checksum=sha256:360f6631a97403a724d1deb36b89e93585e172491e485dc38ffdd6678b13b72a --chmod=0644 https://github.com/ineersa/agent-core/releases/download/v0.5.1/hatfield.phar /usr/local/lib/hatfield.phar
+# Only the hatfield service mounts a private volume here; a new volume takes this mode, whatever the local user ID.
+RUN mkdir -m 0777 /hatfield
+
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
 
 FROM frankenphp_base AS frankenphp_dev
