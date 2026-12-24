@@ -96,6 +96,8 @@ services:
     <<: *demo-runtime
     volumes:
       - app_data:/app/var/data
+      # Deleting a chat deletes its charts.
+      - app_charts:/app/var/charts
       - broker_data:/app/var/queue
       - hatfield_socket:/run/hatfield
     # No hourly restart, which would cut off a running reply: ten years.
