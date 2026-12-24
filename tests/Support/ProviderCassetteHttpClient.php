@@ -20,11 +20,12 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         withOptions as private withDefaultOptions;
     }
 
-    /** Values that differ in every run: identifiers, today's date in the chat prompt and Hatfield's scratch directory. */
+    /** Values that differ in every run: identifiers, today's date in the chat prompt, Hatfield's scratch directory and the time of a new file in the output of ls. */
     private const array VOLATILE = [
         '/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/' => '00000000-0000-4000-8000-000000000000',
         '/Today is \d{4}-\d{2}-\d{2}/' => 'Today is 2000-01-01',
         '/hatfield-scratch-[0-9a-f]+-\d+/' => 'hatfield-scratch-0-1',
+        '/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [ \d]\d \d{2}:\d{2}\b/' => 'Jan  1 00:00',
     ];
 
     /** @var array<string, mixed> */

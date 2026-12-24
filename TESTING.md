@@ -218,7 +218,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 
 Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings.
 
-`ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Three values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, and Hatfield's scratch directory. Everything else must be the same, including tool results and page images. Recorded answers are never changed, and the model names files by paths with the chat's ID in them. Therefore the chat journey always uses the same ID, and deletes that chat before and after. Replay is immediate, so it does not show how streaming feels with a real model.
+`ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Four values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, Hatfield's scratch directory, and file times printed by `ls`. Everything else must be the same, including tool results and page images. Recorded answers are never changed, and the model names files by paths with the chat's ID in them. Therefore the chat journey always uses the same ID, and deletes that chat before and after. Replay is immediate, so it does not show how streaming feels with a real model.
 
 To record the chat journey again, start the local model server that the browser stack expects (see `compose.browser.yaml`), then:
 
