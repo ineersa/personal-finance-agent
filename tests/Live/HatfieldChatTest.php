@@ -62,6 +62,7 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         self::assertSame($src, $page->locator('.chat-chart-panel iframe')->getAttribute('src'));
 
         $page->locator('[data-chat-send]:not([disabled])')->waitFor();
+        self::assertMatchesRegularExpression('/^[1-9][\d,]* of 262,144 tokens of context used$/', (string) $page->locator('.chat-usage [title]')->getAttribute('title'));
         $this->ask(self::FOLLOW_UP);
         $page->locator('.chat-question ~ .chat-question ~ .chat-reply:not([hidden]), '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);

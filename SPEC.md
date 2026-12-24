@@ -118,6 +118,7 @@ Hatfield summarises a long conversation by itself when it gets close to the mode
 - Creation and editing of sources.
 - Financial questions through chat.
 - Reasoning-level selection for the local model.
+- The used and the largest context of the open chat, in the message box.
 - Automatically retained conversations, unstored New chat drafts, favourites and modal full-text search.
 - Streamed assistant responses while generation is in progress.
 - Answers presented as text and tables in chat, with turn-linked interactive charts in a responsive side panel.

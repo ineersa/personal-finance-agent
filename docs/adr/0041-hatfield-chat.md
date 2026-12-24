@@ -65,11 +65,12 @@ Each session gets a bearer token for its owner, derived from the owner's email a
 | Model input | Text and images | For `view_image`. |
 | Largest image | 4096 x 4096 pixels, 10 MiB | Hatfield's height limit of 2000 refuses a 4K screenshot. |
 | Reasoning | None, low, high or extra high; high for a new chat | Sent with each question. Hatfield keeps it with the session. |
+| Context use | Shown in the message box, such as `38k / 262k` | Hatfield sends it (`usage_update`) after each model answer and when a chat is loaded. The app calculates and stores nothing, and shows nothing while it is unknown. |
 | Thinking format | `mistral` | The only format that sends "none" to the model. |
 
 ### Version
 
-The image takes the latest Hatfield release and checks it against that release's checksum file. A normal build picks up a new release; it does not touch a running container. No version is pinned. The version tested for this decision is v0.5.5.
+The image takes the latest Hatfield release and checks it against that release's checksum file. A normal build picks up a new release; it does not touch a running container. No version is pinned. The version tested for this decision is v0.5.5. The context use needs v0.6.1; an older version shows nothing.
 
 After an update, look at the tools the model gets, and record the browser journey again when it fails ([TESTING.md](../../TESTING.md#recorded-model-answers)).
 
