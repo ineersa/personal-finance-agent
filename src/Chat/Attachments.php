@@ -63,7 +63,7 @@ final readonly class Attachments
             throw new \DomainException('Attach at most '.self::MAX_FILES.' files to a message.');
         }
         foreach ($files as $file) {
-            foreach ($this->validator->validate($file, new File(maxSize: StatementUpload::MAX_INPUT_BYTES, extensions: StatementFormat::extensions())) as $violation) {
+            foreach ($this->validator->validate($file, new File(maxSize: StatementUpload::MAX_INPUT_BYTES, extensions: StatementFormat::extensions(), mimeTypesMessage: 'The content does not match the file type.')) as $violation) {
                 throw new \DomainException(self::name($file).': '.$violation->getMessage());
             }
         }

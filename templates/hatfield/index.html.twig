@@ -4,7 +4,7 @@
 {% block content_title %}Chat{% endblock %}
 {% block content_header_wrapper %}{% endblock %}
 {% block main %}
-    <div class="finance-chat" id="hatfield-chat-{{ chat_id }}" data-controller="chat-view chat-charts import-catch-up hatfield chat-images" data-action="hatfield:reload->import-catch-up#catchUp dragover->chat-images#allowDrop drop->chat-images#drop" data-chat-images-next-value="{{ next_image }}" data-chat-images-max-bytes-value="{{ constant('App\\Chat\\Attachments::IMAGE_BYTES') }}" data-chat-images-max-width-value="{{ constant('App\\Chat\\Attachments::IMAGE_WIDTH') }}" data-chat-images-max-height-value="{{ constant('App\\Chat\\Attachments::IMAGE_HEIGHT') }}" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}" data-hatfield-leave-url-value="{{ path(constant(controller ~ 'LEAVE_ROUTE'), {id: chat_id}) }}">
+    <div class="finance-chat" id="hatfield-chat-{{ chat_id }}" data-controller="chat-view chat-files chat-images chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp dragover->chat-files#dragOver dragleave->chat-files#dragLeave drop->chat-files#drop drop->chat-images#drop" data-chat-images-next-value="{{ next_image }}" data-chat-images-max-bytes-value="{{ constant('App\\Chat\\Attachments::IMAGE_BYTES') }}" data-chat-images-max-width-value="{{ constant('App\\Chat\\Attachments::IMAGE_WIDTH') }}" data-chat-images-max-height-value="{{ constant('App\\Chat\\Attachments::IMAGE_HEIGHT') }}" data-chat-files-types-value="{{ enum('App\\Import\\StatementFormat').cases|column('value')|json_encode }}" data-chat-files-max-bytes-value="{{ constant('App\\Import\\StatementUpload::MAX_INPUT_BYTES') }}" data-chat-files-max-files-value="{{ constant('App\\Chat\\Attachments::MAX_FILES') }}" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}" data-hatfield-leave-url-value="{{ path(constant(controller ~ 'LEAVE_ROUTE'), {id: chat_id}) }}">
         <header class="chat-header">
             <h1>Chat</h1>
         </header>
@@ -29,14 +29,19 @@
                 </div>
                 <div class="chat-compose-area">
                     <button class="chat-jump" type="button" data-chat-view-target="jump" data-action="chat-view#jumpToLatest" hidden>Jump to latest ↓</button>
-                    <form class="chat-composer" method="post" enctype="multipart/form-data" action="{{ path(constant(controller ~ 'PROMPT_ROUTE'), {id: chat_id}) }}" data-turbo="true" data-action="turbo:submit-start->chat-view#submissionStarted turbo:submit-end->chat-view#submissionFinished formdata->chat-images#attach turbo:submit-end->chat-images#submitted">
+                    <form class="chat-composer" method="post" enctype="multipart/form-data" action="{{ path(constant(controller ~ 'PROMPT_ROUTE'), {id: chat_id}) }}" data-turbo="true" data-action="turbo:submit-start->chat-view#submissionStarted turbo:submit-end->chat-view#submissionFinished turbo:submit-start->chat-files#submissionStarted turbo:submit-end->chat-files#submissionFinished formdata->chat-images#attach turbo:submit-end->chat-images#submitted">
                         <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
-                        <p id="hatfield-notice-{{ chat_id }}" role="status" data-chat-view-target="error" data-chat-images-target="notice"></p>
+                        <p id="hatfield-notice-{{ chat_id }}" role="status" data-chat-view-target="error" data-chat-files-target="notice" data-chat-images-target="notice"></p>
+                        <ul class="chat-files" data-chat-files-target="list" aria-label="Attached files" hidden></ul>
                         <template data-chat-images-target="preview"><li><img><span></span><button type="button" data-action="chat-images#remove">×</button></li></template>
                         <ul class="chat-images" data-chat-images-target="previews" aria-label="Images in this message" hidden></ul>
                         <label class="visually-hidden" for="hatfield-question">Your message</label>
-                        <textarea id="hatfield-question" name="{{ constant(controller ~ 'QUESTION') }}" rows="1" required placeholder="Ask a question or follow up…" data-chat-view-target="input" data-chat-images-target="input" data-action="paste->chat-images#paste input->chat-images#show input->chat-view#resizeInput keydown->chat-view#handleKey"></textarea>
+                        <textarea id="hatfield-question" name="{{ constant(controller ~ 'QUESTION') }}" rows="1" required placeholder="Ask a question or follow up…" data-chat-view-target="input" data-chat-files-target="text" data-chat-images-target="input" data-action="paste->chat-images#paste input->chat-images#show input->chat-view#resizeInput keydown->chat-view#handleKey"></textarea>
                         <div class="composer-toolbar">
+                            <input type="file" name="{{ constant(controller ~ 'FILES') }}[]" multiple hidden accept="{{ enum('App\\Import\\StatementFormat').cases|map(format => '.' ~ format.value)|join(',') }}" data-chat-files-target="input" data-action="chat-files#choose">
+                            <button class="chat-attach" type="button" title="Attach statements (CSV, XLSX, PDF)" aria-label="Attach statements" data-action="chat-files#browse">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                            </button>
                             <span class="preview-note">Enter to send · Shift+Enter for a new line</span>
                             <div class="chat-composer-actions">{{ include('hatfield/_effort.html.twig', {effort: constant('App\\Hatfield\\Hatfield::DEFAULT_EFFORT'), loading: state == constant('App\\MessageHandler\\HatfieldHandler::LOADING')}) }}{{ include('hatfield/_send.html.twig') }}</div>
                         </div>

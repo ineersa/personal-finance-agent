@@ -57,7 +57,7 @@ export default class extends Controller {
         if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
         event.preventDefault();
         const send = this.inputTarget.form.querySelector('[data-chat-send]');
-        if (this.inputTarget.value.trim() && send && !send.disabled && send.type === 'submit') this.inputTarget.form.requestSubmit(send);
+        if ((this.inputTarget.value.trim() || !this.inputTarget.required) && send && !send.disabled && send.type === 'submit') this.inputTarget.form.requestSubmit(send);
     }
 
     trackScroll() {

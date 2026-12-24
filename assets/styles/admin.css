@@ -177,6 +177,12 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 .chat-turn:last-child { margin-bottom: 0; }
 .chat-question { justify-self: end; max-width: 85%; padding: 10px 16px; border: 1px solid #353539; border-radius: 16px 16px 4px 16px; background: #222225; }
 .chat-question p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.chat-files[hidden] { display: none; }
+.chat-files:last-child { margin-bottom: 0; }
+.chat-file { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 4px 10px; border: 1px solid #444449; border-radius: 8px; background: #b9edd108; color: #b9edd1; font-size: 12px; overflow-wrap: anywhere; }
+.chat-file button { margin-right: -4px; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: #a2a2aa; font-size: 14px; line-height: 1; }
+.chat-file button:hover { background: #ffffff14; color: #ededee; }
 .chat-reply { min-width: 0; line-height: 1.75; }
 .chat-answer { color: #ededee; }
 .chat-markdown { overflow-wrap: anywhere; }
@@ -203,6 +209,10 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 .chat-compose-area { position: relative; flex-shrink: 0; padding: 12px 20px 0; }
 .finance-chat .chat-composer { position: relative; margin: 0; padding: 14px 16px 12px; border: 1px solid #444449; border-radius: 16px; background: #19191b; text-align: left; box-shadow: 0 -10px 28px #111112; }
 .finance-chat .chat-composer:focus-within { border-color: #657b70; }
+.finance-chat.is-dropping .chat-composer { border: 1px dashed #b9edd1; background: #1c211f; }
+.chat-attach { display: inline-flex; flex-shrink: 0; padding: 5px; border: 0; border-radius: 6px; background: transparent; color: #a2a2aa; }
+.chat-attach:hover { background: #ffffff08; color: #ededee; }
+:is(.chat-attach, .chat-file button):focus-visible { outline: 2px solid #b9edd1; outline-offset: 2px; }
 .finance-chat .chat-composer textarea { color: #ededee; resize: none; min-height: 28px; max-height: 160px; line-height: 1.6; outline: none; }
 .finance-chat .composer-toolbar { margin-top: 10px; }
 .chat-composer-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
@@ -244,7 +254,6 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
     .chat-compose-area { padding-top: 10px; }
     .chat-question { max-width: 92%; }
     .finance-chat .composer-toolbar .preview-note { display: none; }
-    .finance-chat .composer-toolbar { justify-content: flex-end; }
 }
 
 .chat-images { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }

@@ -12,7 +12,7 @@ export default class extends Controller {
 
     connect() {
         this.images = new Map();
-        this.previewsTarget.replaceChildren();
+        if (this.hasPreviewsTarget) this.previewsTarget.replaceChildren();
     }
 
     disconnect() {
@@ -25,26 +25,24 @@ export default class extends Controller {
         const files = [...event.clipboardData.files].filter(file => file.type.startsWith('image/'));
         if (!files.length) return;
         event.preventDefault();
+        this.noticeTarget.textContent = '';
         this.add(files);
     }
 
-    allowDrop(event) {
-        if (event.dataTransfer.types.includes('Files')) event.preventDefault();
-    }
-
+    // The chat-files controller accepts the drop and takes the other files.
     drop(event) {
         const files = [...event.dataTransfer.files].filter(file => file.type.startsWith('image/'));
-        if (!files.length) return;
-        event.preventDefault();
+        if (!files.length || !this.hasInputTarget) return;
+        // Otherwise the notice can be about the other files.
+        if (files.length === event.dataTransfer.files.length) this.noticeTarget.textContent = '';
         this.add(files);
     }
 
     async add(files) {
-        this.noticeTarget.textContent = '';
         for (const file of files) {
             const problem = await this.problem(file);
             if (problem) {
-                this.noticeTarget.textContent = problem;
+                this.noticeTarget.append(` ${file.name}: ${problem}`);
                 continue;
             }
             const number = this.nextValue++;
