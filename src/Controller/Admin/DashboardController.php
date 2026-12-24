@@ -65,6 +65,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Finance management');
         yield MenuItem::linkTo(SourceCrudController::class, 'Sources');
         yield MenuItem::linkTo(CategoryCrudController::class, 'Categories');
+        yield MenuItem::linkTo(RuleCrudController::class, 'Rules');
         $statements = MenuItem::linkTo(StatementCrudController::class, 'Statements');
         $statements->getAsDto()->setSelected(StatementImportController::class === $this->requests->getCurrentRequest()?->attributes->get(EA::CRUD_CONTROLLER_FQCN));
         yield $statements;

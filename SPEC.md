@@ -85,7 +85,7 @@ Give a self-contained Markdown answer with the main finding, supporting figures 
 
 Hatfield answers the chat from its own container, with the finance tools, bash, files and Python. That container holds no application file, key or database, and reaches only the local model and the finance tools. The chat needs the local model. The user picks the reasoning level with a slider (none, low, high or extra high; high for a new chat); there is no model choice. [ADR 0041](docs/adr/0041-hatfield-chat.md) records the design and its accepted limits.
 
-The assistant remembers lasting facts the owner explains, such as what an account is for, and uses them in new chats. It stores them in a private file next to the conversations, corrects a fact that changed, and removes one when asked. It never takes them from statements or tool results.
+The owner can save rules: short lasting facts about their money, such as "Transfers to my savings account appear as QTX", for one source or for all. They manage them on a page or ask the chat, which saves, changes or deletes a rule only on request. Imports and the chat use the rules and the descriptions of the sources. See [ADR 0042](docs/adr/0042-owner-rules.md). Wishes about how to answer are kept in a private file next to the conversations.
 
 Show the answer as it is written, and tool calls in the order they happen. While the model thinks, show only that it does. Tool cards start collapsed and expand to escaped arguments and bounded results. Stop ends the running reply, also during an import. Several chats can reply at the same time. A reload loads the conversation from Hatfield and shows it; the application keeps no partial reply, run state or copy of the conversation.
 
@@ -171,6 +171,7 @@ Limit uploaded files to 10 MiB each. Upload frequency, daily bytes, retained-sto
 - [Playwright-only browser testing](docs/adr/0010-playwright-only-testing.md), with the verification workflow in [TESTING.md](TESTING.md).
 - [Fixtures-first Jev import and deferred quotas](docs/adr/0021-fixtures-first-jev-import.md), superseding [ADR 0011](docs/adr/0011-layered-rate-limiting.md).
 - [The chat, answered by Hatfield in its own container](docs/adr/0041-hatfield-chat.md).
+- [The owner's rules](docs/adr/0042-owner-rules.md).
 - [Local interactive Unovis charts](docs/adr/0026-local-unovis-charts.md), superseding the historical AntV decision.
 - [Local model for PDF statements](docs/adr/0039-local-model.md).
 - [Local spreadsheets](docs/adr/0036-direct-pdf-input.md).

@@ -59,7 +59,7 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         };
 
         // The structure is written by hand, so a renamed column must show here.
-        self::assertSame(5, preg_match_all('/^(\w+)\(([\w, ]+)\)/m', $descriptions['read_sql'], $tables, \PREG_SET_ORDER));
+        self::assertSame(6, preg_match_all('/^(\w+)\(([\w, ]+)\)/m', $descriptions['read_sql'], $tables, \PREG_SET_ORDER));
         foreach ($tables as [, $table, $columns]) {
             self::assertSame(explode(', ', $columns), $call('read_sql', ['sql' => 'SELECT '.$columns.' FROM "'.$table.'" LIMIT 0'])['columns']);
         }

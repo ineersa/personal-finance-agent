@@ -102,6 +102,8 @@ abstract class FinanceNetworkBrowserTest extends TestCase
     {
         $this->deleteLeftRecords('statement', '2026-10.csv', 'Maple Harbour Chequing · 7318');
         $this->deleteLeftRecords('statement', '2026-10.csv', 'MCP account ');
+        // Imports send the rules to the local model, so a left rule would need another recording.
+        $this->deleteLeftRecords('rule', 'QTX ', 'QTX ');
     }
 
     /** Deletes the records matching both texts. Use only texts that identify a journey's own records. */

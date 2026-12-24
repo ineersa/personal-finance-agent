@@ -15,17 +15,18 @@ final readonly class TransactionInterpreter
     /** The decision server accepts at most 512 questions per request, and each row has 6. */
     private const int ROWS_PER_REQUEST = 80;
 
-    public function __construct(private JevDecisions $jev, private LocalClassification $local)
+    public function __construct(private JevDecisions $jev, private LocalClassification $local, private OwnerFacts $ownerFacts)
     {
     }
 
     /**
      * @param list<ParsedTransactionDTO> $transactions Only rows from one authorized source
      * @param array<string, string>      $categories   Shared category names and descriptions
+     * @param list<string>               $sourceFacts  What the owner says about this source
      *
      * @return list<ParsedTransactionDTO>
      */
-    public function interpret(#[\SensitiveParameter] array $transactions, InstrumentKind $instrument, array $categories): array
+    public function interpret(#[\SensitiveParameter] array $transactions, InstrumentKind $instrument, array $categories, #[\SensitiveParameter] array $sourceFacts): array
     {
         if ([] === $categories) {
             throw new ImportException('Configure the shared category catalog before processing statements.');
@@ -91,6 +92,9 @@ final readonly class TransactionInterpreter
             }
         }
 
-        return $this->local->fill($result, $statementType, $categories, $meanings, $recurrences);
+        $result = $this->local->fill($result, $statementType, $categories, $meanings, $recurrences);
+
+        // Last, because the owner's word counts more than a guess.
+        return $this->ownerFacts->apply($result, $sourceFacts, $instrument, $categories, $meanings, $recurrences);
     }
 }

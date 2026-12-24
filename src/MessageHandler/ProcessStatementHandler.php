@@ -19,6 +19,7 @@ use App\Import\TransactionInterpreter;
 use App\Import\XlsxParser;
 use App\Message\ProcessStatementMessage;
 use App\Repository\CategoryRepository;
+use App\Repository\RuleRepository;
 use App\Repository\StatementRepository;
 use App\Storage\StatementStorage;
 use Doctrine\ORM\EntityManagerInterface;
@@ -83,7 +84,7 @@ final readonly class ProcessStatementHandler
                 }
                 $categories = $categories->findAllIndexedByName();
                 $catalog = array_map(static fn (Category $category): string => $category->description ?? $category->name, $categories);
-                $rows = $this->interpreter->interpret($rows, $statement->source->instrumentKind, $catalog);
+                $rows = $this->interpreter->interpret($rows, $statement->source->instrumentKind, $catalog, (new RuleRepository($em))->findFacts($statement->source));
                 $earliestDate = null;
                 foreach ($rows as $row) {
                     if (null === $earliestDate || $row->date < $earliestDate) {

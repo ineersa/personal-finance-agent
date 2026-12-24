@@ -26,7 +26,7 @@ Headed launches request a 2560×1440 window with native 1000ms slow motion and
 Headless launches use a 1920×1080 viewport without slow motion.
 
 The non-provider journeys are AuthenticationTest, CategoryCrudTest, HomepageTest,
-SettingsTest, SourceCrudTest and UserCrudTest. CRUD creates
+RuleCrudTest, SettingsTest, SourceCrudTest and UserCrudTest. CRUD creates
 uniquely named records and deletes only those records through normal confirmation;
 Settings restores its original preferences in `finally`. The owner additionally approved
 one invalid-currency validation step within the existing SourceCrudTest scenario; this
@@ -40,7 +40,7 @@ clicks Download. Provider interactions use genuine reviewed recordings during re
 Run only this slice with the existing runner (stack must already be prepared):
 
 ```sh
-vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrudTest|HomepageTest|SettingsTest|SourceCrudTest|UserCrudTest' tests/E2E
+vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrudTest|HomepageTest|RuleCrudTest|SettingsTest|SourceCrudTest|UserCrudTest' tests/E2E
 ```
 
 `test` discovers both E2E and Live native-network journeys.
@@ -55,6 +55,7 @@ vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrud
 | Sources | Create, list, edit, detail, delete |
 | Transactions (within Live import) | List, detail, edit, reload and delete only its own approved imported transaction |
 | Categories | Ordinary-owner create, list, edit, detail, delete |
+| Rules | Create, list, edit, detail, delete |
 | Users | Administrator create, list, edit email/password, verify login, detail, delete |
 | Live import | Upload one canonical CSV, correct draft fields and classifications, save and continue editing, save and return, delete another row, approve remaining statement rows, reload corrections, view statement detail, verify and click the original CSV download, delete that uploaded statement |
 | PDF import | Upload a PDF statement, read by the local model, and review its drafts |
