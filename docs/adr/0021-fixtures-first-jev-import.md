@@ -28,7 +28,7 @@ Ask one question about the amount columns: which is money out and which is money
 - **An answer below 0.7, or "neither", refuses the file**, because a reversed pair reverses every amount. `CsvParser` still requires exactly one amount per row. Keep both checks.
 - A file without a header whose one amount column is always empty is refused. It can be a statement with only debits, or one amount column for everything next to an unused column; the sampled rows cannot tell them apart.
 
-With 204 invented and demo files, none imported a wrong direction or amount. The lowest answer for an imported file was 0.82. These files have similar layouts, so real bank exports may behave differently.
+With 254 invented and demo files, none imported a wrong direction or amount. The lowest amounts answer for an imported file was 0.78. Some credit-card files without a header but with an additional text column stay below 0.7 and are refused. These files have similar layouts, so real bank exports may behave differently.
 
 Bundle number-format selection from labelled examples and its evidence-sufficiency question into that same mapping request. Parse original amounts with the selected ICU convention, preserving decimal text rather than storing ICU's floating-point result. The user's money locale controls display only, not CSV interpretation. Parse dates and datetimes with PHP's native parser; do not ask Jev for a date format or try a fixed list of date formats.
 
