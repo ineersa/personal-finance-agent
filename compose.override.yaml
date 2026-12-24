@@ -80,6 +80,8 @@ services:
   hatfield:
     image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-hatfield:dev"
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - ${FINANCE_STATEMENTS_DIR:-./var/mcp-inbox}:/statement-inbox:ro
 
   hatfield-proxy:
     image: "pfa-${FINANCE_CHECKOUT_ID:?Run vendor/bin/castor dev:stack:up}-php:dev"

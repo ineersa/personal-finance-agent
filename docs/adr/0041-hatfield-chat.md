@@ -12,7 +12,7 @@ The trial of ADR 0040 showed that a chat page can be a thin view of Hatfield. Th
 
 ### Container
 
-Hatfield runs in its own Compose service with bash, common command-line tools and Python 3 with numpy and pandas. It has no application source, environment file, key, database, statement or Docker socket. It runs as an ordinary user, without capabilities, on a read-only root filesystem.
+Hatfield runs in its own Compose service with bash, common command-line tools and Python 3 with numpy and pandas. It has no application source, environment file, key, database or Docker socket. As the owner decided, the folder with their original statements is mounted read-only, so the assistant lists and reads it with bash and imports a file by its path; there is no listing tool. It runs as an ordinary user, without capabilities, on a read-only root filesystem.
 
 Its network is internal and also isolated from the host: a Docker network without internet access still reaches every port of the host through its gateway. A small forwarder, `hatfield-proxy`, is the only way out. It passes on two things: the local model, and `/mcp` of the finance application. It has no application settings, secrets or volumes.
 

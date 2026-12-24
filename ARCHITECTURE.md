@@ -197,7 +197,7 @@ Administrators manage central users; that role does not confer access to tenant 
 
 Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. There is no backup/restore tooling or automatic cleanup/recovery promise in this packaging slice.
 
-All users of an installation share the Hatfield container, so bash can read the conversations and exports of other users. This is accepted for an installation with one owner.
+All users of an installation share the Hatfield container, so bash can read the conversations, attached files and exports of other users. This is accepted for an installation with one owner.
 
 Uploaded bytes, record text, Markdown, conversation files and model/tool output are untrusted. Rendered prose is sanitized/escaped; chart execution is isolated from the parent application. Do not log or commit raw statements, model exchanges or credentials. Structured Monolog output does not sanitize sensitive data automatically.
 

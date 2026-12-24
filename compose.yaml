@@ -41,7 +41,7 @@ services:
       start_period: 15s
       retries: 3
 
-  # Runs commands the model writes, so it holds no application data and reaches only hatfield-proxy.
+  # Runs commands the model writes, so of the application's data it gets only the statement folder and the attached files, read-only, and it reaches only hatfield-proxy.
   hatfield:
     build:
       context: .
