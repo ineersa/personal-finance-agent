@@ -1,6 +1,7 @@
 # ADR 0031: Package a complete local production-mode demo
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): the demo also starts Hatfield. Chat and PDF import need a local model; there is no ChatGPT connection.
 - Date: 2026-11-09
 
 ## Context

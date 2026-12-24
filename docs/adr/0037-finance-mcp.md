@@ -1,6 +1,7 @@
 # ADR 0037: Local finance management over HTTP MCP
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): the chat uses this server too, with `create_chart` and `export_sql`. Imports ask for no consent.
 - Date: 2026-12-23
 
 ## Context

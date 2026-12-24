@@ -1,6 +1,6 @@
 # ADR 0028: Native SQLite full-text chat search
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Date: 2026-11-05
 - Amends: ADR 0027's search exclusion only.
 - Amended by: [ADR 0029](0029-native-chat-store.md): index the supplied native message store, not a persisted readable transcript; remove the obsolete recording exporter. Its single generated baseline-to-final migration supersedes the PR-only interim migrations described historically below.

@@ -1,6 +1,6 @@
 # ADR 0034: Native chat cancellation through a shared cache mailbox
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Date: 2026-11-14
 - Amends: [ADR 0029](0029-native-chat-store.md) and [ADR 0033](0033-chat-feedback-and-chart-panel.md), only for Stop and bounded reload reconciliation.
 

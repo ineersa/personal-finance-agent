@@ -2,7 +2,7 @@
 
 ## Storage and mappings
 
-[ADR 0023](adr/0023-per-user-finance-databases.md) replaces shared financial storage with authoritative owner databases. `App\Entity\User` remains in the central database, with authentication, roles, reporting currency, money locale and ChatGPT connection identity. Finance entities live in `App\Finance\Entity` and the separate `finance` entity-manager mapping.
+[ADR 0023](adr/0023-per-user-finance-databases.md) replaces shared financial storage with authoritative owner databases. `App\Entity\User` remains in the central database, with authentication, roles, reporting currency and money locale. Finance entities live in `App\Finance\Entity` and the separate `finance` entity-manager mapping.
 
 Source, Statement, Transaction, Category and CurrencyRate reside in `<central-database-directory>/tenants/<user-id>.db`. Finance rows have no User association or `user_id`. Their associations and foreign keys stay within the tenant file. `FinanceRecord` is only a common PHP type for sources, statements and transactions, not an ownership mapping. Categories are independently seeded and owner-editable. Rates are ECB-maintained; manual rate CRUD is removed.
 

@@ -1,6 +1,7 @@
 # ADR 0012: Configure AI providers and expose chat model selection
 
 - Status: Accepted
+- Superseded for all uses by [ADR 0041](0041-hatfield-chat.md): there is one local model and no provider choice.
 - Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-10-29
 - ChatGPT scheduling superseded by [ADR 0022](0022-local-chatgpt-connection.md); multi-provider chat scope superseded by [ADR 0030](0030-chatgpt-model-selection.md). Extraction choice superseded by [ADR 0036](0036-direct-pdf-input.md).

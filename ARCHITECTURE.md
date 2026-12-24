@@ -1,6 +1,6 @@
 # Architecture
 
-Personal finance is a local Symfony application, not a separate chat frontend plus financial API. EasyAdmin owns the authenticated workspace; Twig, AssetMapper, Stimulus and Turbo provide the UI. Symfony AI owns the agent/tool loop and native message storage. SQLite stores identities and conversations centrally, with a separate authoritative finance database for each ordinary user.
+Personal finance is a local Symfony application, not a separate chat frontend plus financial API. EasyAdmin owns the authenticated workspace; Twig, AssetMapper, Stimulus and Turbo provide the UI. Hatfield, in its own container, answers the chat and stores the conversations. Symfony AI reads PDF statements and classifies transactions. SQLite stores identities and the list of chats centrally, with a separate authoritative finance database for each ordinary user.
 
 This document describes the current implementation. Accepted [ADRs](docs/adr/README.md) explain decisions; [SPEC.md](SPEC.md) also includes future requirements. [README.md](README.md) covers installation.
 
@@ -8,51 +8,64 @@ This document describes the current implementation. Accepted [ADRs](docs/adr/REA
 
 ```mermaid
 flowchart LR
-    Browser["Local browser"]
-    Jev["Jev / TypeSafe API"]
-    ChatGPT["ChatGPT OAuth + model service"]
+    Browser["Browser"]
+    Jev["Jev / Decision API"]
+    Model["Local model server"]
     ECB["ECB reference feed"]
-    subgraph Docker["Local demo Compose project"]
-        PHP["FrankenPHP / Symfony\nEasyAdmin + Twig + Turbo"]
+    subgraph Docker["Compose project"]
+        PHP["FrankenPHP / Symfony\nEasyAdmin + Twig + Turbo\nfinance tools at /mcp"]
         Broker["sqlite-queue broker\nUnix socket + separate SQLite"]
-        Worker["Messenger worker\nchat + imports + Scheduler\nAmp/Revolt: 10 in flight, one process"]
+        Worker["Worker\nimports + Scheduler"]
+        ChatWorker["Chat worker\none ACP connection"]
         Hub["Private Mercure hub"]
         Charts["Local Unovis MCP\npackaged HTML runtime"]
-        Central[("Central SQLite\nusers + conversations + messages")]
+        Central[("Central SQLite\nusers + list of chats")]
         Tenants[("Per-user finance SQLite")]
-        Files[("Private files\nstatements / OAuth / charts")]
+        Files[("Private files\nstatements / charts")]
+        subgraph Isolated["Network without internet or host"]
+            Hatfield["Hatfield\nbash + files + Python"]
+            Conversations[("Conversations\nremembered facts")]
+        end
+        Proxy["hatfield-proxy\ntwo destinations only"]
         PHP --> Broker
         Broker <--> Worker
+        Broker <--> ChatWorker
         PHP --> Central
         PHP --> Tenants
         PHP --> Files
+        PHP --> Charts
+        PHP -->|"CSV exports"| Hatfield
+        PHP -->|"search, read-only"| Conversations
         Worker --> Central
         Worker --> Tenants
         Worker --> Files
-        Worker --> Charts
         Worker --> Hub
+        ChatWorker --> Central
+        ChatWorker <-->|"ACP over a Unix socket"| Hatfield
+        ChatWorker --> Hub
+        Hatfield --> Conversations
+        Hatfield --> Proxy
+        Proxy -->|"/mcp"| PHP
         PHP --> Hub
     end
-    Browser <-->|"HTTP loopback app + Turbo/SSE"| PHP
-    Browser -->|"Loopback callback-only listener"| PHP
-    Browser <-->|"Account authorization"| ChatGPT
-    PHP <-->|"OAuth exchange / refresh"| ChatGPT
-    Worker <-->|"Native agent / tool loop and separate PDF extraction"| ChatGPT
-    Worker <-->|"Tabular mapping and transaction classification"| Jev
+    Browser <-->|"HTTP + Turbo/SSE"| PHP
+    Proxy --> Model
+    Worker -->|"PDF page images"| Model
+    Worker <-->|"Column mapping and classification"| Jev
     Worker -->|"Scheduled rates update"| ECB
 ```
 
-Only the application listener and callback-only listener publish loopback host ports. SSE reaches Mercure through Caddy's application route; the broker, MCP service and hub have no published host ports. No public financial/database API or raw file directory is exposed. The Unovis service sees only chart staging—not tenant databases, uploads or OAuth records.
+Only the application listener publishes a host port. SSE reaches Mercure through Caddy's application route; the broker, the chart service, Hatfield and the hub have no published ports. The `/mcp` endpoint needs a bearer token. The Unovis service sees only chart staging, not databases or uploads.
 
 Production PHP, broker and worker use the same compiled `--no-dev` image as UID/GID 1000. The one-off `frankenphp_demo_setup` image includes development dependencies solely to invoke the existing dev-mode canonical Alice loader. It is not a production service. `make` delegates to an internal Bash helper to apply Doctrine migrations, append canonical fixtures only to fresh storage and record successful completion. A normal rerun migrates without reseeding; ambiguous/incomplete nonempty storage is refused. `make start`, `make stop` and `make restart` manage an existing demo without provisioning; none purges or removes volumes. Development and QA remain in Castor. See [ADR 0031](docs/adr/0031-local-demo-packaging.md).
 
 ## Statement workflow
 
-The authenticated user selects an account/card and uploads a PDF, XLSX or CSV of at most 10 MiB with explicit provider consent. Symfony stores the bytes privately, saves metadata in the owner's finance database and queues a Messenger import job.
+The authenticated user selects an account/card and uploads a PDF, XLSX or CSV of at most 10 MiB. A PDF is refused when no local model is configured. Symfony stores the bytes privately, saves metadata in the owner's finance database and queues a Messenger import job.
 
 ```mermaid
 flowchart TD
-    Upload["Upload statement + provider consent"]
+    Upload["Upload statement"]
     Queued["Queued\nPrivate bytes and metadata saved"]
     Running["Running: worker reads CSV or XLSX\nUp to 8 sample rows + source context"]
     Layout["Decision model: table layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
@@ -66,7 +79,7 @@ flowchart TD
     Approved["Approved transactions\nSame rows, no longer drafts"]
     Failed["Failed\nVisible error, no draft results accepted"]
     Upload --> Queued --> Running --> Layout --> Check
-    Queued --> PDF["Send PDF to ChatGPT and validate rows locally"]
+    Queued --> PDF["Local model reads the page images\nPHP validates the rows"]
     PDF -->|Valid rows| Classify
     PDF -->|Extraction failed| Failed
     Check -->|Yes| Parse
@@ -88,55 +101,53 @@ Both decision stages use Symfony AI's Decision platform bridge. Jev chooses from
 
 Parsing/provider work is outside database write transactions. Finance records and statement downloads are owner-scoped; stored filenames are not public URLs. Private Mercure/Turbo updates bring completed results or errors into the review page.
 
-Decision-model processing is independent of ChatGPT sign-in. PDF extraction sends the entire file to the connected ChatGPT account under [ADR 0036](docs/adr/0036-direct-pdf-input.md). XLSX is read locally. OCR remains unresolved. The packaged walkthrough uses CSV and the existing synthetic fixture definitions.
+PDF pages are rendered as images and read by the local model under [ADR 0039](docs/adr/0039-local-model.md). XLSX is read locally. OCR remains unresolved. The packaged walkthrough uses CSV and the existing synthetic fixture definitions.
 
-## Chat, tools and retained history
+## Chat
 
 ```mermaid
 sequenceDiagram
     actor User
-    participant Web as Chat workspace
-    participant Store as Central SQLite / native message store
+    participant Web as Web
     participant Broker as sqlite-queue
-    participant Worker as Messenger / Symfony AI Agent
-    participant GPT as Connected ChatGPT account
-    participant SQL as Owner-bound read-only SQLite tool
-    participant Chart as Local Unovis MCP + private chart files
+    participant Worker as Chat worker
+    participant Hatfield as Hatfield container
+    participant Tools as Finance tools (/mcp)
+    participant Model as Local model
     participant Hub as Private Mercure
-    User->>Web: Question + model / reasoning selection
-    Web->>Store: Persist owned conversation and submission
-    Web->>Broker: GenerateChat
-    Worker->>Broker: Native Worker with cooperative Amp strategy
-    Worker->>Store: Load native history and conversation owner
-    Worker->>GPT: Current instructions + retained context
-    loop Native agent tool calls as needed
-        GPT-->>Worker: Tool request
-        alt Financial query
-            Worker->>SQL: SQL bound to conversation owner's DB
-            SQL-->>Worker: Bounded rows / diagnostic result
-        else Chart
-            Worker->>Chart: Data/options with application-selected output path
-            Chart-->>Worker: Retained private chart reference
+    User->>Web: Question + reasoning level
+    Web->>Broker: Prompt for the owner's chat
+    Broker->>Worker: Deliver
+    Worker->>Hatfield: Open the session with the owner's token, send the prompt
+    loop Until the answer is complete
+        Hatfield->>Model: Conversation + tools, through hatfield-proxy
+        Model-->>Hatfield: Text or tool call
+        opt Finance tool
+            Hatfield->>Tools: Call with the owner's token, through hatfield-proxy
+            Tools-->>Hatfield: Rows, CSV path or chart
         end
-        Worker->>GPT: Tool result
-        Worker->>Hub: Private activity / text updates
-        Hub-->>User: Turbo updates over authenticated SSE
+        opt Calculation
+            Hatfield->>Hatfield: bash or Python inside the container
+        end
+        Hatfield-->>Worker: Text, thinking and tool updates
+        Worker->>Hub: Private Turbo updates
+        Hub-->>User: Over authenticated SSE
     end
-    GPT-->>Worker: Final response
-    Worker->>Store: Native messages + linked application metadata
-    Worker->>Hub: Final private update
-    User->>Web: Reopen / reload / search conversation
-    Web->>Store: Read only this owner's retained history
-    Web-->>User: Markdown, activity and sandboxed chart iframe
+    User->>Web: Reload
+    Web->>Broker: Load the chat
+    Worker->>Hatfield: Load the session
+    Worker->>Hub: The whole conversation
 ```
 
-ChatGPT credentials are per Finance account, handled through the installed OAuth package's file store; the application supplies the owner namespace and short-lived callback handoff. An ordinary user connects in Settings. Jev keys and OpenAI API keys do not replace that connection.
+**Hatfield owns the conversation.** The application stores the owner, the session ID, a title and the favourite mark. It keeps no partial reply, run state or copy. The worker holds one connection to one Hatfield process for all chats and closes a chat when nobody uses it. [ADR 0041](docs/adr/0041-hatfield-chat.md) has the limits and their reasons.
 
-Symfony AI's native agent, message bag, tool dispatch and Doctrine message store remain authoritative. There is no parallel transcript, custom generation recovery engine, temporary/save history mode or per-user one-active-generation gate. New-chat drafts are unstored until submission; owned retained conversations support favourites and native SQLite FTS5 search. Model/reasoning selection is per turn, and target-model history conversion is request-only. Existing messages are not rewritten to accommodate a model switch.
+**Bash is harmless because of where it runs.** The container has no application file, key or database, and its network reaches only `hatfield-proxy`, which passes on the model and `/mcp`. The finance tools take the owner from the token, never from an argument.
 
-The SQL tool opens only the resolved owner's finance file read-only, with a default-deny SQLite authorizer and bounded input/result sizes. It has no external database/host file capabilities or model-selected owner. **It does not have a hard execution deadline**; expensive queries can occupy/exhaust a worker. SQLite arithmetic and aggregates may be approximate. Decimal-string financial storage and the application's BCMath converter do not make arbitrary model-authored SQL exact. Draft visibility is intentional; exclusion from ordinary reports is prompt guidance.
+Search runs `rg` over Hatfield's conversation files, mounted read-only in the web container. It treats them as untrusted, because bash can write them.
 
-Unovis renders locally using its pinned packaged runtime. The application overrides output path/type and retains the resulting document privately against conversation metadata. It serves charts only after owner/membership checks, inside an iframe with `sandbox="allow-scripts"` and restrictive response CSP, without same-origin privileges or external network access. Model-generated arbitrary JavaScript is not an application extension point. Chart arguments/tool results and financial context may already have been sent to ChatGPT; local rendering is not an offline/privacy guarantee.
+The SQL tools open only the owner's finance file read-only, with a default-deny SQLite authorizer and bounded input and result sizes. **They have no hard execution deadline.** SQLite arithmetic and aggregates may be approximate. Draft visibility is intentional; leaving drafts out of ordinary answers is prompt guidance.
+
+Unovis renders charts locally with its packaged runtime. The application chooses the output path and keeps the document privately with the chat. It serves charts only to the owner, inside an iframe with `sandbox="allow-scripts"` and a restrictive CSP, without same-origin privileges or network access. Model-written JavaScript is never run in the browser.
 
 ## Storage and trust boundaries
 
@@ -146,40 +157,48 @@ flowchart TB
         Env["Private .env.prod.local\napp + Mercure secrets / Jev config"]
         subgraph App["PHP + worker application boundary"]
             Gate["Authenticated principal\nowner resolved server-side"]
-            Auth["Package OAuth store\nshared native flock locks"]
         end
         subgraph Data["app_data volume"]
-            Central[("app.db\nidentity + native chat + search metadata")]
+            Central[("app.db\nidentity + list of chats")]
             Alice[("tenants / owner A.db\nA's finance records")]
             Bob[("tenants / owner B.db\nB's finance records")]
             Statements["statements/\nprivate raw bytes"]
         end
-        Private["app_private volume\nplaintext OAuth records + attempts + locks"]
-        Retained["app_charts volume\nconversation-scoped retained files"]
+        Private["app_private volume\nlocks"]
+        Retained["app_charts volume\nprivate charts per chat"]
         Queue["broker_data volume\nbroker DB + Unix socket\nnot the application DB"]
         Staging["chart_output volume\nprivate internal staging"]
         MCP["Unovis service\nno DB / credentials / uploads"]
+        subgraph Untrusted["Hatfield container: runs model-written commands"]
+            Talks["hatfield_data volume\nconversations + remembered facts"]
+            Exports["hatfield_exports volume\nCSV files, deleted after a day"]
+        end
     end
-    Providers["External Jev / ChatGPT\nselected financial context leaves host"]
+    Providers["Jev and the local model\nfinancial context leaves the containers"]
     Env --> App
     Gate --> Central
     Gate -->|"Only the resolved owner"| Alice
     Gate -->|"Only the resolved owner"| Bob
     Gate --> Statements
-    Auth --> Private
+    App --> Private
     App --> Retained
     App <--> Queue
     App <--> Staging
     MCP <--> Staging
     App <--> Providers
+    App -->|"writes"| Exports
+    Talks -->|"read-only, for search"| App
+    Untrusted -->|"model and /mcp only"| Providers
 ```
 
 Administrators manage central users; that role does not confer access to tenant finances. HTTP endpoints, EasyAdmin actions, handlers, tools, downloads and event subscriptions must resolve ownership, not just test roles. The central database locates tenants; the model cannot choose a tenant path. Worker calls use the persisted conversation/statement owner, not a browser-supplied identity.
 
 Volumes are Compose-project scoped and shared at identical paths by the relevant nonroot processes. Private records are protected by OS permissions, not encryption at rest; another process with the same UID or access to Docker can read them. Keep the environment file and all related volumes together when retaining an installation. Caches and image-compiled assets are not placed in the data volume. There is no backup/restore tooling or automatic cleanup/recovery promise in this packaging slice.
 
-Uploaded bytes, record text, Markdown and model/tool output are untrusted. Rendered prose is sanitized/escaped; chart execution is isolated from the parent application. Do not log or commit raw statements, model exchanges, OAuth payloads or credentials. Structured Monolog output does not sanitize sensitive data automatically.
+All users of an installation share the Hatfield container, so bash can read the conversations and exports of other users. This is accepted for an installation with one owner.
+
+Uploaded bytes, record text, Markdown, conversation files and model/tool output are untrusted. Rendered prose is sanitized/escaped; chart execution is isolated from the parent application. Do not log or commit raw statements, model exchanges or credentials. Structured Monolog output does not sanitize sensitive data automatically.
 
 ## Verification boundaries
 
-[TESTING.md](TESTING.md) defines the small Playwright-only suite. Intercepted browser scenarios verify request/UI behavior with isolated Alice fixtures and native rollback. They do not prove broker/worker/Mercure integration; that requires an isolated running stack and actual browser interaction. A successful image smoke, source inspection or Compose validation is not proof of provider access, a completed import/chat journey, failure recovery or security certification. Special-case verification requires explicit owner approval.
+[TESTING.md](TESTING.md) defines the small Playwright-only suite. It runs against an isolated stack with the real worker, broker, Mercure, chart service, finance tools and Hatfield container. Model and Decision API answers are genuine recordings. A successful image smoke, source inspection or Compose validation is not proof of provider access, a completed import/chat journey, failure recovery or security certification. Special-case verification requires explicit owner approval.

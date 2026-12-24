@@ -1,6 +1,6 @@
 # ADR 0013: Use Symfony AI agents with native Messenger concurrency
 
-- Status: Accepted; runtime portion superseded by [ADR 0032](0032-revolt-amp-worker-runtime.md)
+- Status: Superseded by [ADR 0032](0032-revolt-amp-worker-runtime.md) (runtime) and [ADR 0041](0041-hatfield-chat.md) (agent loop, context handoff)
 - Date: 2026-10-29
 - Amended: 2026-11-08
 

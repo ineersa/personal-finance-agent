@@ -17,34 +17,35 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0009](0009-castor-and-static-checks.md) | Accepted | Use Castor with concise reports, PHPStan strict rules, and mandatory Symfony LSP checks. |
 | [0010](0010-playwright-only-testing.md) | Accepted | Test application behavior only through Playwright, using visible browsers and agent-operated verification. |
 | [0011](0011-layered-rate-limiting.md) | Superseded by 0021 | Original per-user limits, upload quotas and shared AI budgets; implementation deferred. |
-| [0012](0012-configurable-ai-providers.md) | Chat superseded by 0030; extraction by 0036 | Original multi-provider selection. |
-| [0013](0013-symfony-ai-agent-runtime.md) | Runtime superseded by 0032; loop/context handoff accepted | Preserve Symfony AI's agent loop and simple context handoff; the historical native worker pool is replaced by cooperative Amp/Revolt execution. Quotas, budgets and per-user admission remain deferred by 0021. |
+| [0012](0012-configurable-ai-providers.md) | Superseded by 0030, 0036 and 0041 | Original multi-provider selection. |
+| [0013](0013-symfony-ai-agent-runtime.md) | Superseded by 0032 and 0041 | Original Symfony AI agent loop, native worker pool and context handoff. |
 | [0014](0014-inline-chat-and-antv-charts.md) | Superseded by 0026 | Display chart images inline in chat using a Docker-hosted AntV MCP server and its documented free hosted renderer; remove the separate artifact workspace. |
 | [0015](0015-sqlite-conversation-history.md) | Superseded by 0029 | Original temporary/saved retention and queued/running protection. |
 | [0016](0016-local-markitdown-conversion.md) | Superseded by 0036 | Original local PDF conversion and tabular XLSX decision. |
 | [0017](0017-exact-money-and-ecb-reporting.md) | Accepted | Preserve exact decimal money and present one configurable reporting currency using ECB reference rates. |
-| [0018](0018-finance-review-sql-and-jev.md) | Accepted | Approve editable drafts before analysis; use bounded owner-scoped SQL, Jev decision tasks, and isolated target-model history conversion. |
+| [0018](0018-finance-review-sql-and-jev.md) | Accepted; amended by 0041 | Approve editable drafts before analysis; use bounded owner-scoped SQL, Jev decision tasks, and isolated target-model history conversion. |
 | [0019](0019-worktree-development-routing.md) | Accepted | Route checkout-scoped development and live-browser stacks through a shared loopback Caddy proxy. |
 | [0020](0020-private-statement-storage.md) | Accepted | Store private statement bytes through local Flysystem storage and owner-authorized application downloads. |
 | [0021](0021-fixtures-first-jev-import.md) | Accepted | Prepare synthetic monthly inputs, use Jev for CSV decisions, separate meaning/recurrence and defer quotas beyond the 10 MiB file limit. |
-| [0022](0022-local-chatgpt-connection.md) | Accepted | Connect ChatGPT per Finance user through a local loopback callback with package-managed private credential files before chat generation. |
+| [0022](0022-local-chatgpt-connection.md) | Superseded by 0041 | Connect ChatGPT per Finance user through a local loopback callback with package-managed private credential files before chat generation. |
 | [0023](0023-per-user-finance-databases.md) | Accepted | Keep identity central and authoritative finance data in per-user SQLite databases; categories are tenant-local, rates ECB-maintained, and SQL may see drafts. |
-| [0024](0024-basic-chatgpt-worker-chat.md) | Accepted | Start multi-turn ChatGPT chat through Agent, Messenger and private Turbo streams, with native signed history and an editable prompt. |
-| [0025](0025-in-process-tenant-sql.md) | Accepted | Run read-only tenant SQL in-process with result limits and approximate SQLite monetary results. |
-| [0026](0026-local-unovis-charts.md) | Accepted | Generate local interactive Unovis HTML, retain privately and serve through restricted sandboxed iframes. |
+| [0024](0024-basic-chatgpt-worker-chat.md) | Superseded by 0041 | Start multi-turn ChatGPT chat through Agent, Messenger and private Turbo streams, with native signed history and an editable prompt. |
+| [0025](0025-in-process-tenant-sql.md) | Accepted; amended by 0041 | Run read-only tenant SQL in-process with result limits and approximate SQLite monetary results. |
+| [0026](0026-local-unovis-charts.md) | Accepted; amended by 0041 | Generate local interactive Unovis HTML, retain privately and serve through restricted sandboxed iframes. |
 | [0027](0027-owned-chat-history-controls.md) | Superseded by 0029 | Original custom history adapter, duplicate readable projection and generation recovery metadata. |
-| [0028](0028-native-chat-search.md) | Accepted | Search owned readable chat text with native SQLite FTS5 and an explicitly approved SQLite-specific migration exception. |
-| [0029](0029-native-chat-store.md) | Accepted; runtime amended by 0032 | Direct native Doctrine message store, linked finance metadata, native delivery and no custom recovery or parallel transcript. |
-| [0030](0030-chatgpt-model-selection.md) | Accepted | ChatGPT-only per-turn model/reasoning selection and request-only native history compatibility. |
-| [0031](0031-local-demo-packaging.md) | Accepted | Complete local production-mode demo with a narrow Bash installer, canonical one-off Alice provisioning and persistent private storage. |
-| [0032](0032-revolt-amp-worker-runtime.md) | Accepted; temporary executor copy authorized | Replace native worker contexts with one four-in-flight Amp/Revolt consumer, explicit untraced Amp HTTP and a temporary application copy of the unpublished upstream Amp tool executor until release; retain native Worker and Symfony AI semantics. |
-| [0033](0033-chat-feedback-and-chart-panel.md) | Accepted | Continuous transient chat feedback, separate activity/answer regions and a responsive dark chart panel, using official Unovis without a generic artifact subsystem. |
-| [0034](0034-chat-stop-mailbox.md) | Accepted | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
-| [0036](0036-direct-pdf-input.md) | Accepted | Direct PDF input to GPT-6 Luna / medium; shared local CSV and XLSX parsing. |
-| [0037](0037-finance-mcp.md) | Accepted | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
-| [0038](0038-permanent-lan-install.md) | Accepted | Permanent single-owner installation on a trusted LAN. |
-| [0039](0039-local-model.md) | Accepted | Optional local chat and PDF extraction from page images. |
-| [0040](0040-hatfield-chat-trial.md) | Accepted for a trial | A second chat page answered by Hatfield over ACP with only the finance tools; Hatfield owns the conversation. |
+| [0028](0028-native-chat-search.md) | Superseded by 0041 | Search owned readable chat text with native SQLite FTS5 and an explicitly approved SQLite-specific migration exception. |
+| [0029](0029-native-chat-store.md) | Superseded by 0041 | Direct native Doctrine message store, linked finance metadata, native delivery and no custom recovery or parallel transcript. |
+| [0030](0030-chatgpt-model-selection.md) | Superseded by 0041 | ChatGPT-only per-turn model/reasoning selection and request-only native history compatibility. |
+| [0031](0031-local-demo-packaging.md) | Accepted; amended by 0041 | Complete local production-mode demo with a narrow Bash installer, canonical one-off Alice provisioning and persistent private storage. |
+| [0032](0032-revolt-amp-worker-runtime.md) | Accepted; amended by 0041 | One Amp/Revolt consumer replaces native worker contexts. Its temporary agent tool executor is removed. |
+| [0033](0033-chat-feedback-and-chart-panel.md) | Accepted; amended by 0041 | Continuous transient chat feedback, separate activity/answer regions and a responsive dark chart panel, using official Unovis without a generic artifact subsystem. |
+| [0034](0034-chat-stop-mailbox.md) | Superseded by 0041 | Native Stop through a shared Doctrine-backed cancellation mailbox and bounded reload control presence, without a parallel transcript or retry engine. |
+| [0036](0036-direct-pdf-input.md) | Accepted; amended by 0041 | Read CSV and XLSX locally; originally sent PDFs to ChatGPT. |
+| [0037](0037-finance-mcp.md) | Accepted; amended by 0041 | Local single-owner HTTP MCP finance tools and Hatfield workflow. |
+| [0038](0038-permanent-lan-install.md) | Accepted; amended by 0041 | Permanent single-owner installation on a trusted LAN. |
+| [0039](0039-local-model.md) | Accepted; amended by 0041 | A local model reads PDF statements from page images. |
+| [0040](0040-hatfield-chat-trial.md) | Superseded by 0041 | A second chat page answered by Hatfield over ACP with only the finance tools; Hatfield owns the conversation. |
+| [0041](0041-hatfield-chat.md) | Accepted | One chat, answered by Hatfield in its own isolated container with bash and Python; ChatGPT is removed. |
 
 ## Recording decisions
 

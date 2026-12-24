@@ -1,6 +1,7 @@
 # ADR 0033: Continuous chat feedback and a responsive chart panel
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): Hatfield supplies the replies, and the model choice is removed. The chart panel and the reasoning slider remain.
 - Stop amended by: [ADR 0034](0034-chat-stop-mailbox.md), allowing the owner-authorized shared mailbox and bounded control presence without replacing native history or cancellation.
 - Date: 2026-11-13
 - Supersedes: the inline-only chart presentation and temporary fork pin in [ADR 0026](0026-local-unovis-charts.md), not its private generation/storage/isolation design.

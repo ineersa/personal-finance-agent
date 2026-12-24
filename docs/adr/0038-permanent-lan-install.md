@@ -1,6 +1,7 @@
 # ADR 0038: Permanent single-owner LAN installation
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): Hatfield runs as part of the installation; there is no ChatGPT connection or callback port.
 - Date: 2026-12-23
 - Extends [0031](0031-local-demo-packaging.md) and [0037](0037-finance-mcp.md)
 

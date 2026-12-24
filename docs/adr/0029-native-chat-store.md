@@ -1,6 +1,6 @@
 # ADR 0029: Native Symfony AI conversation storage
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Stop amended by: [ADR 0034](0034-chat-stop-mailbox.md), allowing only the owner-authorized shared cancellation mailbox and expiring control presence; history remains native and no custom retry/recovery engine is restored.
 - Presentation amended by: [ADR 0033](0033-chat-feedback-and-chart-panel.md), separating activity/answer targets, transient phase feedback and a chart side panel without changing native storage or execution.
 - Date: 2026-11-06
