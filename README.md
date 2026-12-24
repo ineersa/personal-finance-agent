@@ -17,7 +17,7 @@ Built for the Symfony AI hackathon. Powered by [Symfony](https://symfony.com/), 
 You'll need:
 - Docker with Compose **2.24.4+**, Make and Bash.
 - A **Decision API key**, such as [Jev](https://typesafe.ai/), for statement processing.
-- A [local model](#local-model) for the chat and PDF statements. Without one, the rest of the demo works, including CSV and XLSX import.
+- A [local model](#local-model) for the chat and PDF statements. It also completes transactions that the Decision API could not classify. Without one, the rest of the demo works, including CSV and XLSX import.
 
 ```bash
 git clone https://github.com/ineersa/personal-finance-agent.git
@@ -33,7 +33,7 @@ Jev is the default Decision API. To use another compatible provider, change `JEV
 
 Use `make stop`, `make start` or `make restart`; your data is kept. The demo does not start by itself after a reboot; run `make start`. `make help` lists commands. Run `make` again to rebuild and update the demo without reloading sample data.
 
-**Use sample data only and keep the demo local.** Transactions from statements are sent to your Decision API provider. Chats and PDF pages go to your local model only.
+**Use sample data only and keep the demo local.** Transactions from statements are sent to your Decision API provider. Chats and PDF pages go to your local model only, and so do the transactions that the Decision API could not classify.
 
 ## Local model
 
