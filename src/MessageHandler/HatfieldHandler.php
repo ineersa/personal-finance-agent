@@ -12,6 +12,7 @@ use App\Entity\HatfieldChat;
 use App\Hatfield\Hatfield;
 use App\Hatfield\SessionBusy;
 use App\Mcp\ChartTools;
+use App\Mcp\ReportTools;
 use App\Message\CancelHatfield;
 use App\Message\DeleteHatfield;
 use App\Message\LeaveHatfield;
@@ -45,7 +46,7 @@ use function Amp\delay;
 /**
  * Shows what Hatfield sends; nothing of a conversation is stored here.
  *
- * @phpstan-type Item array{kind: string, text: string, title: string, status: string, input: mixed, chart: ?array{file: string, title: string}}
+ * @phpstan-type Item array{kind: string, text: string, title: string, status: string, input: mixed, chart: ?array{file: string, title: string}, report: ?array{file: string, title: string, bytes: int}}
  */
 final readonly class HatfieldHandler
 {
@@ -163,7 +164,7 @@ final readonly class HatfieldHandler
         $this->hatfield->cancel($chat);
         $items = [];
         try {
-            // Only the conversation knows its charts.
+            // Only the conversation knows its charts and reports.
             $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
         } catch (\Throwable $error) {
             // A conversation that is damaged or gone must still be deletable.
@@ -171,7 +172,7 @@ final readonly class HatfieldHandler
         }
         try {
             $this->hatfield->delete($chat);
-            $this->charts->remove(ChartTools::directory($chat->user), array_values(array_filter(array_map(static fn (array $item): ?string => $item['chart']['file'] ?? null, $items), is_string(...))));
+            $this->charts->remove(ChartTools::directory($chat->user), array_values(array_filter(array_map(static fn (array $item): ?string => $item['chart']['file'] ?? $item['report']['file'] ?? null, $items), is_string(...))));
             $this->attachments->remove($chat->id);
             $this->chats->remove($chat);
         } catch (\Throwable $error) {
@@ -392,6 +393,12 @@ final readonly class HatfieldHandler
                 $items[$key]['chart'] = ['file' => $chart[ChartTools::FILE], 'title' => $chart[ChartTools::TITLE]];
             }
         }
+        if (Hatfield::MCP_SERVER.'_'.ReportTools::NAME === $items[$key]['title'] && ToolCallStatus::Completed->value === $items[$key]['status']) {
+            $report = json_decode($items[$key]['text'], true);
+            if (\is_array($report) && \is_string($report[ReportTools::FILE] ?? null) && \is_string($report[ReportTools::TITLE] ?? null) && \is_int($report[ReportTools::BYTES] ?? null) && Uuid::isValid(basename($report[ReportTools::FILE], '.pdf'))) {
+                $items[$key]['report'] = ['file' => $report[ReportTools::FILE], 'title' => $report[ReportTools::TITLE], 'bytes' => $report[ReportTools::BYTES]];
+            }
+        }
 
         return $key;
     }
@@ -399,7 +406,7 @@ final readonly class HatfieldHandler
     /** @return Item */
     private function item(string $kind, string $text = ''): array
     {
-        return ['kind' => $kind, 'text' => $text, 'title' => '', 'status' => '', 'input' => null, 'chart' => null];
+        return ['kind' => $kind, 'text' => $text, 'title' => '', 'status' => '', 'input' => null, 'chart' => null, 'report' => null];
     }
 
     private function failed(HatfieldChat $chat, \Throwable $error): void

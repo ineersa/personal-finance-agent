@@ -34,6 +34,13 @@ final readonly class CsvParser
         return self::transactions($rows, $mapping, $currency);
     }
 
+    public static function isDate(#[\SensitiveParameter] string $value): bool
+    {
+        $date = date_parse($value);
+
+        return 0 === $date['error_count'] && 0 === $date['warning_count'] && false !== $date['year'] && false !== $date['month'] && false !== $date['day'] && !isset($date['relative']);
+    }
+
     /** @return non-empty-list<list<string>> */
     private function read(#[\SensitiveParameter] string $content): array
     {
@@ -123,8 +130,7 @@ final readonly class CsvParser
         $grouping = 'fr_FR' === $mapping['numberLocale'] ? [' ', "\u{00A0}", "\u{202F}"] : [(string) $formatter->getSymbol(\NumberFormatter::GROUPING_SEPARATOR_SYMBOL)];
         $parsed = [];
         foreach ($rows as $index => $row) {
-            $date = date_parse($row[$mapping['date']]);
-            if ($date['error_count'] > 0 || $date['warning_count'] > 0 || false === $date['year'] || false === $date['month'] || false === $date['day'] || isset($date['relative'])) {
+            if (!self::isDate($row[$mapping['date']])) {
                 throw new ImportException('Expected a valid absolute date or datetime in record '.($index + 1).'.');
             }
             $debit = $row[$mapping['debit']];

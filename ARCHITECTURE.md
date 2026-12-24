@@ -68,7 +68,7 @@ flowchart TD
     Upload["Upload statement"]
     Queued["Queued\nPrivate bytes and metadata saved"]
     Running["Running: worker reads CSV or XLSX\nUp to 8 sample rows + source context"]
-    Layout["Decision model: table layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
+    Layout["PHP: columns that can hold dates, text and amount pairs\nDecision model: choose date, description, optional currency,\nand which amount column is money out\nIdentify header and number format + evidence probabilities"]
     Check{"PHP: layout evidence sufficient\nand mapping consistent?"}
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
     Classify["Decision model: category, meaning and recurrence\nOne request per 80 transactions + category catalog\nChoice + evidence probability for each dimension"]
@@ -124,7 +124,7 @@ sequenceDiagram
         Model-->>Hatfield: Text or tool call
         opt Finance tool
             Hatfield->>Tools: Call with the owner's token, through hatfield-proxy
-            Tools-->>Hatfield: Rows, CSV path or chart
+            Tools-->>Hatfield: Rows, CSV path, chart or report
         end
         opt Calculation
             Hatfield->>Hatfield: bash or Python inside the container
@@ -147,7 +147,7 @@ Search runs `rg` over Hatfield's conversation files, mounted read-only in the we
 
 The SQL tools open only the owner's finance file read-only, with a default-deny SQLite authorizer and bounded input and result sizes. **They have no hard execution deadline.** SQLite arithmetic and aggregates may be approximate. Draft visibility is intentional; leaving drafts out of ordinary answers is prompt guidance.
 
-Unovis renders charts locally with its packaged runtime. The application chooses the output path and keeps the document privately with the chat. It serves charts only to the owner, inside an iframe with `sandbox="allow-scripts"` and a restrictive CSP, without same-origin privileges or network access. Model-written JavaScript is never run in the browser.
+Unovis renders charts locally with its packaged runtime. The application chooses the output path and keeps the document privately with the chat. It serves charts only to the owner, inside an iframe with `sandbox="allow-scripts"` and a restrictive CSP, without same-origin privileges or network access. Model-written JavaScript is never run in the browser. PDF reports are written in Hatfield's container, copied to the same private storage and served only as downloads.
 
 ## Storage and trust boundaries
 
@@ -165,7 +165,7 @@ flowchart TB
             Statements["statements/\nprivate raw bytes"]
         end
         Private["app_private volume\nlocks"]
-        Retained["app_charts volume\nprivate charts per chat"]
+        Retained["app_charts volume\nprivate charts and reports per chat"]
         Queue["broker_data volume\nbroker DB + Unix socket\nnot the application DB"]
         Staging["chart_output volume\nprivate internal staging"]
         MCP["Unovis service\nno DB / credentials / uploads"]

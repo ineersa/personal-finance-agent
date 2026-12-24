@@ -59,7 +59,7 @@ vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrud
 | Live import | Upload one canonical CSV, correct draft fields and classifications, save and continue editing, save and return, delete another row, approve remaining statement rows, reload corrections, view statement detail, verify and click the original CSV download, delete that uploaded statement |
 | PDF import | Upload a PDF statement, read by the local model, and review its drafts |
 | Finance MCP | The finance tools as a terminal client uses them |
-| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, ask about a pasted image, reload, delete the chat |
+| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, ask about a pasted image, ask for a PDF report, reload, download the report, delete the chat |
 
 CRUD and authentication views are in `tests/E2E/`; imports, the finance tools and the chat are in `tests/Live/`. Jev and the local model answer from genuine recordings. The application, worker, broker, Mercure, chart service and Hatfield are real. Apart from the owner-approved invalid currency step for sources, the journeys do not cover invalid submissions, repeated approval, ownership attacks, failures, redelivery, hostile input or concurrent processing. Those require separate permission. Reset remains untested by owner instruction.
 
@@ -204,7 +204,7 @@ Do not add `--volumes`: databases, statements and conversations live there. Do n
 
 ### Charts
 
-`HatfieldChatTest` checks that the chart panel shows the chart, that its amounts match the canonical statement, and that the saved chart returns after a reload. Build the pinned official Unovis release without affecting running services with `vendor/bin/castor charts:build --browser`; `browser:stack:up` then deploys it. Chart files are in `var/browser-live/browser/charts` for this stack and in `var/charts` for development. The `chart_output` volume is staging only.
+`HatfieldChatTest` checks that the chart panel shows the chart, that its amounts match the canonical statement, and that the saved chart returns after a reload. Build the pinned official Unovis release without affecting running services with `vendor/bin/castor charts:build --browser`; `browser:stack:up` then deploys it. Charts and PDF reports are in `var/browser-live/browser/charts` for this stack and in `var/charts` for development. The `chart_output` volume is staging only.
 
 ### Recorded model answers
 
@@ -216,7 +216,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 | `local` | Local model, for PDF statements | `LOCAL_CASSETTE_RECORD=1` |
 | `hatfield` | Local model, for the chat | `LOCAL_CASSETTE_RECORD=1` |
 
-Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings.
+Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings. Without one, the reply fails at once, and the log of the `model` service names the missing file. After a failed `test`, that log is also in `var/qa/test/stdout.log`.
 
 `ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Four values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, Hatfield's scratch directory, and file times printed by `ls`. Everything else must be the same, including tool results and page images. Recorded answers are never changed, and the model names files by paths with the chat's ID in them. Therefore the chat journey always uses the same ID, and deletes that chat before and after. Replay is immediate, so it does not show how streaming feels with a real model.
 
