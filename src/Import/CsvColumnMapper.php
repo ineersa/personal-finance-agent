@@ -35,11 +35,13 @@ final readonly class CsvColumnMapper
         }
         $dates = array_filter($dateTests, $holds);
         $others = array_filter(array_keys($rows[0]), static fn (int $column): bool => !isset($dates['column_'.$column]));
+        // Spreadsheets can have hundreds of unused columns. Two unused columns are never a pair.
+        $unused = array_filter($others, static fn (int $column): bool => '' === implode('', array_column($rows, $column)));
         foreach ($others as $debit) {
             if (!$holds(static fn (array $row): bool => self::isAmountOrEmpty($row[$debit]))) {
                 $textTests['column_'.$debit] = static fn (array $row): bool => '' !== $row[$debit];
             }
-            foreach (array_diff($others, [$debit]) as $credit) {
+            foreach (array_diff($others, [$debit], \in_array($debit, $unused, true) ? $unused : []) as $credit) {
                 $pairs['column_'.$debit.'_out_column_'.$credit.'_in'] = ['debit' => $debit, 'credit' => $credit];
                 $pairTests['column_'.$debit.'_out_column_'.$credit.'_in'] = static fn (array $row): bool => self::isAmountOrEmpty($row[$debit]) && self::isAmountOrEmpty($row[$credit]) && ('' === $row[$debit]) !== ('' === $row[$credit]);
             }
