@@ -247,6 +247,13 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
     .finance-chat .composer-toolbar { justify-content: flex-end; }
 }
 
+.chat-images { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.chat-images[hidden] { display: none; }
+.chat-images img { display: block; border: 1px solid #444449; border-radius: 8px; background: #111112; }
+.chat-question .chat-images img { max-width: 100%; max-height: 220px; }
+.chat-composer .chat-images li { position: relative; color: #a2a2aa; font-size: 11px; text-align: center; }
+.chat-composer .chat-images img { height: 64px; max-width: 128px; object-fit: cover; }
+.chat-composer .chat-images button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border: 1px solid #444449; border-radius: 50%; background: #222225; color: #ededee; font-size: 13px; line-height: 1; }
 .chat-notice { margin: 10px 0 0; color: #878790; font-size: 12px; }
 .chat-tool { margin: 0; border: 1px solid transparent; border-radius: .6rem; padding: .2rem .6rem; color: #a2a2aa; }
 .chat-tool[open] { border-color: #444449; padding-bottom: .8rem; }

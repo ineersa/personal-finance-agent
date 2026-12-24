@@ -7,8 +7,12 @@ namespace App\Chat;
 use App\Import\StatementFormat;
 use App\Import\StatementUpload;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Attribute\AsTwigFilter;
 
@@ -22,9 +26,19 @@ final readonly class Attachments
     public const string DIRECTORY = '/chat-files';
     /** All kinds together. PHP's post_max_size leaves room for these (docker/frankenphp/uploads.ini). */
     public const int MAX_FILES = 10;
+    /** The limits of view_image: Hatfield's defaults, and the height from docker/hatfield/settings.yaml. */
+    public const int IMAGE_BYTES = 10485760;
+    public const int IMAGE_WIDTH = 4096;
+    public const int IMAGE_HEIGHT = 4096;
 
     private const string STATEMENT = '[File #%d: %s — a statement, import it with upload_statement]';
     private const string STATEMENT_PATTERN = '~\[File #\d+: '.self::DIRECTORY.'/[0-9a-f-]{36}/file-\d+/([^/\]\s]+) — a statement, import it with upload_statement\]~u';
+    private const array IMAGE_EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+
+    /** The same texts as in Hatfield's terminal. */
+    private const string IMAGE_PLACEHOLDER = '[Image #%d]';
+    private const string IMAGE = '[Image #%d: %s — inspect this file with the view_image tool]';
+    private const string IMAGE_PATTERN = '~\[Image #(\d+): '.self::DIRECTORY.'/[0-9a-f-]{36}/(pasted-image-\1\.[a-z]+) — inspect this file with the view_image tool\]~u';
     /** File systems allow 255. */
     private const int NAME_BYTES = 200;
 
@@ -36,14 +50,16 @@ final readonly class Attachments
      * Saves the files in the chat's folder.
      *
      * @param array<UploadedFile> $files
+     * @param array<UploadedFile> $images by the number in their placeholder; one without a placeholder is left out
      *
      * @return string the text for Hatfield, with a reference to each file
      *
      * @throws \DomainException with a message for the user when a file is refused; nothing is saved then
      */
-    public function save(string $chatId, string $text, array $files): string
+    public function save(string $chatId, string $text, array $files, array $images): string
     {
-        if (\count($files) > self::MAX_FILES) {
+        $images = array_filter($images, static fn (int|string $number): bool => \is_int($number) && str_contains($text, \sprintf(self::IMAGE_PLACEHOLDER, $number)), \ARRAY_FILTER_USE_KEY);
+        if (\count($files) + \count($images) > self::MAX_FILES) {
             throw new \DomainException('Attach at most '.self::MAX_FILES.' files to a message.');
         }
         foreach ($files as $file) {
@@ -52,6 +68,19 @@ final readonly class Attachments
             }
         }
         $directory = self::DIRECTORY.'/'.$chatId;
+        foreach ($images as $number => $image) {
+            $placeholder = \sprintf(self::IMAGE_PLACEHOLDER, $number);
+            foreach ($this->validator->validate($image, new Image(maxSize: self::IMAGE_BYTES, mimeTypes: array_keys(self::IMAGE_EXTENSIONS), maxWidth: self::IMAGE_WIDTH, maxHeight: self::IMAGE_HEIGHT, mimeTypesMessage: 'Only JPEG, PNG, GIF and WebP images can be added.')) as $violation) {
+                throw new \DomainException($placeholder.': '.$violation->getMessage());
+            }
+            if (\in_array($number, self::imageNumbers($chatId), true)) {
+                throw new \DomainException($placeholder.' was already sent from another page. Copy your text, reload the page and add the image again.');
+            }
+        }
+        foreach ($images as $number => $image) {
+            $path = $image->move($directory, 'pasted-image-'.$number.'.'.self::IMAGE_EXTENSIONS[$image->getMimeType()])->getPathname();
+            $text = str_replace(\sprintf(self::IMAGE_PLACEHOLDER, $number), \sprintf(self::IMAGE, $number, $path), $text);
+        }
         $saved = glob($directory.'/file-*');
         $number = false === $saved ? 0 : \count($saved);
         $references = [];
@@ -64,19 +93,42 @@ final readonly class Attachments
         return trim($text."\n\n".implode("\n", $references));
     }
 
-    /** @return array{text: string, files: list<string>} what the user wrote, and the names of the files */
+    /** @return array{text: string, files: list<string>, images: array<int, string>} what the user wrote, the names of the files, and the image files by number */
     #[AsTwigFilter('split_attachments')]
     public static function split(string $text): array
     {
         preg_match_all(self::STATEMENT_PATTERN, $text, $matches);
+        preg_match_all(self::IMAGE_PATTERN, $text, $images);
 
-        return ['text' => trim((string) preg_replace(self::STATEMENT_PATTERN, '', $text)), 'files' => $matches[1]];
+        return ['text' => self::plain(trim((string) preg_replace(self::STATEMENT_PATTERN, '', $text))), 'files' => $matches[1], 'images' => array_combine($images[1], $images[2])];
     }
 
     /** The message with names instead of references, for the chat's title and the search. */
     public static function plain(string $text): string
     {
-        return (string) preg_replace(self::STATEMENT_PATTERN, '$1', $text);
+        return (string) preg_replace([self::STATEMENT_PATTERN, self::IMAGE_PATTERN], ['$1', '[Image #$1]'], $text);
+    }
+
+    public function nextImage(string $chatId): int
+    {
+        return max([0, ...self::imageNumbers($chatId)]) + 1;
+    }
+
+    /** The type was checked when the image was saved, and only the app can write it. */
+    public function image(string $chatId, string $file): BinaryFileResponse
+    {
+        $path = self::DIRECTORY.'/'.$chatId.'/'.$file;
+        $type = array_search(pathinfo($file, \PATHINFO_EXTENSION), self::IMAGE_EXTENSIONS, true);
+        if (false === $type || !is_file($path)) {
+            throw new NotFoundHttpException('Image unavailable.');
+        }
+
+        return new BinaryFileResponse($path, headers: [
+            'Content-Type' => $type,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ], public: false, contentDisposition: ResponseHeaderBag::DISPOSITION_INLINE);
     }
 
     public function remove(string $chatId): void
@@ -88,6 +140,14 @@ final readonly class Attachments
     {
         $folders = glob(self::DIRECTORY.'/*');
         $this->filesystem->remove(false === $folders ? [] : $folders);
+    }
+
+    /** @return list<int> */
+    private static function imageNumbers(string $chatId): array
+    {
+        $saved = glob(self::DIRECTORY.'/'.$chatId.'/pasted-image-*');
+
+        return array_map(static fn (string $path): int => (int) substr(basename($path), \strlen('pasted-image-')), false === $saved ? [] : $saved);
     }
 
     /** The browser's name is untrusted. It becomes a part of a path and of the text, and the model uses it in commands. */
