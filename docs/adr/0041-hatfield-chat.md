@@ -70,7 +70,7 @@ Each session gets a bearer token for its owner, derived from the owner's email a
 
 ### Version
 
-The image takes the latest Hatfield release and checks it against that release's checksum file. A normal build picks up a new release; it does not touch a running container. No version is pinned. The version tested for this decision is v0.5.5.
+The image takes the latest Hatfield release and checks it against that release's checksum file. A normal build picks up a new release; it does not touch a running container. No version is pinned. The version tested for this decision is v0.5.5. The context use needs v0.6.1; an older version shows nothing.
 
 After an update, look at the tools the model gets, and record the browser journey again when it fails ([TESTING.md](../../TESTING.md#recorded-model-answers)).
 
