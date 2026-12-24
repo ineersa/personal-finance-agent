@@ -75,7 +75,7 @@ final readonly class ChartTools
             $http = new Psr18Client(new NativeHttpClient(['timeout' => 15, 'max_duration' => 45, 'max_redirects' => 0]), $factory, $factory);
             $client = Client::builder()->setClientInfo('finance-charts', '1.0')->setInitTimeout(10)->setRequestTimeout(45)->setMaxRetries(0)->build();
             $client->connect(new HttpTransport(ChartToolset::ENDPOINT, httpClient: $http, requestFactory: $factory, streamFactory: $factory));
-            $result = $client->callTool($generator, [...array_filter($fields, static fn (mixed $value): bool => null !== $value), 'title' => $title, 'data' => $data, 'theme' => ChartToolset::THEME, 'colors' => ChartToolset::COLORS, 'outputType' => ChartToolset::OUTPUT_TYPE, 'outputPath' => $path]);
+            $result = $client->callTool($generator, [...ChartToolset::keepBarLabelsOnOneLine([...array_filter($fields, static fn (mixed $value): bool => null !== $value), 'data' => $data]), 'title' => $title, 'theme' => ChartToolset::THEME, 'colors' => ChartToolset::COLORS, 'outputType' => ChartToolset::OUTPUT_TYPE, 'outputPath' => $path]);
             if ($result->isError) {
                 $text = implode("\n", array_map(static fn (TextContent $content): string => $content->text, array_filter($result->content, static fn (mixed $content): bool => $content instanceof TextContent)));
                 throw new ToolCallException(str_replace($path, '[private chart output]', $text));
