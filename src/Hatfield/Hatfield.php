@@ -61,6 +61,9 @@ final class Hatfield
     private const string PROJECT = '/hatfield/project';
     /** Reached through hatfield-proxy, the only way out of Hatfield's network. */
     private const string MCP_URL = 'http://hatfield-proxy:8080/mcp';
+    /** Hatfield's own limit is 30 seconds, and an import can take longer. A version that does not know the key ignores it. */
+    private const string MCP_TIMEOUT_KEY = 'hatfield.timeoutMs';
+    private const int MCP_TIMEOUT_MS = 600_000;
     private const string SOCKET = 'unix:///run/hatfield/acp.sock';
     private const string EFFORT_OPTION = 'effort';
     /** Hatfield's name for no reasoning. */
@@ -266,7 +269,7 @@ final class Hatfield
         if (isset($this->open[$chat->id]) && !$load) {
             return [];
         }
-        $servers = [new Http(self::MCP_SERVER, self::MCP_URL, [new HttpHeader('Authorization', 'Bearer '.$this->tokens->tokenFor($chat->user))])];
+        $servers = [new Http(self::MCP_SERVER, self::MCP_URL, [new HttpHeader('Authorization', 'Bearer '.$this->tokens->tokenFor($chat->user))], [self::MCP_TIMEOUT_KEY => self::MCP_TIMEOUT_MS])];
         $prompt = new SystemPrompt(SystemPromptMode::Append, [new Text($this->open[$chat->id] ?? $instructions)]);
         if (null === $chat->sessionId) {
             $response = $connection->newSession(new NewSessionRequest(self::PROJECT, $servers, systemPrompt: $prompt), $timeout)->await();

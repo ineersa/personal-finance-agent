@@ -5,8 +5,8 @@ A statement deletion removes its private copy and all linked transactions, not t
 ## Import
 
 1. List files and sources. Confirm the file, account or card, currency and instrument kind. Create or correct the source if needed.
-2. Ask for consent: PDF page images go to the local model, or without one the entire PDF goes to connected ChatGPT; CSV/XLSX row samples and transaction details from all formats go to Jev. Upload by name, not contents.
-3. Check statement status until completed. If failed, explain why and ask before retrying. Don't upload a second copy.
+2. Upload by name, not contents. Being asked to import a file is enough: do not ask again. The upload returns when the import has ended. If it failed, explain why and ask before retrying. Don't upload a second copy.
+3. If the status is still queued or running after that, tell the owner and check it when they ask next, never by waiting in bash.
 4. Search drafts for that statement. Follow every truncated page. Show drafts and flag uncertain dates, amounts, direction, category, meaning and recurrence. Apply agreed corrections, then show the revised summary.
 5. Approve only after explicit owner confirmation. If validation fails, correct the reported fields and confirm again. Summarize approved count and outstanding issues.
 

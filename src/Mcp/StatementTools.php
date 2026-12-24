@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Entity\User;
+use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Statement;
 use App\Import\ImportException;
 use App\Import\StatementFormat;
@@ -15,7 +16,9 @@ use App\Repository\TransactionRepository;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\Notification\ProgressNotification;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\RequestContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -26,6 +29,9 @@ final class StatementTools
 {
     private const string INBOX = '/statement-inbox';
     private const int LIMIT = 50;
+    /** The tool answers before the client stops waiting (Hatfield::MCP_TIMEOUT_MS). */
+    private const int WAIT_SECONDS = 570;
+    private const int POLLS_PER_SECOND = 4;
 
     /** @var list<array{Statement, User}> */
     private array $pending = [];
@@ -69,32 +75,31 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'upload_statement', description: 'With owner consent, copy a listed file (max 10 MiB) and queue processing. PDF page images go to the local model if configured, otherwise the entire PDF goes to the connected ChatGPT account; CSV/XLSX row samples and transaction details from all formats go to the configured Jev provider. Returns queued; check list_statements for dispatch failures and progress.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
-    public function upload(string $filename, int $sourceId, bool $providerConsent): array
+    #[McpTool(name: 'upload_statement', description: 'Import a listed file (max 10 MiB). The local model and the configured decision server process it. Returns when the import has completed or failed, with the number of drafts.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
+    public function upload(string $filename, int $sourceId, RequestContext $context): array
     {
-        if (!$providerConsent) {
-            throw new ToolCallException('providerConsent: ask the owner before sending data to providers.');
-        }
         $path = $this->path($filename) ?? throw new ToolCallException('filename: choose a file from list_files.');
         $source = $this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.');
+        $active = $this->statements->findActive($source, (string) hash_file('sha256', $path));
+        if (null !== $active) {
+            // The model can repeat a call that ran into a time limit while the import went on.
+            return $this->wait($active, $context);
+        }
         try {
             $owner = $this->owner();
             $statement = $this->uploads->upload($owner, $source, new UploadedFile($path, $filename, test: true), dispatch: false);
-            $this->pending[] = [$statement, $owner];
-
-            return $this->summary($statement);
         } catch (ImportException $e) {
             throw new ToolCallException($e->getMessage());
         }
+        $this->pending[] = [$statement, $owner];
+
+        return $this->wait($statement, $context);
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'retry_statement', description: 'Retry a failed or stalled running import without transactions. Same provider disclosure and consent as upload. Returns queued; check list_statements for dispatch failures and progress.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
-    public function retry(int $statementId, bool $providerConsent): array
+    #[McpTool(name: 'retry_statement', description: 'Retry a failed or stalled running import without transactions. Returns like upload_statement.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
+    public function retry(int $statementId, RequestContext $context): array
     {
-        if (!$providerConsent) {
-            throw new ToolCallException('providerConsent: ask the owner before retrying provider processing.');
-        }
         $statement = $this->statement($statementId);
         try {
             $owner = $this->owner();
@@ -104,13 +109,11 @@ final class StatementTools
         } catch (ImportException $e) {
             throw new ToolCallException($e->getMessage());
         }
-
         $this->pending[] = [$statement, $owner];
 
-        return $this->summary($statement);
+        return $this->wait($statement, $context);
     }
 
-    // Run broker I/O outside the SDK tool Fiber: both the SDK and Amp resume the current Fiber.
     #[AsEventListener(event: KernelEvents::RESPONSE)]
     public function dispatchPending(ResponseEvent $event): void
     {
@@ -150,6 +153,32 @@ final class StatementTools
         }
 
         return ['deleted' => $statementId, 'warning' => $warning];
+    }
+
+    /**
+     * The first progress notification makes the SDK answer with a stream, which Symfony sends after the response event:
+     * the import is dispatched there, outside the SDK's tool Fiber, because both the SDK and Amp resume the current one.
+     * The later ones let the client notice Stop, which it checks only when something arrives. Hatfield asks for no
+     * progress, so the request's ID stands in for the token.
+     *
+     * @return array<string,mixed>
+     */
+    private function wait(Statement $statement, RequestContext $context): array
+    {
+        set_time_limit(self::WAIT_SECONDS + 30);
+        $token = $context->getRequest()->getMeta()['progressToken'] ?? $context->getRequest()->getId();
+        for ($second = 0; $second < self::WAIT_SECONDS; ++$second) {
+            $context->getClientGateway()->notify(new ProgressNotification($token, $second, message: $statement->processingStatus->value));
+            for ($poll = 0; $poll < self::POLLS_PER_SECOND; ++$poll) {
+                $this->statements->refresh($statement);
+                if (!\in_array($statement->processingStatus, [ProcessingStatus::Queued, ProcessingStatus::Running], true)) {
+                    return $this->summary($statement) + ['drafts' => \count($this->transactions->draftsForStatement($statement))];
+                }
+                usleep(intdiv(1_000_000, self::POLLS_PER_SECOND));
+            }
+        }
+
+        return $this->summary($statement);
     }
 
     private function path(string $name): ?string

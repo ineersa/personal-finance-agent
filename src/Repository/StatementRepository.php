@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Enum\ProcessingStatus;
+use App\Finance\Entity\Source;
 use App\Finance\Entity\Statement;
 use App\Finance\Entity\Transaction;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,6 +25,16 @@ final readonly class StatementRepository
     public function find(int $id): ?Statement
     {
         return $this->entityManager->find(Statement::class, $id);
+    }
+
+    public function findActive(Source $source, string $sha256): ?Statement
+    {
+        return $this->entityManager->getRepository(Statement::class)->findOneBy(['source' => $source, 'sha256' => $sha256, 'processingStatus' => [ProcessingStatus::Queued, ProcessingStatus::Running]]);
+    }
+
+    public function refresh(Statement $statement): void
+    {
+        $this->entityManager->refresh($statement);
     }
 
     public function transition(int $id, string $filename, ProcessingStatus $from, ProcessingStatus $to, ?string $error = null, bool $withoutTransactions = false): bool
