@@ -34,7 +34,7 @@ Nothing about a reply is stored in the application.
 
 Search reads Hatfield's files with `rg`, without an index. Only questions and answers of the user's own chats count. The files are untrusted, because bash can write them.
 
-Deleting a chat deletes the Hatfield session, the chat's charts and its attached files.
+Deleting a chat deletes the Hatfield session, the chat's charts and its attached files. Deleting an account deletes the attached files of its chats too.
 
 ### Tools and instructions
 
