@@ -29,7 +29,7 @@
                 </div>
                 <div class="chat-compose-area">
                     <button class="chat-jump" type="button" data-chat-view-target="jump" data-action="chat-view#jumpToLatest" hidden>Jump to latest ↓</button>
-                    <form class="chat-composer" method="post" action="{{ path(constant(controller ~ 'PROMPT_ROUTE'), {id: chat_id}) }}" data-turbo="true" data-action="turbo:submit-start->chat-view#submissionStarted turbo:submit-end->chat-view#submissionFinished">
+                    <form class="chat-composer" method="post" enctype="multipart/form-data" action="{{ path(constant(controller ~ 'PROMPT_ROUTE'), {id: chat_id}) }}" data-turbo="true" data-action="turbo:submit-start->chat-view#submissionStarted turbo:submit-end->chat-view#submissionFinished">
                         <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
                         <p id="hatfield-notice-{{ chat_id }}" role="status" data-chat-view-target="error"></p>
                         <label class="visually-hidden" for="hatfield-question">Your message</label>

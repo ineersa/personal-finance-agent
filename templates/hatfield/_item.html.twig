@@ -1,7 +1,11 @@
 {% set handler = 'App\\MessageHandler\\HatfieldHandler::' %}
 {% set id = 'hatfield-' ~ chat_id ~ '-' ~ key %}
 {% if item.kind == constant(handler ~ 'USER') %}
-    <div class="chat-question" id="{{ id }}"><span class="visually-hidden">You</span><p>{{ item.text }}</p></div>
+    {% set message = item.text|split_attachments %}
+    <div class="chat-question" id="{{ id }}"><span class="visually-hidden">You</span>
+        {%- if message.files %}<ul class="chat-files" aria-label="Attached files">{% for file in message.files %}<li class="chat-file">{{ file }}</li>{% endfor %}</ul>{% endif -%}
+        {%- if message.text %}<p>{{ message.text }}</p>{% endif -%}
+    </div>
 {% elseif item.kind == constant(handler ~ 'ASSISTANT') %}
     <div class="chat-reply" id="{{ id }}"{{ item.text|trim is empty ? ' hidden' }}><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
 {% elseif item.kind == constant(handler ~ 'NOTICE') %}

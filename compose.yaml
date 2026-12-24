@@ -29,6 +29,7 @@ services:
     volumes:
       - chart_output:/chart-output
       - hatfield_exports:/exports
+      - chat_files:/chat-files
       # Read-only, for the search.
       - hatfield_data:/hatfield:ro
     ports:
@@ -57,6 +58,7 @@ services:
     volumes:
       - hatfield_data:/hatfield
       - hatfield_exports:/exports:ro
+      - chat_files:/chat-files:ro
       - hatfield_socket:/run/hatfield
     networks: [hatfield]
     healthcheck:
@@ -110,6 +112,7 @@ volumes:
   hatfield_data:
   hatfield_socket:
   hatfield_exports:
+  chat_files:
 ###> symfony/mercure-bundle ###
   mercure_data:
   mercure_config:
