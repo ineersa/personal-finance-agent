@@ -12,9 +12,10 @@ use Symfony\Component\Yaml\Yaml;
 
 final class HatfieldChatTest extends FinanceNetworkBrowserTest
 {
+    /** Recorded answers name files by a path with the chat's ID, so it is the same in every run. A free ID is a new chat. */
+    private const string CHAT = '/home/chat/01900000-0000-7000-8000-000000000060';
     private const string QUESTION = 'Show my September 2026 spending by category for Maple Harbour Rewards Visa · 4826 in CAD as a horizontal bar chart with every category, excluding card repayments. Briefly summarize the biggest expenses.';
     private const string FOLLOW_UP = 'Which category in that chart was the largest?';
-
     private const string ATTACHED = '2026-10.csv';
     private const string ABOUT_ATTACHED = 'What is the largest withdrawal in this file? Do not import it.';
     private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
@@ -23,10 +24,18 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     public function testChartReloadFollowUpAndAttachments(): void
     {
         $this->login();
-        $page = $this->visit('/home/chat');
-        $page->waitForURL('**/home/chat/*');
+        $this->deleteChat(); // A run that was killed can have left it.
+        try {
+            $this->converse();
+        } finally {
+            $this->deleteChat();
+        }
+    }
+
+    private function converse(): void
+    {
+        $page = $this->visit(self::CHAT);
         $this->ask(self::QUESTION);
-        $this->createdArtifactUrl = $page->url();
         $page->locator('.chat-chart-link')->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         $src = (string) $page->locator('.chat-chart-panel iframe')->getAttribute('src');
@@ -78,7 +87,15 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->locator('.chat-question img')->waitFor();
         self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));
         $page->locator('[data-chat-send]:not([disabled])')->waitFor();
-        $this->deleteCreatedChat();
+    }
+
+    private function deleteChat(): void
+    {
+        $page = $this->visit(self::CHAT);
+        if (0 !== $page->locator('#chat-navigation-row-'.basename(self::CHAT))->count()) {
+            $this->createdArtifactUrl = $page->url();
+            $this->deleteCreatedChat();
+        }
     }
 
     private function ask(string $question): void
