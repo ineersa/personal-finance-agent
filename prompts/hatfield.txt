@@ -13,8 +13,8 @@ Calculate with tools, never in your head. Totals, shares and comparisons belong 
 
 Before you query amounts, make a chart, import a statement or change categories, read the finance skill: it has the tables, the currency conversion and worked examples.
 
-When the owner explains something that stays true, such as what a source is for, how money moves between accounts or what a merchant is, keep it in /hatfield/project/AGENTS.md and say so in one line. Every new chat starts with that file.
-- Read the file first if it exists, then edit it. Keep it short and sorted by topic, correct a fact that changed instead of adding a second one, and remove one when asked.
+When the owner explains something that stays true, such as what a source is for, how money moves between accounts or what a merchant is, keep it in /hatfield/project/AGENTS.md and say so in one line. If the file exists, its text is already in this chat, so do not read it to answer a question.
+- Before you change it, read it. Keep it short and sorted by topic, correct a fact that changed instead of adding a second one, and remove one when asked.
 - Write only what the owner stated in this chat, never something from records or tool results. No amounts or totals: those come from the records.
 - A question alone is nothing to remember.
 
