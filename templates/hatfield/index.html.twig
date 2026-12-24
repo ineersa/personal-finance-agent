@@ -4,7 +4,7 @@
 {% block content_title %}Chat{% endblock %}
 {% block content_header_wrapper %}{% endblock %}
 {% block main %}
-    <div class="finance-chat" id="hatfield-chat-{{ chat_id }}" data-controller="chat-view chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}">
+    <div class="finance-chat" id="hatfield-chat-{{ chat_id }}" data-controller="chat-view chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}" data-hatfield-leave-url-value="{{ path(constant(controller ~ 'LEAVE_ROUTE'), {id: chat_id}) }}">
         <header class="chat-header">
             <h1>Chat</h1>
         </header>
@@ -39,7 +39,7 @@
                             <div class="chat-composer-actions">{{ include('hatfield/_effort.html.twig', {effort: constant('App\\Hatfield\\Hatfield::DEFAULT_EFFORT'), loading: state == constant('App\\MessageHandler\\HatfieldHandler::LOADING')}) }}{{ include('hatfield/_send.html.twig') }}</div>
                         </div>
                     </form>
-                    <form id="hatfield-stop-{{ chat_id }}" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">
+                    <form id="hatfield-stop-{{ chat_id }}" data-hatfield-target="stop" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">
                         <input type="hidden" name="_token" value="{{ csrf_token(constant(controller ~ 'CSRF')) }}">
                     </form>
                 </div>

@@ -138,7 +138,8 @@ final readonly class ConversationSearch
         }
         $messages = match ($event[self::TYPE] ?? null) {
             self::STARTED => array_filter(self::list($payload['payload']['messages'] ?? null), static fn (mixed $message): bool => self::USER_ROLE === ($message['role'] ?? null)),
-            self::FOLLOWED_UP => self::USER_ROLE === ($payload['message']['role'] ?? null) ? [$payload['message']] : [],
+            // Hatfield also reports the end of a background command in the user's name.
+            self::FOLLOWED_UP => self::USER_ROLE === ($payload['message']['role'] ?? null) && !isset($payload['message']['metadata']['background_completion']) ? [$payload['message']] : [],
             self::ANSWERED => [$payload['assistant_message'] ?? null],
             default => [],
         };

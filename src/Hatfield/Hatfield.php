@@ -69,9 +69,10 @@ final class Hatfield
     /** Hatfield's name for no reasoning. */
     private const string EFFORT_OFF = 'off';
     private const int TIMEOUT = 60;
-    /** An open session takes about 450 MB in Hatfield, and opening it again two seconds. */
-    private const int CLOSE_AFTER_SECONDS = 300;
-    private const int MAX_UNUSED = 3;
+    /** A reload or a quick return keeps the session, and with it the background commands that it runs. */
+    private const int CLOSE_AFTER_SECONDS = 30;
+    /** An open session takes about 425 MB in Hatfield, which has 4 GB for these and up to five replies. The oldest is closed, also when a page still shows it. */
+    private const int MAX_UNUSED = 4;
     /** With the unused ones this stays below the memory limit of Hatfield's container; more replies wait. */
     private const int MAX_REPLYING = 5;
 
@@ -79,11 +80,13 @@ final class Hatfield
     private ?Future $connection = null;
     /** @var array<string, string> the instructions of each open session, per chat */
     private array $open = [];
-    /** @var array<string, array{HatfieldChat, string}> each unused chat and the timer that closes it, oldest first */
+    /** @var array<string, HatfieldChat> open chats without a reply, oldest first */
     private array $unused = [];
+    /** @var array<string, string> the timer that closes each chat whose page was left */
+    private array $left = [];
     /** @var array<string, DeferredCancellation> the running reply, per chat */
     private array $running = [];
-    /** @var array<string, \Closure(SessionUpdate): void> per session */
+    /** @var array<string, \Closure(SessionUpdate): void> per session, also after the reply: Hatfield continues by itself when a background command ends */
     private array $replies = [];
     /** @var array<string, \Closure(SessionUpdate): void> per session; a load repeats the conversation, also during a reply */
     private array $loads = [];
@@ -103,7 +106,7 @@ final class Hatfield
     }
 
     /**
-     * @param \Closure(SessionUpdate): void $onUpdate receives the stored conversation
+     * @param \Closure(SessionUpdate): void $onUpdate receives the stored conversation, and then what comes without a question
      *
      * @return ReasoningEffort the level Hatfield keeps with the session
      */
@@ -112,6 +115,7 @@ final class Hatfield
         if (null === $chat->sessionId) {
             return self::DEFAULT_EFFORT;
         }
+        $this->use($chat);
         $lock = $this->locks->acquire($chat->id);
         $this->loads[$chat->sessionId] = $onUpdate;
         try {
@@ -124,18 +128,22 @@ final class Hatfield
             return self::DEFAULT_EFFORT;
         } finally {
             unset($this->loads[$chat->sessionId]);
-            $this->closeLater($chat);
+            if (!$this->isReplying($chat)) {
+                $this->replies[$chat->sessionId] = $onUpdate;
+            }
+            $this->keep($chat);
             $lock->release();
         }
     }
 
-    /** @param \Closure(SessionUpdate): void $onUpdate receives this reply only */
+    /** @param \Closure(SessionUpdate): void $onUpdate receives this reply, and then what comes without a question */
     public function prompt(HatfieldChat $chat, string $question, ReasoningEffort $effort, \Closure $onUpdate): StopReason
     {
         if ($this->isReplying($chat)) {
             throw new SessionBusy();
         }
         $stop = $this->running[$chat->id] = new DeferredCancellation();
+        $this->use($chat);
         $slot = $subscription = null;
         try {
             try {
@@ -170,8 +178,8 @@ final class Hatfield
                 // Destroying $stop cancels it, which would stop the next reply.
                 $stop->getCancellation()->unsubscribe($subscription);
             }
-            unset($this->running[$chat->id], $this->replies[$chat->sessionId ?? '']);
-            $this->closeLater($chat);
+            unset($this->running[$chat->id]);
+            $this->keep($chat);
             $slot?->release();
         }
     }
@@ -181,13 +189,20 @@ final class Hatfield
         ($this->running[$chat->id] ?? null)?->cancel();
     }
 
+    /** The page that showed the chat was left. A running reply ends first. */
+    public function leave(HatfieldChat $chat): void
+    {
+        EventLoop::cancel($this->left[$chat->id] ?? '');
+        $this->left[$chat->id] = EventLoop::unreference(EventLoop::delay(self::CLOSE_AFTER_SECONDS, fn () => $this->close($chat)));
+    }
+
     /** Stops a running reply first. Deleting a deleted session succeeds, so this can be repeated. */
     public function delete(HatfieldChat $chat): void
     {
         $lock = $this->locks->acquire($chat->id);
         try {
             if (null !== $chat->sessionId) {
-                unset($this->open[$chat->id]);
+                unset($this->open[$chat->id], $this->replies[$chat->sessionId]);
                 $this->connection()->deleteSession(new DeleteSessionRequest($chat->sessionId), new TimeoutCancellation(self::TIMEOUT))->await();
             }
         } finally {
@@ -230,7 +245,7 @@ final class Hatfield
                     $connection->run();
                 } finally {
                     $this->connection = null;
-                    $this->open = [];
+                    $this->open = $this->replies = [];
                 }
             })->ignore();
             $connection->initialize(new InitializeRequest(1, new ClientCapabilities(session: new ClientSessionCapabilities(notices: new NoticeCapabilities()))), new TimeoutCancellation(self::TIMEOUT))->await();
@@ -283,12 +298,23 @@ final class Hatfield
         return \is_array($response->configOptions) ? $response->configOptions : [];
     }
 
-    private function closeLater(HatfieldChat $chat): void
+    private function use(HatfieldChat $chat): void
     {
-        EventLoop::cancel($this->unused[$chat->id][1] ?? '');
+        EventLoop::cancel($this->left[$chat->id] ?? '');
+        unset($this->left[$chat->id], $this->unused[$chat->id]);
+    }
+
+    private function keep(HatfieldChat $chat): void
+    {
+        if ($this->isReplying($chat)) {
+            return; // The end of the reply comes back here.
+        }
         unset($this->unused[$chat->id]);
-        $this->unused[$chat->id] = [$chat, EventLoop::unreference(EventLoop::delay(self::CLOSE_AFTER_SECONDS, fn () => $this->close($chat)))];
-        foreach (\array_slice($this->unused, 0, -self::MAX_UNUSED) as [$oldest]) {
+        $this->unused[$chat->id] = $chat;
+        if (isset($this->left[$chat->id])) {
+            $this->leave($chat);
+        }
+        foreach (\array_slice($this->unused, 0, -self::MAX_UNUSED) as $oldest) {
             async(fn () => $this->close($oldest))->ignore();
         }
     }
@@ -297,13 +323,12 @@ final class Hatfield
     {
         $lock = $this->locks->acquire($chat->id);
         try {
-            if ($this->isReplying($chat)) {
-                return; // The end of the reply comes back here.
+            if (!isset($this->unused[$chat->id])) {
+                return; // Used again since then.
             }
-            EventLoop::cancel($this->unused[$chat->id][1] ?? '');
-            unset($this->unused[$chat->id]);
+            $this->use($chat);
             if (isset($this->open[$chat->id])) {
-                unset($this->open[$chat->id]);
+                unset($this->open[$chat->id], $this->replies[$chat->sessionId ?? '']);
                 $this->connection()->closeSession(new CloseSessionRequest((string) $chat->sessionId), new TimeoutCancellation(self::TIMEOUT))->await();
             }
         } catch (\Throwable) {

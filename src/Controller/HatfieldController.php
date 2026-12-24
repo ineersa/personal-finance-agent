@@ -14,6 +14,7 @@ use App\Hatfield\ConversationSearch;
 use App\Mcp\ChartTools;
 use App\Message\CancelHatfield;
 use App\Message\DeleteHatfield;
+use App\Message\LeaveHatfield;
 use App\Message\LoadHatfield;
 use App\Message\PromptHatfield;
 use App\MessageHandler\HatfieldHandler;
@@ -44,6 +45,7 @@ final class HatfieldController extends AbstractController
     public const string PROMPT_ROUTE = 'app_chat_prompt';
     public const string LOAD_ROUTE = 'app_chat_load';
     public const string CANCEL_ROUTE = 'app_chat_cancel';
+    public const string LEAVE_ROUTE = 'app_chat_leave';
     public const string FAVOURITE_ROUTE = 'app_chat_favourite';
     public const string DELETE_ROUTE = 'app_chat_delete';
     public const string SEARCH_ROUTE = 'app_chat_search';
@@ -116,6 +118,18 @@ final class HatfieldController extends AbstractController
     {
         $this->find($id, $user) ?? throw $this->createNotFoundException();
         $this->bus->dispatch(new CancelHatfield($id, (int) $user->getId()));
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    /** The page sends this when it goes away, also for a chat without a message. */
+    #[Route('/home/chat/{id}/leave', name: self::LEAVE_ROUTE, requirements: ['id' => Requirement::UUID_V7], methods: [Request::METHOD_POST])]
+    #[IsCsrfTokenValid(self::CSRF)]
+    public function leave(string $id, #[CurrentUser] User $user): Response
+    {
+        if (null !== $this->find($id, $user)) {
+            $this->bus->dispatch(new LeaveHatfield($id, (int) $user->getId()));
+        }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

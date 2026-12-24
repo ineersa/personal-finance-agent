@@ -4,6 +4,8 @@
     <div class="chat-question" id="{{ id }}"><span class="visually-hidden">You</span><p>{{ item.text }}</p></div>
 {% elseif item.kind == constant(handler ~ 'ASSISTANT') %}
     <div class="chat-reply" id="{{ id }}"{{ item.text|trim is empty ? ' hidden' }}><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
+{% elseif item.kind == constant(handler ~ 'NOTICE') %}
+    <p class="chat-notice" id="{{ id }}">{{ item.text }}</p>
 {% else %}
     {# "bash: ls ~/Documents": only the tool's name is made readable. #}
     {% set title = item.title|split(': ', 2) %}

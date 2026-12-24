@@ -13,6 +13,7 @@ use App\Hatfield\SessionBusy;
 use App\Mcp\ChartTools;
 use App\Message\CancelHatfield;
 use App\Message\DeleteHatfield;
+use App\Message\LeaveHatfield;
 use App\Message\LoadHatfield;
 use App\Message\PromptHatfield;
 use App\Repository\HatfieldChatRepository;
@@ -37,6 +38,7 @@ use Symfony\Component\Uid\Uuid;
 use Twig\Environment;
 
 use function Amp\async;
+use function Amp\delay;
 
 /**
  * Shows what Hatfield sends; nothing of a conversation is stored here.
@@ -48,6 +50,7 @@ final readonly class HatfieldHandler
     public const string USER = 'user';
     public const string ASSISTANT = 'assistant';
     public const string TOOL = 'tool';
+    public const string NOTICE = 'notice';
     public const string LOADING = 'loading';
     public const string READY = 'ready';
     public const string REPLYING = 'replying';
@@ -91,8 +94,24 @@ final readonly class HatfieldHandler
             $this->publish($chat, ['state' => self::LOADING]);
         }
         $items = [];
+        /** @var ?\Closure(SessionUpdate): void $follow */
+        $follow = null;
         try {
-            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
+            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items, &$follow): void {
+                if (null !== $follow) {
+                    $follow($update);
+
+                    return;
+                }
+                if ($update instanceof AgentThoughtChunk) {
+                    return;
+                }
+                if ($update instanceof AgentMessageChunk) {
+                    // A stored message comes in one piece, and two can follow each other.
+                    $items['message-'.\count($items)] = $this->item(self::ASSISTANT);
+                }
+                $this->apply($items, $update);
+            });
         } catch (\Throwable $error) {
             $this->failed($chat, $error);
             $this->publish($chat, ['status' => '', 'notice' => 'The conversation could not be loaded. Reload the page to try again.']);
@@ -101,6 +120,7 @@ final readonly class HatfieldHandler
         }
         $replying = $this->hatfield->isReplying($chat);
         $this->publish($chat, ['items' => $items, 'reset' => !$replying || [] !== $items, 'effort' => $effort, 'status' => $replying ? 'Still replying…' : '', 'state' => $replying ? self::REPLYING : self::READY, 'partial' => $replying]);
+        $follow = $this->follow($chat, $items);
     }
 
     #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
@@ -115,6 +135,15 @@ final readonly class HatfieldHandler
         } else {
             // The worker was restarted during the reply: show what is left of it, so that the page can send again.
             $this->load(new LoadHatfield($message->chatId, $message->ownerId));
+        }
+    }
+
+    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
+    public function leave(LeaveHatfield $message): void
+    {
+        $chat = $this->chat($message);
+        if (null !== $chat) {
+            $this->hatfield->leave($chat);
         }
     }
 
@@ -152,6 +181,8 @@ final readonly class HatfieldHandler
         $shown = [];
         $waiting = null;
         $status = null;
+        /** @var ?\Closure(SessionUpdate): void $follow */
+        $follow = null;
         $lastUpdate = 0.0;
         // The SDK handles updates at the same time; the page must get them one by one and in order.
         $publishing = new LocalMutex();
@@ -164,7 +195,12 @@ final readonly class HatfieldHandler
         };
         $notice = '';
         try {
-            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$items, &$waiting, &$status, &$lastUpdate): void {
+            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$items, &$waiting, &$status, &$lastUpdate, &$follow): void {
+                if (null !== $follow) {
+                    $follow($update);
+
+                    return;
+                }
                 if ($update instanceof UserMessageChunk) {
                     return; // The question is shown already.
                 }
@@ -211,6 +247,7 @@ final readonly class HatfieldHandler
             $notice = 'The reply could not be completed.';
         }
         $publishing->acquire()->release();
+        $follow = $this->follow($chat, $items, $prefix);
         if (null !== $waiting) {
             $show($waiting, $items[$waiting]);
         }
@@ -222,7 +259,54 @@ final readonly class HatfieldHandler
         $this->publish($chat, ['status' => '', 'state' => self::READY, 'notice' => $notice, 'finished' => true]);
     }
 
-    private function chat(PromptHatfield|LoadHatfield|CancelHatfield|DeleteHatfield $message): ?HatfieldChat
+    /**
+     * Shows what Hatfield sends without a question, when a background command has ended. Nothing says when that is over,
+     * so the page can send meanwhile, and the last piece is shown without waiting for another one.
+     *
+     * @param array<string, Item> $items the messages that the page shows already
+     *
+     * @return \Closure(SessionUpdate): void
+     */
+    private function follow(HatfieldChat $chat, array &$items, string $prefix = ''): \Closure
+    {
+        $shown = array_fill_keys(array_keys($items), true);
+        $complete = array_key_last($items);
+        $changed = [];
+        $publishing = false;
+
+        return function (SessionUpdate $update) use ($chat, $prefix, $complete, &$items, &$shown, &$changed, &$publishing): void {
+            if ($update instanceof AgentMessageChunk && array_key_last($items) === $complete) {
+                $items['message-'.\count($items)] = $this->item(self::ASSISTANT);
+            }
+            $key = $this->apply($items, $update);
+            if ($update instanceof Notice) {
+                $key = 'message-'.\count($items);
+                $items[$key] = $this->item(self::NOTICE, $update->title);
+            }
+            if (null === $key) {
+                return;
+            }
+            $changed[$key] = true;
+            if ($publishing) {
+                return;
+            }
+            $publishing = true;
+            async(function () use ($chat, $prefix, &$items, &$shown, &$changed, &$publishing): void {
+                while ([] !== $changed) {
+                    delay(self::UPDATE_INTERVAL);
+                    $keys = array_keys($changed);
+                    $changed = [];
+                    foreach ($keys as $key) {
+                        $this->publish($chat, ['items' => [(self::TOOL === $items[$key]['kind'] ? '' : $prefix).$key => $items[$key]], 'replace' => isset($shown[$key]), 'partial' => !isset($shown[$key])]);
+                        $shown[$key] = true;
+                    }
+                }
+                $publishing = false;
+            })->ignore();
+        };
+    }
+
+    private function chat(PromptHatfield|LoadHatfield|CancelHatfield|LeaveHatfield|DeleteHatfield $message): ?HatfieldChat
     {
         $owner = $this->users->find($message->ownerId);
 
@@ -252,6 +336,11 @@ final readonly class HatfieldHandler
             $items[$key]['text'] .= $update->content instanceof Text ? $update->content->text : '';
 
             return $key;
+        }
+        $last = $items[array_key_last($items) ?? ''] ?? null;
+        if ($update instanceof AgentThoughtChunk && self::ASSISTANT === ($last['kind'] ?? null) && '' !== $last['text']) {
+            // The next text is another message: a background command ended during the reply.
+            $items['message-'.\count($items)] = $this->item(self::ASSISTANT);
         }
         if (!$update instanceof ToolCall && !$update instanceof ToolCallUpdate) {
             return null;

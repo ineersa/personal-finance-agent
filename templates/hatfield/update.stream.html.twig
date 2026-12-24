@@ -9,7 +9,8 @@
     <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template>{% if status %}<p class="chat-progress" data-chat-response-active role="status">{{ status }}</p>{% endif %}{% if finished|default(false) %}<span data-hatfield-target="finished" hidden></span>{% endif %}</template></turbo-stream>
 {% endif %}
 {% if partial|default(false) %}
-    {# The part that is being written is not stored yet, so every page loads again at the end. #}
+    {# The part that is being written is not stored yet, or a question can come in the middle of it. So every page loads
+       again when the next reply ends. #}
     <turbo-stream action="append" target="hatfield-messages-{{ chat_id }}"><template><span id="hatfield-partial-{{ chat_id }}" data-hatfield-target="partial" hidden></span></template></turbo-stream>
 {% endif %}
 {% if notice is defined %}<turbo-stream action="update" target="hatfield-notice-{{ chat_id }}"><template>{{ notice }}</template></turbo-stream>{% endif %}

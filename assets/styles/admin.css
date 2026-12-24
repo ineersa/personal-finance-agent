@@ -286,6 +286,7 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 
 .chat-activity { list-style: none; margin: 0 0 1.25rem; padding: 0 0 0 1rem; border-left: 1px solid #444449; }
 .chat-activity-entry + .chat-activity-entry { margin-top: .8rem; }
+.chat-notice { margin: 10px 0 0; color: #878790; font-size: 12px; }
 .chat-tool { margin: 0; border: 1px solid transparent; border-radius: .6rem; padding: .2rem .6rem; color: #a2a2aa; }
 .chat-tool[open] { border-color: #444449; padding-bottom: .8rem; }
 .chat-tool summary { display: flex; align-items: center; gap: .55rem; cursor: pointer; list-style: none; font-size: .85rem; }
