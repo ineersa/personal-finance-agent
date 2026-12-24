@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Chat\Attachments;
+use App\Entity\HatfieldChat;
 use App\Entity\User;
 use App\Finance\TenantManagers;
 use App\Finance\TenantSchema;
@@ -25,7 +27,7 @@ final class UserCrudController extends AbstractCrudController
 {
     use RestrictReferencedDeletionTrait;
 
-    public function __construct(private readonly TenantSchema $schema, private readonly TenantManagers $tenants, private readonly Filesystem $filesystem)
+    public function __construct(private readonly TenantSchema $schema, private readonly TenantManagers $tenants, private readonly Filesystem $filesystem, private readonly Attachments $attachments)
     {
     }
 
@@ -50,7 +52,12 @@ final class UserCrudController extends AbstractCrudController
     public function deleteEntity(EntityManagerInterface $entityManager, object $entityInstance): void
     {
         $path = $entityInstance instanceof User ? $this->tenants->path($entityInstance) : null;
+        // The database deletes the chats with the account.
+        $chats = $entityManager->getRepository(HatfieldChat::class)->findBy(['user' => $entityInstance]);
         parent::deleteEntity($entityManager, $entityInstance);
+        foreach ($chats as $chat) {
+            $this->attachments->remove($chat->id);
+        }
         if (null !== $path) {
             foreach ([$path, $path.'-wal', $path.'-shm'] as $file) {
                 if (is_link(\dirname($file)) || is_link($file) || is_dir($file)) {

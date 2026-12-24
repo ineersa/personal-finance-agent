@@ -15,10 +15,12 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     private const string QUESTION = 'Show my September 2026 spending by category for Maple Harbour Rewards Visa · 4826 in CAD as a horizontal bar chart with every category, excluding card repayments. Briefly summarize the biggest expenses.';
     private const string FOLLOW_UP = 'Which category in that chart was the largest?';
 
+    private const string ATTACHED = '2026-10.csv';
+    private const string ABOUT_ATTACHED = 'What is the largest withdrawal in this file? Do not import it.';
     private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
     private const string IMAGE_TOTAL = '41.87';
 
-    public function testChartReloadAndFollowUp(): void
+    public function testChartReloadFollowUpAndAttachments(): void
     {
         $this->login();
         $page = $this->visit('/home/chat');
@@ -52,6 +54,14 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         self::assertStringContainsString((string) array_key_first($expected), $page->locator('.chat-reply:not([hidden])')->last()->textContent());
 
+        $page->locator('.chat-composer input[type="file"]')->setInputFiles(\dirname(__DIR__, 2).'/resources/demo-statements/chequing/'.self::ATTACHED);
+        $page->locator('.chat-composer .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
+        $this->ask(self::ABOUT_ATTACHED);
+        $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
+        self::assertSame(0, $page->locator('.chat-composer .chat-file')->count(), 'The message box must be empty again.');
+        $page->locator('.chat-reply:not([hidden])')->filter(['hasText' => '1,480'])->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+
         $question = $page->getByLabel('Your message', ['exact' => true]);
         $question->fill(self::IMAGE_QUESTION.' ');
         $this->pasteImage('Total '.self::IMAGE_TOTAL);
@@ -62,9 +72,12 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->locator('.chat-question:has(img) ~ .chat-reply:not([hidden])')->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         self::assertStringContainsString(self::IMAGE_TOTAL, $page->locator('.chat-reply:not([hidden])')->last()->textContent());
+
         $page->reload();
+        $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
         $page->locator('.chat-question img')->waitFor();
         self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor();
         $this->deleteCreatedChat();
     }
 
