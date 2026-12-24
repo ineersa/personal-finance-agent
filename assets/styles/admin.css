@@ -19,7 +19,7 @@
 .import-table th, .import-table td { padding: .9rem 1rem; vertical-align: top; }
 .import-table td:nth-child(2) { min-width: 16rem; max-width: 28rem; white-space: normal; overflow-wrap: anywhere; }
 .import-table td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
-.demo-reset-settings { margin: 2rem 0; }
+.demo-reset-settings, #backups { margin: 2rem 0; }
 :root, .ea-dark-scheme { --ea-primary-foreground: #111112; }
 body.ea-dark-scheme {
     --body-bg: #111112;
