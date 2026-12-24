@@ -1,4 +1,4 @@
-# Explicit values instead of Hatfield's defaults (ADR 0040). start.sh fills in the model name.
+# Explicit values instead of Hatfield's defaults (ADR 0041). start.sh fills in the model name.
 ai:
     default_model: local/MODEL_NAME
     default_reasoning: high

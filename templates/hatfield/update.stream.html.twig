@@ -9,9 +9,7 @@
     <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template>{% if status %}<p class="chat-progress" data-chat-response-active role="status">{{ status }}</p>{% endif %}{% if finished|default(false) %}<span data-hatfield-target="finished" hidden></span>{% endif %}</template></turbo-stream>
 {% endif %}
 {% if partial|default(false) %}
-    <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template><p class="chat-progress" data-chat-response-active role="status">Still replying…</p></template></turbo-stream>
-    {# Only a page that has not loaded the conversation yet has this placeholder. Every page may have missed something and loads again at the end. #}
-    <turbo-stream action="replace" target="hatfield-loading-{{ chat_id }}"><template><p class="chat-progress">Still replying. The whole conversation appears when the reply ends.</p></template></turbo-stream>
+    {# The part that is being written is not stored yet, so every page loads again at the end. #}
     <turbo-stream action="append" target="hatfield-messages-{{ chat_id }}"><template><span id="hatfield-partial-{{ chat_id }}" data-hatfield-target="partial" hidden></span></template></turbo-stream>
 {% endif %}
 {% if notice is defined %}<turbo-stream action="update" target="hatfield-notice-{{ chat_id }}"><template>{{ notice }}</template></turbo-stream>{% endif %}

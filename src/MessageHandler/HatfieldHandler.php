@@ -20,6 +20,7 @@ use Ineersa\AcpSdk\Schema\ContentBlock\Text;
 use Ineersa\AcpSdk\Schema\SessionUpdate;
 use Ineersa\AcpSdk\Schema\SessionUpdate\AgentMessageChunk;
 use Ineersa\AcpSdk\Schema\SessionUpdate\AgentThoughtChunk;
+use Ineersa\AcpSdk\Schema\SessionUpdate\Notice;
 use Ineersa\AcpSdk\Schema\SessionUpdate\ToolCall;
 use Ineersa\AcpSdk\Schema\SessionUpdate\ToolCallUpdate;
 use Ineersa\AcpSdk\Schema\SessionUpdate\UserMessageChunk;
@@ -32,6 +33,8 @@ use Symfony\Component\Mercure\Update;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Uid\Uuid;
 use Twig\Environment;
+
+use function Amp\async;
 
 /**
  * Shows what Hatfield sends; nothing of a conversation is stored here.
@@ -68,7 +71,14 @@ final readonly class HatfieldHandler
         $prefix = Uuid::v7()->toRfc4122().'-';
         $question = $this->item(self::USER, $message->question);
         $this->publish($chat, ['items' => [$prefix.'question' => $question], 'status' => 'Starting…', 'state' => self::REPLYING, 'notice' => '']);
+        // Replying outside the handler acknowledges the message at once: a killed worker loses the reply but never asks
+        // again, which could change records twice, and long replies do not keep Stop waiting in the queue.
+        // From here on nothing may use a managed entity: the worker clears Doctrine between messages.
+        async(fn () => $this->reply($chat, $message, $prefix))->ignore();
+    }
 
+    private function reply(HatfieldChat $chat, PromptHatfield $message, string $prefix): void
+    {
         $items = [];
         $shown = [];
         $waiting = null;
@@ -78,14 +88,17 @@ final readonly class HatfieldHandler
         $publishing = new LocalMutex();
         /** @param Item $item */
         $show = function (string $key, array $item) use ($chat, $prefix, &$shown, &$waiting): void {
-            // Appending an ID that is already last replaces it, also in a page that was reloaded mid-reply.
-            $this->publish($chat, ['items' => [$prefix.$key => $item], 'replace' => self::TOOL === $item['kind'] && isset($shown[$key])]);
+            // Appending an ID that is already last replaces it. A tool call has the same ID in a page reloaded mid-reply.
+            $this->publish($chat, ['items' => [(self::TOOL === $item['kind'] ? '' : $prefix).$key => $item], 'replace' => self::TOOL === $item['kind'] && isset($shown[$key])]);
             $shown[$key] = true;
             $waiting = null;
         };
         $notice = '';
         try {
             $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$items, &$waiting, &$status, &$lastUpdate): void {
+                if ($update instanceof UserMessageChunk) {
+                    return; // The question is shown already.
+                }
                 $key = $this->apply($items, $update);
                 $lock = $publishing->acquire();
                 try {
@@ -93,6 +106,7 @@ final readonly class HatfieldHandler
                         $update instanceof AgentThoughtChunk => 'Thinking…',
                         $update instanceof AgentMessageChunk => 'Writing…',
                         $update instanceof ToolCall => 'Working…',
+                        $update instanceof Notice => 'Trying again…', // Hatfield repeats a request the model did not answer.
                         default => $status,
                     };
                     if ($stage !== $status) {
@@ -122,7 +136,7 @@ final readonly class HatfieldHandler
                 default => 'The reply ended early.',
             };
         } catch (SessionBusy) {
-            $notice = 'The conversation was still loading. Your message was not sent.';
+            $notice = 'Still replying. Your message was not sent.';
         } catch (\Throwable $error) {
             $this->failed($chat, $error);
             $notice = 'The reply could not be completed.';
@@ -137,48 +151,6 @@ final readonly class HatfieldHandler
             }
         }
         $this->publish($chat, ['status' => '', 'state' => self::READY, 'notice' => $notice, 'finished' => true]);
-    }
-
-    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
-    public function load(LoadHatfield $message): void
-    {
-        $chat = $this->chat($message);
-        if (null === $chat) {
-            return;
-        }
-        if ($this->hatfield->isReplying($chat)) {
-            $this->publish($chat, ['state' => self::REPLYING, 'partial' => true]);
-
-            return;
-        }
-        // Also in pages that already show the chat: a question sent now would be refused.
-        $this->publish($chat, ['state' => self::LOADING]);
-        $items = [];
-        try {
-            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
-        } catch (SessionBusy) {
-            // A load that is already running shows its result in every open page of this chat.
-            if ($this->hatfield->isReplying($chat)) {
-                $this->publish($chat, ['state' => self::REPLYING, 'partial' => true]);
-            }
-
-            return;
-        } catch (\Throwable $error) {
-            $this->failed($chat, $error);
-            $this->publish($chat, ['status' => '', 'notice' => 'The conversation could not be loaded. Reload the page to try again.']);
-
-            return;
-        }
-        $this->publish($chat, ['items' => $items, 'reset' => true, 'effort' => $effort, 'status' => '', 'state' => self::READY]);
-    }
-
-    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
-    public function cancel(CancelHatfield $message): void
-    {
-        $chat = $this->chat($message);
-        if (null !== $chat) {
-            $this->hatfield->cancel($chat);
-        }
     }
 
     private function chat(PromptHatfield|LoadHatfield|CancelHatfield $message): ?HatfieldChat

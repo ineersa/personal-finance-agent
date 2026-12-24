@@ -24,6 +24,13 @@ final class HatfieldChatRepository extends ServiceEntityRepository
         return $this->findOneBy(['user' => $owner, 'id' => $id]);
     }
 
+    /** Works for a detached chat too: a reply outlives the message that started it. */
+    public function link(HatfieldChat $chat): void
+    {
+        $this->createQueryBuilder('chat')->update()->set('chat.sessionId', ':session')->where('chat.id = :id')
+            ->setParameter('session', $chat->sessionId)->setParameter('id', $chat->id)->getQuery()->execute();
+    }
+
     /** @return list<HatfieldChat> */
     public function recent(User $owner): array
     {

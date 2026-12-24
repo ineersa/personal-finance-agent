@@ -1,13 +1,14 @@
 #!/bin/sh
-# Serves `hatfield acp` on a private socket: one process per connection, which ends with it.
+# Serves `hatfield acp` on a private socket: the chat worker keeps one connection, and the process ends with it.
 set -eu
-export HOME=/hatfield/home
 if [ acp = "${1:-}" ]; then
-    # Every tool built into v0.5.1 except bash, read, write and edit. A newer version can add tools: compare this list at each upgrade (ADR 0040).
+    # Hatfield's other built-in tools. A newer version can add some, which the container isolates too (ADR 0040).
     excluded=agent_cancel,agent_resume,agent_retrieve,agent_steer,ask_human,bg_status,hatfield_docs,session_store,subagent,view_image
     exec php /usr/local/lib/hatfield.phar acp --cwd=/hatfield/project "--tools-excluded=$excluded"
 fi
-mkdir -p "$HOME/.hatfield" /hatfield/project
+mkdir -p "$HOME/.hatfield/skills" /hatfield/project
+rm -rf "$HOME/.hatfield/skills/finance"
+cp -r /usr/local/share/hatfield/skills/finance "$HOME/.hatfield/skills/"
 cp /usr/local/share/hatfield/SYSTEM.md "$HOME/.hatfield/SYSTEM.md"
 sed "s|MODEL_NAME|$LOCAL_MODEL_NAME|" /usr/local/share/hatfield/settings.yaml > "$HOME/.hatfield/settings.yaml"
 cd /hatfield/project
