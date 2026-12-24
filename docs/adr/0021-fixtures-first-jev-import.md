@@ -38,6 +38,16 @@ Bundle number-format selection from labelled examples and its evidence-sufficien
 
 Classify a statement in one request per 80 rows, separate from column mapping (2026-12-23, #52; previously one request per 8 rows). The local decision server accepts at most 512 questions per request and each row has six. Send the source context and the meaning and recurrence definitions once in the shared state. Put each transaction inside its own questions, and the category descriptions only in the category choice. Listing all transactions once in the shared state was slower and mixed up neighbouring rows in 64-row invented statements: the server rereads the whole state for every choice with more than 20 options, and the catalog has 21 categories. The request is designed for a server that reads the shared state once for many questions; that mode is a server default, not an application setting. The row limit is sized for the local server. With the hosted Jev endpoint, its documented limit of 64k tokens per request is estimated to fit about 50 rows. A longer statement would then fail to import. This was never tested. Lowering `ROWS_PER_REQUEST` avoids it.
 
+Then ask the configured local model about the fields Jev left open (2026-12-24, #53). It gets only the rows with an open category, meaning or recurrence, with the option descriptions:
+
+- **It only fills gaps.** An answer Jev settled never changes. "Unknown" is a valid answer and leaves the field open for the owner.
+- **It names the evidence first.** For each row it copies the words that show who or what the money was for and picks an evidence type from a fixed list. PHP ignores rows where that is only a person's name or nothing. The instruction alone was not enough: the model still classified transfers that name only a person.
+- **No reasoning.** At `low` effort, 17 rows took more than two minutes and the answers were not more careful.
+- **At most 40 rows per request**, one request after another, without retries. With 292 invented rows, 40 gave 89 right and 7 wrong answers, 20 gave 87 and 9, and 100 gave 79 and 11.
+- **A failure changes nothing.** The remaining open fields stay open and the import completes. Without a local model there is no request. Transactions and answers are not logged.
+
+On clean descriptions Jev leaves nothing open that has an answer, so this step only helps with abbreviated bank texts. On 32 invented rows of that kind, not used to choose the wording, 13 of 14 open fields were filled correctly and one wrongly. Real bank texts may behave differently, so the owner still reviews every draft.
+
 Use Jev separately for transaction meaning, category and recurrence. Choice always selects an option; pair it with evidence-sufficiency questions and retain unknown/unresolved outcomes. Do not treat probability thresholds tuned on a few examples as established accuracy. Use compatible Symfony AI facilities, keep credentials server-side, and disclose the actual external destination. The initial hosted experiment sent only invented data. Do not log personal financial payloads, despite the upstream development skill's payload-logging suggestion.
 
 [ADR 0036](0036-direct-pdf-input.md) sends PDFs directly to GPT-6 Luna / medium via the user’s ChatGPT connection. XLSX uses local worksheet reading and the shared CSV mapping, parsing and Jev classification path.
