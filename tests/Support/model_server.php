@@ -24,7 +24,8 @@ try {
     header('Content-Type: '.$response->getHeaders()['content-type'][0]);
     echo $content;
 } catch (Throwable $error) {
-    http_response_code(500);
     error_log($error->getMessage());
-    echo $error->getMessage();
+    // Hatfield repeats a request after any HTTP error status, but not after an event that is not JSON.
+    header('Content-Type: text/event-stream');
+    echo 'data: '.$error->getMessage()."\n\n";
 }

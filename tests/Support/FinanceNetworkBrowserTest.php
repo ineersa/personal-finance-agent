@@ -18,7 +18,7 @@ abstract class FinanceNetworkBrowserTest extends TestCase
     protected PageInterface $page;
     protected ?string $createdArtifactUrl = null;
     protected string $url;
-    private ?PlaywrightClient $client = null;
+    protected ?PlaywrightClient $client = null;
     private ?BrowserInterface $browser = null;
     private ?BrowserContextInterface $context = null;
 

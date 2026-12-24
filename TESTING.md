@@ -216,7 +216,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 | `local` | Local model, for PDF statements | `LOCAL_CASSETTE_RECORD=1` |
 | `hatfield` | Local model, for the chat | `LOCAL_CASSETTE_RECORD=1` |
 
-Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings.
+Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings. Without one, the reply fails at once, and the log of the `model` service names the missing file. After a failed `test`, that log is also in `var/qa/test/stdout.log`.
 
 `ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Four values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, Hatfield's scratch directory, and file times printed by `ls`. Everything else must be the same, including tool results and page images. Recorded answers are never changed, and the model names files by paths with the chat's ID in them. Therefore the chat journey always uses the same ID, and deletes that chat before and after. Replay is immediate, so it does not show how streaming feels with a real model.
 

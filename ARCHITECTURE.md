@@ -68,7 +68,7 @@ flowchart TD
     Upload["Upload statement"]
     Queued["Queued\nPrivate bytes and metadata saved"]
     Running["Running: worker reads CSV or XLSX\nUp to 8 sample rows + source context"]
-    Layout["Decision model: table layout\nChoose date, description, debit, credit and optional currency columns\nIdentify header and number format + evidence probabilities"]
+    Layout["PHP: columns that can hold dates, text and amount pairs\nDecision model: choose date, description, optional currency,\nand which amount column is money out\nIdentify header and number format + evidence probabilities"]
     Check{"PHP: layout evidence sufficient\nand mapping consistent?"}
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
     Classify["Decision model: category, meaning and recurrence\nOne request per 80 transactions + category catalog\nChoice + evidence probability for each dimension"]

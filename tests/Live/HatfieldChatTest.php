@@ -21,6 +21,8 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
     private const string IMAGE_TOTAL = '41.87';
     private const string REPORT_QUESTION = 'Make a short PDF report of the spending in that chart.';
+    /** The page says here that a reply failed. */
+    private const string FAILED = '[id^="hatfield-notice-"]:not(:empty)';
 
     public function testChartReloadFollowUpAndAttachments(): void
     {
@@ -37,8 +39,9 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     {
         $page = $this->visit(self::CHAT);
         $this->ask(self::QUESTION);
-        $page->locator('.chat-chart-link')->waitFor(['timeout' => 120000]);
+        $page->locator('.chat-chart-link, '.self::FAILED)->first()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
         $src = (string) $page->locator('.chat-chart-panel iframe')->getAttribute('src');
         $page->frameLocator('.chat-chart-panel iframe')->locator('svg path[class$="-bar"]')->first()->waitFor();
 
@@ -60,8 +63,9 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
 
         $page->locator('[data-chat-send]:not([disabled])')->waitFor();
         $this->ask(self::FOLLOW_UP);
-        $page->locator('.chat-question ~ .chat-question ~ .chat-reply:not([hidden])')->last()->waitFor(['timeout' => 120000]);
+        $page->locator('.chat-question ~ .chat-question ~ .chat-reply:not([hidden]), '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
         self::assertStringContainsString((string) array_key_first($expected), $page->locator('.chat-reply:not([hidden])')->last()->textContent());
 
         $page->locator('.chat-composer input[type="file"]')->setInputFiles(\dirname(__DIR__, 2).'/resources/demo-statements/chequing/'.self::ATTACHED);
@@ -69,8 +73,9 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $this->ask(self::ABOUT_ATTACHED);
         $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
         self::assertSame(0, $page->locator('.chat-composer .chat-file')->count(), 'The message box must be empty again.');
-        $page->locator('.chat-reply:not([hidden])')->filter(['hasText' => '1,480'])->waitFor(['timeout' => 120000]);
+        $page->locator('.chat-reply:not([hidden]):has-text("1,480"), '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
 
         $question = $page->getByLabel('Your message', ['exact' => true]);
         $question->fill(self::IMAGE_QUESTION.' ');
@@ -79,13 +84,15 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         self::assertSame(self::IMAGE_QUESTION.' [Image #1]', $question->inputValue());
         $page->getByRole('button', ['name' => 'Send message'])->click();
         $page->locator('.chat-question img')->waitFor();
-        $page->locator('.chat-question:has(img) ~ .chat-reply:not([hidden])')->last()->waitFor(['timeout' => 120000]);
+        $page->locator('.chat-question:has(img) ~ .chat-reply:not([hidden]), '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
         self::assertStringContainsString(self::IMAGE_TOTAL, $page->locator('.chat-reply:not([hidden])')->last()->textContent());
 
         $this->ask(self::REPORT_QUESTION);
-        $page->locator('.chat-report')->waitFor(['timeout' => 120000]);
+        $page->locator('.chat-report, '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
 
         $page->reload();
         $page->locator('.chat-report')->waitFor();
