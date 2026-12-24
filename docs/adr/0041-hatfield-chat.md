@@ -20,6 +20,8 @@ Hatfield stores its home, settings and conversations in one private volume. Quer
 
 Files that the user sends with a message are in a third volume, which the application writes and Hatfield can only read, with one folder per chat. Hatfield takes only text over ACP, so the application saves a file when the message is sent and adds a reference to it, as Hatfield's terminal does: `[File #1: <path> — a statement, import it with upload_statement]`. The conversation keeps the reference, and the page, the title and the search show the file's name instead. The application stores nothing else about these files. `upload_statement` takes such a path only when the chat belongs to the token's owner.
 
+Pasted and dropped images go the same way, with the terminal's own words: `[Image #1: <path> — inspect this file with the view_image tool]`. The user sees `[Image #1]` in the text and the picture above it. The number is part of the file name, so numbers go on after a reload without being stored. JPEG, PNG, GIF and WebP are accepted by their content, up to 10 MiB and 4096 x 4096 pixels. These are the limits of `view_image`, with its height raised from 2000 so that a screenshot of a whole 4K screen fits. The page, the application and Hatfield's settings must keep the same numbers. The container has no image library, so an image goes to the model in its original size. The application shows a picture only to the chat's owner.
+
 **Accepted limit:** all users of an installation share this container, so bash can read the conversations, attached files and exported results of other users. The installation is used by its owner alone.
 
 ### Conversation
@@ -56,6 +58,8 @@ Each session gets a bearer token for its owner, derived from the owner's email a
 | Automatic compaction | On, after 200000 tokens | Hatfield's default leaves too little room for one large query result. |
 | Kept word for word | The latest 20000 tokens | |
 | Output limit | None | |
+| Model input | Text and images | For `view_image`. |
+| Largest image | 4096 x 4096 pixels, 10 MiB | Hatfield's height limit of 2000 refuses a 4K screenshot. |
 | Reasoning | None, low, high or extra high; high for a new chat | Sent with each question. Hatfield keeps it with the session. |
 | Thinking format | `mistral` | The only format that sends "none" to the model. |
 
