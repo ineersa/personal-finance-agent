@@ -17,6 +17,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(FinanceRecordVoter::ACCESS)]
 final class RuleCrudController extends OwnedCrudController
 {
+    private const string ALL_SOURCES = 'All sources';
+
     public function __construct(private readonly RuleRepository $rules, #[Autowire('%env(LOCAL_MODEL_NAME)%')] private readonly string $localModel)
     {
     }
@@ -44,6 +46,7 @@ final class RuleCrudController extends OwnedCrudController
     public function configureFields(string $pageName): iterable
     {
         yield TextareaField::new('text', 'Rule')->setMaxLength(300)->setNumOfRows(3)->setHelp('One short sentence, for example: Transfers to my savings account appear as QTX.');
-        yield AssociationField::new('source')->renderAsNativeWidget()->setRequired(false)->setFormTypeOption('placeholder', 'All sources')->setHelp('The account or card it is about.');
+        yield AssociationField::new('source')->renderAsNativeWidget()->setRequired(false)->setFormTypeOption('placeholder', self::ALL_SOURCES)->setHelp('The account or card it is about.')
+            ->formatValue(static fn (mixed $value, ?Rule $rule): string => $rule?->source->name ?? self::ALL_SOURCES);
     }
 }

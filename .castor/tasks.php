@@ -188,6 +188,7 @@ function browserTest(bool $headed = false, #[AsArgsAfterOptionEnd] array $argume
         if ($fresh) {
             stackRun('browser', ['exec', '-T', 'php', 'php', 'bin/console', 'hautelook:fixtures:load', '--append', '--no-interaction']);
         }
+        stackRun('browser', ['exec', '-T', 'php', 'php', 'bin/console', 'app:tenant:migrate', '--no-interaction']);
         stackRun('browser', ['up', '-d', '--wait', 'worker', 'chat-worker']);
 
         $since = gmdate(\DATE_ATOM);
