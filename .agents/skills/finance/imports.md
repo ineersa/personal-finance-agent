@@ -1,0 +1,15 @@
+# Imports, drafts and categories
+
+A statement deletion removes its private copy and all linked transactions, not the inbox file.
+
+## Import
+
+1. `list_files` tells which inbox files are new, imported or failed; no other tool is needed for that question. To import, also list sources. Confirm the file, account or card, currency and instrument kind. Create or correct the source if needed.
+2. Upload by name, not contents. Being asked to import a file is enough: do not ask again. The upload returns when the import has ended. If it failed, explain why and ask before retrying. Don't upload a second copy.
+3. If the status is still queued or running after that, tell the owner and check it when they ask next, never by waiting in bash.
+4. Get that statement's drafts with `search_transactions`, following every truncated page. Look up earlier records, such as the purchase of a refund, with `read_sql`. Show drafts and flag uncertain dates, amounts, direction, category, meaning and recurrence. Apply agreed corrections, then show the revised summary.
+5. Approve only after explicit owner confirmation. If validation fails, correct the reported fields and confirm again. Summarize approved count and outstanding issues.
+
+## Categories and history
+
+After adding a category or before removing one, review relevant transactions in batches. Use your own judgment, not Jev. Show proposed groups and examples, ask the owner to agree, then use the bulk category tool per group. Verify and report changed counts. Move or clear all references, including drafts, before deleting a category.

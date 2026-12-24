@@ -4,32 +4,20 @@ const NEAR_BOTTOM = 96;
 const MAX_INPUT_HEIGHT = 160;
 
 export default class extends Controller {
-    static targets = ['scroll', 'jump', 'input', 'error', 'submission'];
+    static targets = ['scroll', 'jump', 'input', 'error'];
     inputRevision = 0;
     following = true;
     summaries = new Set();
-    activeActivities = new WeakSet();
 
     connect() {
         this.resize = () => {
-            this.element.style.setProperty('--chat-height', `${Math.max(240, window.innerHeight - this.element.getBoundingClientRect().top - 16)}px`);
+            this.element.style.setProperty('--chat-height', `${Math.max(240, window.innerHeight - this.element.getBoundingClientRect().top - 28)}px`);
             this.resizeInput();
         };
         window.addEventListener('resize', this.resize);
         this.resize();
-        this.submittedTurnIds = new Set();
-        if (this.hasSubmissionTarget && !this.submissionTarget.hidden) this.waitForProgress();
         if (!this.hasScrollTarget) return;
         this.observer = new MutationObserver(() => {
-            if (this.waitingForProgress && (this.hasSubmittedTurn() || this.scrollTarget.querySelector('.chat-error'))) this.clearSubmission();
-            this.scrollTarget.querySelectorAll('.chat-activity[id]').forEach(details => {
-                const running = details.closest('.chat-turn').querySelector('[data-chat-response-active]');
-                if (running && !this.activeActivities.has(details)) {
-                    details.open = true;
-                    details.querySelector('.chat-activity-label').textContent = 'Working';
-                    this.activeActivities.add(details);
-                } else if (!running && this.activeActivities.delete(details)) details.open = false;
-            });
             this.scrollTarget.querySelectorAll('.chat-tool[id]').forEach(details => {
                 details.open = this.summaries.has(details.id);
             });
@@ -43,7 +31,6 @@ export default class extends Controller {
     disconnect() {
         window.removeEventListener('resize', this.resize);
         this.observer?.disconnect();
-        this.clearSubmission();
     }
 
     resizeInput(event) {
@@ -53,56 +40,17 @@ export default class extends Controller {
         this.inputTarget.style.height = `${Math.min(this.inputTarget.scrollHeight, MAX_INPUT_HEIGHT)}px`;
     }
 
-    submissionStarted(event) {
-        if (event.defaultPrevented) return;
-        if (event.type === 'submit' && event.target.dataset.turbo === 'true') return;
+    submissionStarted() {
         this.submittedRevision = this.inputRevision;
-        this.submittedTurnIds = new Set([...this.element.querySelectorAll('.chat-turn[id]')].map(turn => turn.id));
-        this.waitingForProgress = false;
-        if (this.hasErrorTarget) this.errorTarget.textContent = '';
-        if (this.hasSubmissionTarget) {
-            this.submissionTarget.hidden = false;
-            this.submissionTarget.textContent = 'Sending message…';
-        }
+        this.errorTarget.textContent = '';
     }
 
     submissionFinished(event) {
-        if (event.target.dataset.turbo !== 'true') return;
-        if (!event.detail.success) {
-            this.clearSubmission();
-            return;
-        }
-        this.waitForProgress();
         // A delayed HTTP acknowledgement cannot erase a later edited draft.
-        if (this.hasInputTarget && this.submittedRevision === this.inputRevision) {
+        if (event.detail.success && this.submittedRevision === this.inputRevision) {
             this.inputTarget.value = '';
             this.resizeInput();
         }
-        this.dispatch('acknowledged', { target: event.target });
-    }
-
-    waitForProgress() {
-        if (!this.hasSubmissionTarget) return;
-        if (this.hasSubmittedTurn()) {
-            this.clearSubmission();
-            return;
-        }
-        this.submissionTarget.hidden = false;
-        this.waitingForProgress = true;
-        this.submissionTarget.textContent = 'Message sent. Waiting for a response…';
-    }
-
-    hasSubmittedTurn() {
-        // A saved input alone does not prove live progress. Keep waiting feedback
-        // until the worker supplies an active indicator or a completed answer.
-        return [...this.element.querySelectorAll('.chat-turn[id]')].some(turn =>
-            !this.submittedTurnIds.has(turn.id) && turn.querySelector('[data-chat-response-active], [data-chat-saved]')
-        );
-    }
-
-    clearSubmission() {
-        this.waitingForProgress = false;
-        if (this.hasSubmissionTarget) this.submissionTarget.hidden = true;
     }
 
     handleKey(event) {

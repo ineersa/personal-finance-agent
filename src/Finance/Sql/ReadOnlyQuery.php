@@ -21,7 +21,7 @@ final class ReadOnlyQuery
     }
 
     /** @return array{columns: list<string>, rows: list<list<int|float|string|null>>, truncated: bool} */
-    public function execute(User $owner, string $sql): array
+    public function execute(User $owner, string $sql, int $maxRows = self::MAX_ROWS, int $maxBytes = self::MAX_OUTPUT_BYTES): array
     {
         if ('' === trim($sql) || \strlen($sql) > self::MAX_SQL_BYTES) {
             throw new \RuntimeException('Provide a nonempty SQL query of at most 16384 bytes.');
@@ -71,12 +71,12 @@ final class ReadOnlyQuery
                     $bytes = \strlen(json_encode($columns, \JSON_THROW_ON_ERROR));
                     $truncated = false;
                     while (false !== $row = $result->fetchArray(\SQLITE3_NUM)) {
-                        if (\count($rows) >= self::MAX_ROWS) {
+                        if (\count($rows) >= $maxRows) {
                             $truncated = true;
                             break;
                         }
                         $bytes += \strlen(json_encode($row, \JSON_THROW_ON_ERROR));
-                        if ($bytes > self::MAX_OUTPUT_BYTES) {
+                        if ($bytes > $maxBytes) {
                             throw new \RuntimeException('SQL output limit reached.');
                         }
                         $values = [];

@@ -6,15 +6,6 @@ parameters:
     env(PROVIDER_CASSETTE_RECORD): '0'
 
 services:
-    app.providers.chat:
-        class: App\Tests\Support\ProviderCassetteHttpClient
-        arguments:
-            $captureDirectory: '%kernel.project_dir%/var/private/provider-cassettes/chat'
-            $replayDirectory: '%kernel.project_dir%/tests/Fixtures/providers/chat'
-            $record: '%env(bool:PROVIDER_CASSETTE_RECORD)%'
-            $live: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.chatgpt.http_client') : null"
-        tags: [{ name: kernel.reset, method: reset }]
-
     app.local.provider:
         class: Symfony\AI\Platform\ProviderInterface
         factory: ['Symfony\AI\Platform\Bridge\OpenResponses\Factory', 'createProvider']
@@ -39,41 +30,6 @@ services:
             $record: '%env(bool:PROVIDER_CASSETTE_RECORD)%'
             $live: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.jev.http_client') : null"
         tags: [{ name: kernel.reset, method: reset }]
-
-    # Deliberately absent and never recorded: even unexpected OAuth refresh fails offline.
-    app.providers.oauth_replay:
-        class: Symfony\AI\Platform\Test\Replay\CassetteHttpClient
-        arguments:
-            $cassette: '@app.providers.oauth_absent_cassette'
-            $record: false
-
-    app.providers.oauth_absent_cassette:
-        class: Symfony\AI\Platform\Test\Replay\HttpCassette
-        arguments:
-            $path: '%kernel.project_dir%/tests/Fixtures/providers/oauth-unavailable.json'
-
-    App\ChatGpt\OAuthFactory:
-        autowire: true
-        autoconfigure: true
-        arguments:
-            $directory: "@=parameter('kernel.project_dir') ~ (env('bool:PROVIDER_CASSETTE_RECORD') ? '/var/private/chatgpt-auth' : '/var/private/chatgpt-replay-auth')"
-            $http: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.chatgpt.http_client') : service('app.providers.oauth_replay')"
-
-    Symfony\AI\Platform\Bridge\OpenAIChatGPT\Auth\IdTokenVerifier:
-        arguments:
-            $httpClient: "@=env('bool:PROVIDER_CASSETTE_RECORD') ? service('app.chatgpt.http_client') : service('app.providers.oauth_replay')"
-
-    App\Chat\AgentFactory:
-        autowire: true
-        autoconfigure: true
-        arguments:
-            $http: '@app.providers.chat'
-
-    App\Import\DocumentExtraction:
-        autowire: true
-        autoconfigure: true
-        arguments:
-            $http: '@app.providers.chat'
 
     app.jev.platform:
         class: Symfony\AI\Platform\Platform

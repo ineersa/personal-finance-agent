@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Twig\Components;
 
-use App\Chat\Workspace;
 use App\Entity\User;
-use App\Repository\ChatConversationRepository;
+use App\Repository\HatfieldChatRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -22,7 +21,7 @@ final class ChatNavigation
     public array $groups = [];
     public string $selected = '';
 
-    public function __construct(private readonly ChatConversationRepository $conversations, private readonly RequestStack $requests, private readonly UrlGeneratorInterface $urls)
+    public function __construct(private readonly HatfieldChatRepository $conversations, private readonly RequestStack $requests, private readonly UrlGeneratorInterface $urls)
     {
     }
 
@@ -32,13 +31,7 @@ final class ChatNavigation
         $request = $this->requests->getCurrentRequest();
         \assert(null !== $request);
         $route = $request->attributes->getString('_route');
-        if (Workspace::SUBMIT_ROUTE === $route) {
-            $route = Workspace::CHAT_ROUTE;
-        }
         $parameters = array_replace($request->attributes->get('_route_params', []), $request->query->all());
-        if (Workspace::CHAT_ROUTE === $route && '' !== $selected) {
-            $parameters['conversation'] = $selected;
-        }
         $selection = '' === $selected ? null : $this->conversations->navigationSelection($owner, $selected);
         foreach ([true, false] as $favourite) {
             $parameter = $favourite ? self::FAVOURITES_BEFORE : self::CHATS_BEFORE;

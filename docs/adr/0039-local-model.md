@@ -1,6 +1,7 @@
 # ADR 0039: Optional local Open Responses model
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): the local model is the only model. ChatGPT, its stored choices and the history conversion are removed.
 - Date: 2026-12-23
 - Amends [0012](0012-configurable-ai-providers.md), [0030](0030-chatgpt-model-selection.md), [0032](0032-revolt-amp-worker-runtime.md) and [0036](0036-direct-pdf-input.md).
 

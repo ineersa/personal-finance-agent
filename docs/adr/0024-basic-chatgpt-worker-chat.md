@@ -1,6 +1,6 @@
 # ADR 0024: Start chat with ChatGPT, Messenger and private Turbo streams
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Date: 2026-11-03
 - Amended by: [ADR 0030](0030-chatgpt-model-selection.md) for per-turn ChatGPT model and reasoning selection.
 - Amends: ADRs 0012, 0013 and 0015 for the first chat slice only.

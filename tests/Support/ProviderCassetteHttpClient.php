@@ -20,9 +20,12 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         withOptions as private withDefaultOptions;
     }
 
-    private const string ZSTD_HEADER = 'Content-Encoding: zstd';
-    private const string CACHE_KEY = '00000000-0000-4000-8000-000000000000';
-    private const string DATE_HEADER = 'Current date (UTC): 2000-01-01.';
+    /** Values that differ in every run: identifiers, today's date in the chat prompt and Hatfield's scratch directory. */
+    private const array VOLATILE = [
+        '/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/' => '00000000-0000-4000-8000-000000000000',
+        '/Today is \d{4}-\d{2}-\d{2}/' => 'Today is 2000-01-01',
+        '/hatfield-scratch-[0-9a-f]+-\d+/' => 'hatfield-scratch-0-1',
+    ];
 
     /** @var array<string, mixed> */
     private array $defaultOptions = HttpClientInterface::OPTIONS_DEFAULTS;
@@ -52,17 +55,6 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         // Validate against the complete native option set without passing implicit defaults
         // that would override the real transport's configured timeouts or other defaults.
         $options = array_intersect_key(self::mergeDefaultOptions($options, $this->defaultOptions), $options + $this->explicitDefaults);
-        // Match and record the same plain JSON regardless of bridge compression.
-        foreach ($options['headers'] ?? [] as $index => $header) {
-            if (0 === strcasecmp($header, self::ZSTD_HEADER)) {
-                $body = zstd_uncompress($options['body']);
-                if (!\is_string($body)) {
-                    throw new \InvalidArgumentException('Cannot decompress the provider request.');
-                }
-                $options['body'] = $body;
-                unset($options['headers'][$index]);
-            }
-        }
         self::assertSupported($options);
         $body = $options['json'] ?? $options['body'] ?? null;
         $replacements = self::replacements($body);
@@ -121,7 +113,7 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
         }
         foreach ($options['headers'] ?? [] as $header) {
             if (1 === preg_match('/^content-encoding\s*:\s*(?!identity\s*$)\S/i', $header)) {
-                throw new \InvalidArgumentException('Unsupported provider request encoding; use plain JSON or zstd.');
+                throw new \InvalidArgumentException('Unsupported provider request encoding; use plain JSON.');
             }
         }
         // Invalid UTF-8 and binary/compressed strings cannot safely participate in native replacements.
@@ -143,21 +135,11 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
     /** @return array<string, string> */
     private static function replacements(mixed $body): array
     {
-        $request = \is_string($body) ? json_decode($body, true) : $body;
+        $text = \is_string($body) ? $body : json_encode($body, \JSON_THROW_ON_ERROR);
         $replacements = [];
-        if (!\is_array($request)) {
-            return $replacements;
-        }
-        $cacheKey = $request['prompt_cache_key'] ?? null;
-        if (\is_string($cacheKey) && 1 === preg_match('/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/i', $cacheKey)) {
-            $replacements[$cacheKey] = self::CACHE_KEY;
-        }
-        $instructions = $request['instructions'] ?? null;
-        if (\is_string($instructions)) {
-            preg_match_all('/^Current date \(UTC\): \d{4}-\d{2}-\d{2}\./m', $instructions, $matches);
-            foreach ($matches[0] as $header) {
-                $replacements[$header] = self::DATE_HEADER;
-            }
+        foreach (self::VOLATILE as $pattern => $replacement) {
+            preg_match_all($pattern, $text, $matches);
+            $replacements += array_fill_keys($matches[0], $replacement);
         }
 
         return $replacements;

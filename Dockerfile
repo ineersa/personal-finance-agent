@@ -3,19 +3,33 @@ FROM dunglas/frankenphp:1.13.5-php8.5-bookworm@sha256:8104eb9c834d905e5678a183d0
 
 WORKDIR /app
 
-RUN install-php-extensions @composer bcmath intl mbstring pdo_sqlite sqlite3 pcntl posix zip zstd opcache
+RUN install-php-extensions @composer bcmath intl mbstring pdo_sqlite sqlite3 pcntl posix zip opcache
 
-RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils ripgrep && rm -rf /var/lib/apt/lists/*
 
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY docker/hatfield/Caddyfile /etc/caddy/hatfield.Caddyfile
 COPY docker/frankenphp/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
-# The trial chat agent. Recheck App\Hatfield\Hatfield::EXCLUDED_TOOLS with every version (ADR 0040).
-ADD --checksum=sha256:360f6631a97403a724d1deb36b89e93585e172491e485dc38ffdd6678b13b72a --chmod=0644 https://github.com/ineersa/agent-core/releases/download/v0.5.1/hatfield.phar /usr/local/lib/hatfield.phar
-# Only the hatfield service mounts a private volume here; a new volume takes this mode, whatever the local user ID.
-RUN mkdir -m 0777 /hatfield
+# New volumes take this mode, whatever the local user ID. Hatfield shares only the socket with the chat worker and, read-only, the exports with the app.
+RUN mkdir -m 0777 /hatfield /run/hatfield /exports
 
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+
+# The chat agent and its tools. It must never contain application files or secrets.
+FROM frankenphp_base AS hatfield
+RUN apt-get update && apt-get install -y --no-install-recommends socat python3 python3-numpy python3-pandas jq && rm -rf /var/lib/apt/lists/*
+# The latest release. Docker asks for these files again at every build and keeps the layer only while they are unchanged.
+ADD https://github.com/ineersa/agent-core/releases/latest/download/hatfield.phar https://github.com/ineersa/agent-core/releases/latest/download/SHA256SUMS /usr/local/lib/
+RUN cd /usr/local/lib && sha256sum --check --strict --ignore-missing SHA256SUMS && chmod 0644 hatfield.phar
+ENV HOME=/hatfield/home
+COPY docker/hatfield/settings.yaml prompts/hatfield.txt /usr/local/share/hatfield/
+RUN mv /usr/local/share/hatfield/hatfield.txt /usr/local/share/hatfield/SYSTEM.md
+COPY .agents/skills/finance /usr/local/share/hatfield/skills/finance
+COPY docker/hatfield/start.sh /usr/local/bin/start-hatfield
+WORKDIR /hatfield
+USER 1000:1000
+CMD ["sh", "/usr/local/bin/start-hatfield"]
 
 FROM frankenphp_base AS frankenphp_dev
 

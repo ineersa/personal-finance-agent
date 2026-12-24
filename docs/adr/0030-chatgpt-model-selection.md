@@ -1,6 +1,6 @@
 # ADR 0030: ChatGPT-only model and reasoning selection
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-11-07
 - Composer presentation and the original no-localStorage rule are partially superseded by [ADR 0033](0033-chat-feedback-and-chart-panel.md): colored selected-model trigger, colored reasoning slider, and a browser-local model default for new drafts. Existing conversation selection and queued request capture remain unchanged.

@@ -97,24 +97,18 @@ abstract class FinanceNetworkBrowserTest extends TestCase
         $this->page->locator('body.ea-index')->waitFor();
     }
 
-    /** Call only for a conversation created by this journey from the empty /home/chat draft. */
+    /** Call only for a conversation created by this journey, after its last reply ended. */
     protected function deleteCreatedChat(): void
     {
         if (null === $this->createdArtifactUrl || $this->page->url() !== $this->createdArtifactUrl) {
             throw new \LogicException('Cleanup requires this journey\'s selected new conversation.');
         }
-        parse_str((string) parse_url($this->createdArtifactUrl, \PHP_URL_QUERY), $query);
-        $row = $this->page->locator('.chat-navigation-row.is-active');
-        self::assertNotEmpty($query['conversation'] ?? null);
-        self::assertSame($query['conversation'], $row->getAttribute('data-conversation-id'));
-        self::assertSame(0, $this->page->locator('[data-chat-response-active]')->count(), 'Do not delete an active generation.');
-        $turn = $this->page->locator('.chat-turn')->last();
-        self::assertTrue($turn->locator('.chat-answer[data-chat-saved]')->isVisible() || $turn->getByText('Stopped', ['exact' => true])->isVisible(), 'Cleanup requires a completed answer or confirmed stopped execution.');
+        $row = $this->page->locator('#chat-navigation-row-'.basename($this->createdArtifactUrl));
         $row->getByRole('button', ['name' => 'Chat actions', 'exact' => true])->click();
         $row->getByRole('button', ['name' => 'Delete chat', 'exact' => true])->click();
         $this->page->locator('#modal-action-confirmation-button')->waitFor(['state' => 'visible']);
         $this->page->locator('#modal-action-confirmation-button')->click();
-        $this->page->waitForURL('**/home/chat');
+        $this->page->getByText('This chat was deleted.')->waitFor();
         $this->createdArtifactUrl = null;
     }
 

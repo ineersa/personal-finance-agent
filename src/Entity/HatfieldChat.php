@@ -14,6 +14,9 @@ class HatfieldChat
     #[ORM\Column(nullable: true)]
     public ?string $sessionId = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    public bool $favourite = false;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(length: 36)]

@@ -1,6 +1,7 @@
 # ADR 0036: Send PDFs directly to ChatGPT and parse spreadsheets locally
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): no PDF is sent to ChatGPT; page images go to the local model only, and nothing asks for consent. The spreadsheet decision remains.
 - Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-12-22
 - Supersedes [ADR 0016](0016-local-markitdown-conversion.md) and amends the extraction choices in [0012](0012-configurable-ai-providers.md), [0018](0018-finance-review-sql-and-jev.md) and [0021](0021-fixtures-first-jev-import.md).

@@ -1,6 +1,7 @@
 # ADR 0032: Cooperative Messenger and Symfony AI execution on Amp/Revolt
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): the agent loop and the copied tool executor are removed. The worker runtime remains for imports, the scheduler and the chat.
 - Amended by [0039](0039-local-model.md) for local inference.
 - Date: 2026-11-12
 - Supersedes: the native worker-pool runtime portion of [ADR 0013](0013-symfony-ai-agent-runtime.md), not its native Symfony AI loop or context-handoff decision.

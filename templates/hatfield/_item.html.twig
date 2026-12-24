@@ -3,15 +3,19 @@
 {% if item.kind == constant(handler ~ 'USER') %}
     <div class="chat-question" id="{{ id }}"><span class="visually-hidden">You</span><p>{{ item.text }}</p></div>
 {% elseif item.kind == constant(handler ~ 'ASSISTANT') %}
-    <div class="chat-reply" id="{{ id }}"><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
+    <div class="chat-reply" id="{{ id }}"{{ item.text|trim is empty ? ' hidden' }}><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
+{% elseif item.kind == constant(handler ~ 'NOTICE') %}
+    <p class="chat-notice" id="{{ id }}">{{ item.text }}</p>
 {% else %}
+    {# "bash: ls ~/Documents": only the tool's name is made readable. #}
+    {% set title = item.title|split(': ', 2) %}
     {% set failed = item.status == constant('Ineersa\\AcpSdk\\Schema\\ToolCallStatus::Failed').value %}
     {% set finished = failed or item.status == constant('Ineersa\\AcpSdk\\Schema\\ToolCallStatus::Completed').value %}
     <div id="{{ id }}">
         <details class="chat-tool{{ failed ? ' chat-tool-error' }}" id="{{ id }}-details">
             <summary>
                 <span class="chat-tool-indicator{{ not finished ? ' chat-tool-spinner' }}" aria-hidden="true">{{ finished ? (failed ? '!' : '·') }}</span>
-                <span class="chat-tool-label">{{ item.title|replace({(constant('App\\Hatfield\\Hatfield::MCP_SERVER') ~ '_'): '', '_': ' '})|capitalize }}</span>
+                <span class="chat-tool-label">{{ title[0]|replace({(constant('App\\Hatfield\\Hatfield::MCP_SERVER') ~ '_'): '', '_': ' '})|capitalize }}{{ title[1] is defined ? ': ' ~ title[1] }}</span>
                 <span class="chat-tool-status">{{ finished ? (failed ? 'Error' : 'Finished') : 'Running' }}</span>
                 <span class="chat-tool-chevron" aria-hidden="true">›</span>
             </summary>

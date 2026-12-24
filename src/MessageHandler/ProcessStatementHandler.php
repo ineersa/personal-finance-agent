@@ -73,7 +73,7 @@ final readonly class ProcessStatementHandler
                 }
                 $explicitDate = null;
                 if (StatementFormat::isPdf($statement->mediaType)) {
-                    $extracted = $this->extraction->extract($owner, $content, $statement->source->currency, $statement->source->instrumentKind->value, $message->extractionModel, $message->extractionEffort);
+                    $extracted = $this->extraction->extract($content, $statement->source->currency, $statement->source->instrumentKind->value);
                     $rows = $extracted['rows'];
                     $explicitDate = $extracted['statementDate'];
                 } else {

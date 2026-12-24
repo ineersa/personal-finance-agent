@@ -22,7 +22,6 @@ final class StatementImportTest extends FinanceNetworkBrowserTest
         $page->goto($url.'/home/statement-upload');
         $page->getByLabel('Source', ['exact' => true])->selectOption(['label' => 'Maple Harbour Chequing · 7318']);
         $page->getByLabel('Statement file', ['exact' => true])->setInputFiles($csvPath);
-        $page->getByRole('checkbox')->check();
         $page->getByRole('button', ['name' => 'Upload and prepare drafts'])->click();
         $page->waitForURL('**/home/statement-processing/*');
         $this->createdArtifactUrl = $page->url();

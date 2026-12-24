@@ -4,7 +4,6 @@ doctrine:
         connections:
             default:
                 url: '%env(resolve:DATABASE_URL)%'
-                schema_filter: '~^(?!chat_search(?:_|$))~'
             finance:
                 logging: false # DBAL debug messages include financial parameter values.
                 url: '%env(resolve:FINANCE_DATABASE_URL)%'

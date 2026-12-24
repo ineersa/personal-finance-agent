@@ -9,11 +9,16 @@
     <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template>{% if status %}<p class="chat-progress" data-chat-response-active role="status">{{ status }}</p>{% endif %}{% if finished|default(false) %}<span data-hatfield-target="finished" hidden></span>{% endif %}</template></turbo-stream>
 {% endif %}
 {% if partial|default(false) %}
-    <turbo-stream action="update" target="hatfield-status-{{ chat_id }}"><template><p class="chat-progress" data-chat-response-active role="status">Still replying…</p></template></turbo-stream>
-    {# Only a page that has not loaded the conversation yet has this placeholder. Every page may have missed something and loads again at the end. #}
-    <turbo-stream action="replace" target="hatfield-loading-{{ chat_id }}"><template><p class="chat-progress">Still replying. The whole conversation appears when the reply ends.</p></template></turbo-stream>
+    {# The part that is being written is not stored yet, or a question can come in the middle of it. So every page loads
+       again when the next reply ends. #}
     <turbo-stream action="append" target="hatfield-messages-{{ chat_id }}"><template><span id="hatfield-partial-{{ chat_id }}" data-hatfield-target="partial" hidden></span></template></turbo-stream>
 {% endif %}
 {% if notice is defined %}<turbo-stream action="update" target="hatfield-notice-{{ chat_id }}"><template>{{ notice }}</template></turbo-stream>{% endif %}
 {% if state is defined %}<turbo-stream action="replace" target="hatfield-send-{{ chat_id }}"><template>{{ include('hatfield/_send.html.twig') }}</template></turbo-stream>{% endif %}
 {% if effort is defined %}<turbo-stream action="replace" target="loading-hatfield-effort-{{ chat_id }}"><template>{{ include('hatfield/_effort.html.twig', {loading: false}) }}</template></turbo-stream>{% endif %}
+{% if deleted is defined and deleted %}
+    <turbo-stream action="remove" target="chat-navigation-row-{{ chat_id }}"></turbo-stream>
+    <turbo-stream action="update" target="hatfield-chat-{{ chat_id }}"><template><p class="chat-empty">This chat was deleted. <a href="{{ path(constant('App\\Controller\\HatfieldController::NEW_ROUTE')) }}">Start a new chat</a></p></template></turbo-stream>
+{% elseif deleted is defined %}
+    <turbo-stream action="update" target="chat-navigation-row-{{ chat_id }}"><template><span class="chat-navigation-empty" role="alert">Not deleted. Reload the page and try again.</span></template></turbo-stream>
+{% endif %}

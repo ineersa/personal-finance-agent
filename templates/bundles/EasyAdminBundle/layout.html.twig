@@ -22,7 +22,7 @@
     {% if import_updates_enabled and app.user and not is_granted('ROLE_ADMIN') %}
         <div id="import-live-subscription">
             {% set topics = [import_topic.forUser(app.user)] %}
-            {% if local_model or app.user.chatGptIdentity %}{% set topics = topics|merge([chat_topic.forUser(app.user)]) %}{% endif %}
+            {% if local_model %}{% set topics = topics|merge([chat_topic.forUser(app.user)]) %}{% endif %}
             {{ turbo_stream_from(topics, private: true) }}
         </div>
     {% endif %}
@@ -31,12 +31,12 @@
 {% block header_logo %}{{ include('chrome/brand.html.twig') }}{% endblock %}
 {% block main_menu_wrapper %}
     {% if app.user and not is_granted('ROLE_ADMIN') %}
-        <twig:ChatNavigation :owner="app.user" selected="{{ chat.conversation_id|default(app.request.query.get('conversation', '')) }}" />
+        <twig:ChatNavigation :owner="app.user" selected="{{ chat_id|default('') }}" />
     {% endif %}
     {{ parent() }}
 {% endblock %}
 {% block responsive_header_logo %}{{ include('chrome/brand.html.twig') }}{% endblock %}
-{% block content_footer %}{{ include('chrome/footer.html.twig') }}{% endblock %}
+{% block content_footer %}{% if chat_id is not defined %}{{ include('chrome/footer.html.twig') }}{% endif %}{% endblock %}
 {% block content_top_header %}
     <span class="workspace-context">{{ is_granted('ROLE_ADMIN') ? 'Administration' : 'Your finances' }}</span>
     {{ parent() }}

@@ -96,15 +96,15 @@ function browserStackStatus(): int
     return developmentStack('browser', 'status');
 }
 
-#[AsTask(namespace: 'browser', name: 'stack:restart-worker', description: 'Restart only this checkout\'s isolated browser worker to load changed code and templates.')]
+#[AsTask(namespace: 'browser', name: 'stack:restart-worker', description: 'Restart only this checkout\'s isolated browser workers to load changed code and templates.')]
 function browserStackRestartWorker(bool $force = false): int
 {
-    $command = ['restart', 'worker'];
+    $command = ['restart', 'worker', 'chat-worker'];
 
     return report('browser:stack:restart-worker', [...stackCommand('browser'), ...$command], runtime: false, operation: static function () use ($command, $force): int {
         if ($force) {
-            // Explicit abrupt shutdown, scoped to this checkout's isolated worker only.
-            stackRun('browser', ['kill', '--signal', 'SIGKILL', 'worker']);
+            // Explicit abrupt shutdown, scoped to this checkout's isolated workers only.
+            stackRun('browser', ['kill', '--signal', 'SIGKILL', 'worker', 'chat-worker']);
         }
         stackRun('browser', $command);
 

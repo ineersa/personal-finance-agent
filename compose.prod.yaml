@@ -11,8 +11,6 @@ x-demo-environment: &demo-environment
   MERCURE_URL: 'http://mercure/.well-known/mercure'
   MERCURE_PUBLIC_URL: 'http://${FINANCE_MCP_HOST:-127.0.0.1}:${HTTP_PORT:-8080}/.well-known/mercure'
   MERCURE_COOKIE_NAME: mercure_access_token
-  CHATGPT_CALLBACK_PORT: '${CHATGPT_CALLBACK_PORT:-1455}'
-  CHATGPT_FINANCE_URL: 'http://${FINANCE_MCP_HOST:-127.0.0.1}:${HTTP_PORT:-8080}'
 
 x-demo-runtime: &demo-runtime
   extra_hosts: ['host.docker.internal:host-gateway']
@@ -39,6 +37,9 @@ services:
       - app_charts:/app/var/charts
       - broker_data:/app/var/queue
       - chart_output:/chart-output
+      - hatfield_exports:/exports
+      # Read-only, for the search.
+      - hatfield_data:/hatfield:ro
       - type: bind
         source: '${FINANCE_PROD_INBOX:-/dev/null}'
         target: /statement-inbox
@@ -46,7 +47,6 @@ services:
         bind: { create_host_path: false }
     ports: !override
       - '${FINANCE_HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080'
-      - '127.0.0.1:${CHATGPT_CALLBACK_PORT:-1455}:8081'
     depends_on:
       broker:
         condition: service_healthy
@@ -74,7 +74,7 @@ services:
 
   worker:
     <<: *demo-runtime
-    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:
@@ -86,16 +86,28 @@ services:
         condition: service_started
 
   hatfield:
+    image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-hatfield:prod"
+    restart: "${FINANCE_RESTART_POLICY:-no}"
+
+  hatfield-proxy:
+    restart: "${FINANCE_RESTART_POLICY:-no}"
+
+  chat-worker:
     <<: *demo-runtime
     volumes:
       - app_data:/app/var/data
+      # Deleting a chat deletes its charts.
+      - app_charts:/app/var/charts
       - broker_data:/app/var/queue
-      - hatfield_data:/hatfield
-    command: ['sh', 'docker/worker.sh', 'hatfield', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+      - hatfield_socket:/run/hatfield
+    # No hourly restart, which would cut off a running reply: ten years.
+    command: ['sh', 'docker/worker.sh', 'hatfield', '--keepalive=5', '--memory-limit=256M', '--time-limit=315360000', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:
       broker:
+        condition: service_healthy
+      hatfield:
         condition: service_healthy
       mercure:
         condition: service_started
@@ -135,4 +147,3 @@ volumes:
   app_private:
   app_charts:
   broker_data:
-  hatfield_data:

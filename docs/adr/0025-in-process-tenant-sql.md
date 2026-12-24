@@ -1,6 +1,7 @@
 # ADR 0025: Execute read-only tenant SQL in-process
 
 - Status: Accepted
+- Amended by [ADR 0041](0041-hatfield-chat.md): the query runs in the web process behind the finance MCP tools, not in the chat worker. `export_sql` uses the same guard with a higher row limit.
 - Date: 2026-11-04
 - Amends: [ADR 0017](0017-exact-money-and-ecb-reporting.md) and [ADR 0023](0023-per-user-finance-databases.md)
 

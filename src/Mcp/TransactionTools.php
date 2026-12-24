@@ -26,6 +26,18 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final readonly class TransactionTools
 {
+    public const string SQL = 'read_sql';
+    /** The client always sees this, a skill only after it has been read. Each table is one line: name(columns): notes. */
+    private const string SQL_DESCRIPTION = "Run one read-only SQLite SELECT. PRAGMA is not allowed; the tables are:\n"
+        ."financial_transaction(id, transaction_date, amount, currency, direction, description, is_draft, meaning, recurrence, statement_id, source_id, category_id): transaction_date is YYYY-MM-DD, amount is decimal text, category_id can be NULL.\n"
+        .'- meaning: '.TransactionMeaning::Expense->value.', '.TransactionMeaning::Income->value.', '.TransactionMeaning::Refund->value.', '.TransactionMeaning::OwnAccountTransfer->value.', '.TransactionMeaning::CreditCardPayment->value.', '.TransactionMeaning::Unknown->value.". Filter by it: refunds are not expenses, and transfers and card payments are neither spending nor income. direction (Credit, Debit) and the sign of amount do not tell; use ABS.\n"
+        .'- recurrence, independent of meaning: '.RecurrenceKind::RecurringBill->value.', '.RecurrenceKind::Subscription->value.', '.RecurrenceKind::OtherRecurring->value.', '.RecurrenceKind::NonRecurring->value.', '.RecurrenceKind::Unknown->value.".\n"
+        ."- is_draft = 0 unless drafts are requested.\n"
+        ."category(id, name, description): names can repeat.\n"
+        ."source(id, name, currency, instrument_kind): an account or card, not a merchant.\n"
+        ."statement(id, original_filename, statement_date, processing_status, source_id)\n"
+        ."currency_rate(day, currency, rate, is_provisional): units per 1 EUR, decimal text. Every day has a row, weekends included. EUR has none.\n"
+        .'Group amounts by currency. Never total a truncated result.';
     private const int LIMIT = 50;
     private const string DATE = 'Y-m-d';
 
@@ -119,7 +131,7 @@ final readonly class TransactionTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'read_sql', description: "Read-only SQLite: use financial_transaction.is_draft = 0 unless drafts requested. Always filter spending/expenses by meaning = '".TransactionMeaning::Expense->value."', income by meaning = '".TransactionMeaning::Income->value."'. Report '".TransactionMeaning::Refund->value."' separately, never as an expense; ".TransactionMeaning::OwnAccountTransfer->value.' and '.TransactionMeaning::CreditCardPayment->value.' are neither. Group amount by currency; never total truncated results.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: self::SQL, description: self::SQL_DESCRIPTION, annotations: new ToolAnnotations(readOnlyHint: true))]
     public function sql(string $sql): array
     {
         $owner = $this->security->getUser();
@@ -129,8 +141,15 @@ final readonly class TransactionTools
         try {
             return $this->query->execute($owner, $sql);
         } catch (\Exception $e) {
-            throw new ToolCallException('sql: '.$e->getMessage());
+            throw self::sqlError($e);
         }
+    }
+
+    public static function sqlError(\Exception $error): ToolCallException
+    {
+        $structure = 1 === preg_match('/no such (column|table)|not authorized/', $error->getMessage());
+
+        return new ToolCallException('sql: '.$error->getMessage().($structure ? '. The tables and their columns are in the description of '.self::SQL.'.' : ''));
     }
 
     private function transaction(int $id): Transaction

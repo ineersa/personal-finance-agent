@@ -1,6 +1,6 @@
 # ADR 0022: Connect ChatGPT locally before chat generation
 
-- Status: Accepted
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Date: 2026-11-02
 - Amended: 2026-11-03 after owner review; package-managed files replace application encryption.
 - Supersedes: ADR 0012's optional-later scheduling for ChatGPT sign-in only.

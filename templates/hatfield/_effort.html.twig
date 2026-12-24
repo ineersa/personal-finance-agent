@@ -1,19 +1,24 @@
 {# Until the conversation is loaded its level is unknown: this copy has its own ID, so only the first load replaces it. #}
 {% set id = 'hatfield-effort-' ~ chat_id %}
-{% set local = enum('App\\Chat\\ChatModel').Local %}
-<fieldset id="{{ loading ? 'loading-' }}{{ id }}" data-controller="chat-model" {{ loading ? 'disabled' }}>
-    <details class="chat-model-menu" data-chat-model-target="menu" data-action="keydown.esc->chat-model#close click@window->chat-model#dismiss">
-        <summary aria-controls="{{ id }}-panel" data-chat-model-target="selected">{{ local.label }}</summary>
-        <div id="{{ id }}-panel" class="chat-model-panel">
-            <select data-chat-model-target="model" hidden><option value="{{ local.value }}" data-efforts="{{ local.efforts|map(effort => effort.value)|json_encode|e('html_attr') }}">{{ local.label }}</option></select>
+<fieldset id="{{ loading ? 'loading-' }}{{ id }}" data-controller="chat-effort" {{ loading ? 'disabled' }}>
+    <details class="chat-effort-menu" data-chat-effort-target="menu" data-action="keydown.esc->chat-effort#close click@window->chat-effort#dismiss">
+        <summary aria-controls="{{ id }}-panel" data-chat-effort-target="selected">Local</summary>
+        <div id="{{ id }}-panel" class="chat-effort-panel">
             <div class="chat-reasoning-control">
-                <div data-chat-model-target="fallback">
+                <div data-chat-effort-target="fallback">
                     <label for="{{ id }}-level">Reasoning level</label>
-                    <select id="{{ id }}-level" name="{{ constant('App\\Controller\\HatfieldController::EFFORT') }}" data-chat-model-target="effort">
-                        {% for choice in local.efforts %}<option value="{{ choice.value }}" data-color="{{ choice.color }}" {{ choice == effort ? 'selected' }}>{{ choice.name }}</option>{% endfor %}
+                    <select id="{{ id }}-level" name="{{ constant('App\\Controller\\HatfieldController::EFFORT') }}" data-chat-effort-target="effort">
+                        {% for choice in enum('App\\Chat\\ReasoningEffort').cases %}<option value="{{ choice.value }}" data-color="{{ choice.color }}" {{ choice == effort ? 'selected' }}>{{ choice.name }}</option>{% endfor %}
                     </select>
                 </div>
-                {{ include('chat/_reasoning_slider.html.twig', {effort_id: id ~ '-level', effort_label: 'Reasoning level'}, with_context: false) }}
+                <div data-chat-effort-target="enhanced" hidden>
+                    <div class="chat-reasoning-caption">
+                        <label for="{{ id }}-range">Reasoning level</label>
+                        <output for="{{ id }}-range" data-chat-effort-target="current"></output>
+                    </div>
+                    <input id="{{ id }}-range" class="chat-reasoning-slider" type="range" min="0" max="0" step="1" value="0" aria-describedby="{{ id }}-steps" data-chat-effort-target="slider" data-action="input->chat-effort#slide">
+                    <div id="{{ id }}-steps" class="chat-reasoning-steps" data-chat-effort-target="steps"></div>
+                </div>
             </div>
         </div>
     </details>

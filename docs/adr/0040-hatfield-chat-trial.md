@@ -1,6 +1,6 @@
 # ADR 0040: Trial chat answered by Hatfield
 
-- Status: Accepted for a trial
+- Status: Superseded by [ADR 0041](0041-hatfield-chat.md)
 - Date: 2026-12-23
 
 ## Context
