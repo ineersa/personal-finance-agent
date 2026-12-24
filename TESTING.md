@@ -59,7 +59,7 @@ vendor/bin/castor browser:live:test -- --filter='AuthenticationTest|CategoryCrud
 | Live import | Upload one canonical CSV, correct draft fields and classifications, save and continue editing, save and return, delete another row, approve remaining statement rows, reload corrections, view statement detail, verify and click the original CSV download, delete that uploaded statement |
 | PDF import | Upload a PDF statement, read by the local model, and review its drafts |
 | Finance MCP | The finance tools as a terminal client uses them |
-| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, reload, delete the chat |
+| Chat | Ask for a chart of last month's spending by category, compare it with the canonical statement, reload, ask a follow-up, ask about an attached CSV, ask about a pasted image, reload, delete the chat |
 
 CRUD and authentication views are in `tests/E2E/`; imports, the finance tools and the chat are in `tests/Live/`. Jev and the local model answer from genuine recordings. The application, worker, broker, Mercure, chart service and Hatfield are real. Apart from the owner-approved invalid currency step for sources, the journeys do not cover invalid submissions, repeated approval, ownership attacks, failures, redelivery, hostile input or concurrent processing. Those require separate permission. Reset remains untested by owner instruction.
 
@@ -218,7 +218,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 
 Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings.
 
-`ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Three values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, and Hatfield's scratch directory. Everything else must be the same, including tool results and page images. Replay is immediate, so it does not show how streaming feels with a real model.
+`ProviderCassetteHttpClient` chooses the recording by a hash of method, URL, query and body. Symfony AI's own cassettes verify, record and replay. Four values that differ in every run are replaced before matching: UUIDs, today's date in the system prompt, Hatfield's scratch directory, and file times printed by `ls`. Everything else must be the same, including tool results and page images. Recorded answers are never changed, and the model names files by paths with the chat's ID in them. Therefore the chat journey always uses the same ID, and deletes that chat before and after. Replay is immediate, so it does not show how streaming feels with a real model.
 
 To record the chat journey again, start the local model server that the browser stack expects (see `compose.browser.yaml`), then:
 

@@ -52,9 +52,11 @@ final class HatfieldController extends AbstractController
     public const string SEARCH_ROUTE = 'app_chat_search';
     public const string CHART_ROUTE = 'app_chat_chart';
     public const string REPORT_ROUTE = 'app_chat_report';
+    public const string IMAGE_ROUTE = 'app_chat_image';
     public const string CSRF = 'chat';
     public const string QUESTION = 'question';
     public const string FILES = 'files';
+    public const string IMAGES = 'images';
     public const string EFFORT = 'effort';
     public const string FAVOURITE = 'favourite';
 
@@ -73,11 +75,11 @@ final class HatfieldController extends AbstractController
     }
 
     #[AdminRoute('/chat/{id}', name: 'chat_show', options: ['methods' => [Request::METHOD_GET], 'requirements' => ['id' => Requirement::UUID_V7]])]
-    public function show(string $id, #[CurrentUser] User $user): Response
+    public function show(string $id, #[CurrentUser] User $user, Attachments $attachments): Response
     {
         $chat = $this->find($id, $user);
 
-        return $this->render('hatfield/index.html.twig', ['chat_id' => $id, 'state' => null === $chat ? HatfieldHandler::READY : HatfieldHandler::LOADING]);
+        return $this->render('hatfield/index.html.twig', ['chat_id' => $id, 'next_image' => $attachments->nextImage($id), 'state' => null === $chat ? HatfieldHandler::READY : HatfieldHandler::LOADING]);
     }
 
     #[Route('/home/chat/{id}/prompt', name: self::PROMPT_ROUTE, requirements: ['id' => Requirement::UUID_V7], methods: [Request::METHOD_POST])]
@@ -94,7 +96,7 @@ final class HatfieldController extends AbstractController
         if ('' !== $question || [] !== $files) {
             $created = null === $this->find($id, $user);
             try {
-                $question = $attachments->save($id, $question, $files);
+                $question = $attachments->save($id, $question, $files, array_filter($request->files->all(self::IMAGES), static fn (mixed $file): bool => $file instanceof UploadedFile));
             } catch (\DomainException $error) {
                 // A failed submission leaves the text and the files in the message box.
                 return $this->turboStream('hatfield/update.stream.html.twig', ['chat_id' => $id, 'notice' => $error->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -186,6 +188,14 @@ final class HatfieldController extends AbstractController
     public function report(string $file, #[CurrentUser] User $user, ChartFiles $files): StreamedResponse
     {
         return $files->download(ChartTools::directory($user), $file);
+    }
+
+    #[Route('/home/chat/{id}/image/{file}', name: self::IMAGE_ROUTE, requirements: ['id' => Requirement::UUID_V7, 'file' => 'pasted-image-\d+\.(jpg|png|gif|webp)'], methods: [Request::METHOD_GET])]
+    public function image(string $id, string $file, #[CurrentUser] User $user, Attachments $attachments): Response
+    {
+        $this->find($id, $user) ?? throw $this->createNotFoundException();
+
+        return $attachments->image($id, $file);
     }
 
     /** @param array<string, mixed> $variables */
