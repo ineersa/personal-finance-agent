@@ -61,39 +61,6 @@ function stackCommand(string $mode): array
 }
 
 /** @return array<string, string> */
-function chatGptEnvironment(string $mode): array
-{
-    $directory = \dirname(__DIR__).'/var/tooling';
-    $portFile = $directory.'/chatgpt-'.$mode.'.port';
-    if (is_link($portFile)) {
-        throw new \RuntimeException('Refusing symlinked ChatGPT configuration.');
-    }
-    if (!is_file($portFile)) {
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        if (false === $socket) {
-            throw new \RuntimeException('Cannot allocate a local callback port.');
-        }
-        $address = stream_socket_get_name($socket, false);
-        fclose($socket);
-        if (false === $address) {
-            throw new \RuntimeException('Cannot inspect local callback port.');
-        }
-        $separator = strrpos($address, ':');
-        if (false === $separator) {
-            throw new \RuntimeException('Invalid local callback address.');
-        }
-        file_put_contents($portFile, substr($address, $separator + 1));
-        chmod($portFile, 0600);
-    }
-    $port = trim((string) file_get_contents($portFile));
-    if (!ctype_digit($port) || (int) $port < 1024 || (int) $port > 65535) {
-        throw new \RuntimeException('Invalid local callback port.');
-    }
-
-    return ['CHATGPT_CALLBACK_PORT' => $port, 'CHATGPT_FINANCE_URL' => stackUrl($mode)];
-}
-
-/** @return array<string, string> */
 function stackEnvironment(string $mode): array
 {
     $directory = \dirname(__DIR__).'/var/tooling';
@@ -119,7 +86,7 @@ function stackEnvironment(string $mode): array
 
     $record = getenv('PROVIDER_CASSETTE_RECORD');
 
-    return [...chatGptEnvironment($mode), 'PROVIDER_CASSETTE_RECORD' => false === $record || '' === $record ? '0' : $record, 'FINANCE_CHECKOUT_ID' => checkoutId(), 'FINANCE_PROJECT' => stackProject($mode), 'FINANCE_NETWORK' => developmentNetwork(), 'FINANCE_PUBLIC_URL' => stackUrl($mode), 'MERCURE_JWT_SECRET' => trim((string) file_get_contents($secret)), 'LOCAL_UID' => (string) posix_getuid(), 'LOCAL_GID' => (string) posix_getgid()];
+    return ['PROVIDER_CASSETTE_RECORD' => false === $record || '' === $record ? '0' : $record, 'FINANCE_CHECKOUT_ID' => checkoutId(), 'FINANCE_PROJECT' => stackProject($mode), 'FINANCE_NETWORK' => developmentNetwork(), 'FINANCE_PUBLIC_URL' => stackUrl($mode), 'MERCURE_JWT_SECRET' => trim((string) file_get_contents($secret)), 'LOCAL_UID' => (string) posix_getuid(), 'LOCAL_GID' => (string) posix_getgid()];
 }
 
 /** @param list<string> $arguments */
@@ -215,7 +182,6 @@ function developmentStack(string $mode, string $action): int
             // Include exited services: a failed worker or broker stays down until the next stack:up.
             stackRun($mode, ['ps', '--all', '--format=json']);
             echo stackUrl($mode)."\n";
-            echo 'ChatGPT callback: http://127.0.0.1:'.stackEnvironment($mode)['CHATGPT_CALLBACK_PORT']."/auth/callback\n";
 
             return 0;
         }
@@ -284,9 +250,6 @@ function developmentStack(string $mode, string $action): int
             TaskExecution::$current?->throwIfInterrupted();
             rename($state.'/routes.json.next', $state.'/routes.json');
             echo stackUrl($mode)."\n";
-            if ('up' === $action) {
-                echo 'ChatGPT callback: http://127.0.0.1:'.stackEnvironment($mode)['CHATGPT_CALLBACK_PORT']."/auth/callback\n";
-            }
         } finally {
             flock($lock, \LOCK_UN);
             fclose($lock);
@@ -350,16 +313,6 @@ function browserLiveTest(#[AsArgsAfterOptionEnd] array $arguments = [], bool $he
     }
 
     return report('browser:live:test', ['env', 'PROVIDER_CASSETTE_RECORD='.browserProviderMode(), 'PLAYWRIGHT_HEADLESS='.($headed ? 'false' : 'true'), 'FINANCE_IMPORT_URL='.stackUrl('browser'), 'FINANCE_PROXY_IP='.proxyAddress(), 'php', 'vendor/bin/phpunit', ...$arguments, '--fail-on-empty-test-suite', '--log-junit', 'var/qa/browser-live-test/junit.xml'], headed: $headed, networked: true);
-}
-
-#[AsTask(namespace: 'browser', name: 'replay:prepare', description: 'Seed only the canonical demo synthetic grant in the isolated browser replay AuthFileStore.')]
-function browserReplayPrepare(): int
-{
-    return report('browser:replay:prepare', ['php', 'tests/Support/prepare_replay_grant.php'], runtime: false, operation: static function (): int {
-        stackRun('browser', ['exec', '-T', 'php', 'php', 'tests/Support/prepare_replay_grant.php']);
-
-        return 0;
-    });
 }
 
 #[AsTask(namespace: 'dev', name: 'proxy:stop', description: 'Stop the shared proxy; --for-upgrade permits registered routes and removes only its owned container.')]

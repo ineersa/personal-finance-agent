@@ -3,7 +3,7 @@ FROM dunglas/frankenphp:1.13.5-php8.5-bookworm@sha256:8104eb9c834d905e5678a183d0
 
 WORKDIR /app
 
-RUN install-php-extensions @composer bcmath intl mbstring pdo_sqlite sqlite3 pcntl posix zip zstd opcache
+RUN install-php-extensions @composer bcmath intl mbstring pdo_sqlite sqlite3 pcntl posix zip opcache
 
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils ripgrep && rm -rf /var/lib/apt/lists/*
 

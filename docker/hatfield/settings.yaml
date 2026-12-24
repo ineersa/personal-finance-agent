@@ -18,7 +18,7 @@ ai:
                     input: [text]
                     tool_calling: true
                     reasoning: true
-                    # Without a map Hatfield sends no reasoning_effort at all. Same levels as App\Chat\ChatModel::Local.
+                    # Without a map Hatfield sends no reasoning_effort at all. Same levels as App\Chat\ReasoningEffort.
                     thinking_level_map: { 'off': none, low: low, high: high, xhigh: xhigh }
 compaction:
     auto_enabled: true

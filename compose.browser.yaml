@@ -9,8 +9,8 @@ services:
       APP_DEBUG: '1'
       APP_SECRET: browser-synthetic-only
       DATABASE_URL: 'sqlite:////app/var/browser/application.db'
-      CHAT_MODEL: '${CHAT_MODEL:-gpt-6-luna}'
-      CHAT_REASONING_EFFORT: '${CHAT_REASONING_EFFORT:-low}'
+      LOCAL_MODEL_URL: &model-url 'http://host.docker.internal:8052'
+      LOCAL_MODEL_NAME: &model-name flash
       LOCAL_CASSETTE_RECORD: '${LOCAL_CASSETTE_RECORD:-0}'
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
@@ -30,35 +30,47 @@ services:
       - .:/app:ro
       - ./var/browser-live:/app/var
   worker:
-    command: ['sh', 'docker/worker.sh', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'statement_import', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     environment:
       APP_ENV: test
       APP_DEBUG: '1'
       APP_SECRET: browser-synthetic-only
-      CHAT_MODEL: '${CHAT_MODEL:-gpt-6-luna}'
-      CHAT_REASONING_EFFORT: '${CHAT_REASONING_EFFORT:-low}'
+      LOCAL_MODEL_URL: *model-url
+      LOCAL_MODEL_NAME: *model-name
       LOCAL_CASSETTE_RECORD: '${LOCAL_CASSETTE_RECORD:-0}'
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
       - .:/app:ro
       - ./var/browser-live:/app/var
       - chart_output:/chart-output
-  # Hatfield calls the model itself, so recorded provider replies cannot serve it.
-  hatfield:
-    profiles: [hatfield]
-  hatfield-proxy:
-    profiles: [hatfield]
-  chat-worker:
-    profiles: [hatfield]
-  mercure:
+  # Hatfield calls the model over HTTP, so its recorded answers are served over HTTP too.
+  model:
+    image: "pfa-${FINANCE_CHECKOUT_ID}-php:dev"
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
+    extra_hosts: ['host.docker.internal:host-gateway']
     environment:
-      # Synthetic data only. Unpaced replayed replies finish before the Stop journey can act on the
-      # faster in-memory hub, so this test stack alone keeps the on-disk transport, bounded.
-      MERCURE_EXTRA_DIRECTIVES: |
-        cookie_name mercure_access_token
-        heartbeat 2s
-        transport bolt {
-          path /data/caddy/mercure.db
-          size 1000
-          cleanup_frequency 0.3
-        }
+      LOCAL_MODEL_URL: *model-url
+      LOCAL_CASSETTE_RECORD: '${LOCAL_CASSETTE_RECORD:-0}'
+    volumes:
+      - .:/app:ro
+      - ./var/browser-live:/app/var
+    command: ['php', '-S', '0.0.0.0:8052', 'tests/Support/model_server.php']
+    healthcheck:
+      disable: true
+  hatfield:
+    environment:
+      LOCAL_MODEL_NAME: *model-name
+  hatfield-proxy:
+    environment:
+      LOCAL_MODEL_URL: 'http://model:8052'
+  chat-worker:
+    environment:
+      APP_ENV: test
+      APP_DEBUG: '1'
+      APP_SECRET: browser-synthetic-only
+      LOCAL_MODEL_NAME: *model-name
+    volumes: !override
+      - .:/app:ro
+      - ./var/browser-live:/app/var
+      - hatfield_socket:/run/hatfield

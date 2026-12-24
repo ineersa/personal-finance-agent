@@ -35,10 +35,7 @@ final class UserCrudTest extends FinanceNetworkBrowserTest
             self::assertSame($editedEmail, $page->getByLabel('Email', ['exact' => true])->inputValue());
             $this->logout();
             $this->login($editedEmail, self::CHANGED_PASSWORD);
-            $page->locator('.finance-chat .chat-empty')->waitFor();
-            self::assertTrue($page->getByRole('heading', ['name' => 'Make sense of your money.', 'exact' => true])->isVisible());
-            self::assertTrue($page->getByRole('button', ['name' => 'Continue with ChatGPT', 'exact' => true])->isVisible());
-            self::assertTrue($page->getByText('Connect ChatGPT to start a conversation.', ['exact' => false])->isVisible());
+            $page->getByRole('heading', ['name' => 'What’s on your mind?', 'exact' => true])->waitFor();
         } finally {
             $this->login('admin@test.com', 'admin');
             $this->deleteRecord($userDetailUrl);

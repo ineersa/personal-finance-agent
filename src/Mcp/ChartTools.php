@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Chat\ChartFiles;
-use App\Chat\ChartToolset;
 use App\Entity\User;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
@@ -26,6 +25,10 @@ final readonly class ChartTools
     public const string TITLE = 'title';
     public const string GUIDELINES = 'Create a chart when it materially helps answer the question. Calculate its values with SQL first; never invent them. The application shows the chart next to the tool call: do not emit HTML, images or chart links. If the tool returns an error, correct the call.';
 
+    private const string ENDPOINT = 'http://charts:3737/mcp';
+    private const string OUTPUT_TYPE = 'html';
+    private const string THEME = 'dark';
+    private const array COLORS = ['#b9edd1', '#94b9ef', '#d9b6ed', '#edcb94', '#edaaaa', '#92d4d4'];
     private const string DONUT = 'donut';
     private const array GENERATORS = ['bar' => 'generate_bar_chart', 'line' => 'generate_line_chart', 'area' => 'generate_area_chart', self::DONUT => 'generate_donut_chart'];
 
@@ -74,8 +77,8 @@ final readonly class ChartTools
             $factory = new Psr17Factory();
             $http = new Psr18Client(new NativeHttpClient(['timeout' => 15, 'max_duration' => 45, 'max_redirects' => 0]), $factory, $factory);
             $client = Client::builder()->setClientInfo('finance-charts', '1.0')->setInitTimeout(10)->setRequestTimeout(45)->setMaxRetries(0)->build();
-            $client->connect(new HttpTransport(ChartToolset::ENDPOINT, httpClient: $http, requestFactory: $factory, streamFactory: $factory));
-            $result = $client->callTool($generator, [...ChartToolset::keepBarLabelsOnOneLine([...array_filter($fields, static fn (mixed $value): bool => null !== $value), 'data' => $data]), 'title' => $title, 'theme' => ChartToolset::THEME, 'colors' => ChartToolset::COLORS, 'outputType' => ChartToolset::OUTPUT_TYPE, 'outputPath' => $path]);
+            $client->connect(new HttpTransport(self::ENDPOINT, httpClient: $http, requestFactory: $factory, streamFactory: $factory));
+            $result = $client->callTool($generator, [...self::keepBarLabelsOnOneLine([...array_filter($fields, static fn (mixed $value): bool => null !== $value), 'data' => $data]), 'title' => $title, 'theme' => self::THEME, 'colors' => self::COLORS, 'outputType' => self::OUTPUT_TYPE, 'outputPath' => $path]);
             if ($result->isError) {
                 $text = implode("\n", array_map(static fn (TextContent $content): string => $content->text, array_filter($result->content, static fn (mixed $content): bool => $content instanceof TextContent)));
                 throw new ToolCallException(str_replace($path, '[private chart output]', $text));
@@ -87,5 +90,27 @@ final readonly class ChartTools
                 @unlink($path);
             }
         }
+    }
+
+    /**
+     * Unovis wraps long names on horizontal bars over the next row. Non-breaking spaces keep each on one line.
+     *
+     * @param array<string, mixed> $arguments
+     *
+     * @return array<string, mixed>
+     */
+    private static function keepBarLabelsOnOneLine(array $arguments): array
+    {
+        $field = $arguments['x'] ?? null;
+        if ('horizontal' !== ($arguments['orientation'] ?? null) || !\is_string($field) || !\is_array($arguments['data'] ?? null)) {
+            return $arguments;
+        }
+        foreach ($arguments['data'] as $index => $row) {
+            if (\is_array($row) && \is_string($row[$field] ?? null)) {
+                $arguments['data'][$index][$field] = str_replace(' ', "\u{A0}", $row[$field]);
+            }
+        }
+
+        return $arguments;
     }
 }

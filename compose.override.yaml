@@ -23,8 +23,6 @@ services:
       MERCURE_PUBLIC_URL: '${FINANCE_PUBLIC_URL}/.well-known/mercure'
       MERCURE_JWT_SECRET: '${MERCURE_JWT_SECRET}'
       MERCURE_COOKIE_NAME: mercure_access_token
-      CHATGPT_CALLBACK_PORT: '${CHATGPT_CALLBACK_PORT}'
-      CHATGPT_FINANCE_URL: '${CHATGPT_FINANCE_URL}'
     volumes: !override
       - ./:/app
       - ${FINANCE_STATEMENTS_DIR:-./var/mcp-inbox}:/statement-inbox:ro
@@ -32,8 +30,7 @@ services:
       # Read-only, for the search.
       - hatfield_data:/hatfield:ro
       - chart_output:/chart-output
-    ports: !override
-      - '127.0.0.1:${CHATGPT_CALLBACK_PORT}:8081'
+    ports: !reset []
     networks:
       default: {}
       development:
@@ -72,7 +69,7 @@ services:
     volumes:
       - ./:/app
       - chart_output:/chart-output
-    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', 'chat', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
+    command: ['sh', 'docker/worker.sh', 'scheduler_default', 'statement_import', '--keepalive=5', '--memory-limit=256M', '--time-limit=3600', '--no-interaction']
     healthcheck:
       disable: true
     depends_on:

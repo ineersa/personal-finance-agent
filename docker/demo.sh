@@ -31,15 +31,12 @@ docker info >/dev/null
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-personal-finance-demo}"
 export DEMO_ENV_FILE="${DEMO_ENV_FILE:-.env.prod.local}"
 export HTTP_PORT="${HTTP_PORT:-8080}"
-export CHATGPT_CALLBACK_PORT="${CHATGPT_CALLBACK_PORT:-1455}"
 readonly DEMO_READY=/app/var/data/.demo-ready
 readonly FRESH_STORAGE_EXIT=10
-readonly -a services=(php broker worker mercure charts)
-for port in "$HTTP_PORT" "$CHATGPT_CALLBACK_PORT"; do
-    [[ "$port" =~ ^[0-9]+$ ]] && ((10#$port > 0 && 10#$port < 65536)) || {
-        printf 'Use a numeric loopback port between 1 and 65535.\n' >&2; exit 1;
-    }
-done
+readonly -a services=(php broker worker mercure charts hatfield hatfield-proxy chat-worker)
+[[ "$HTTP_PORT" =~ ^[0-9]+$ ]] && ((10#$HTTP_PORT > 0 && 10#$HTTP_PORT < 65536)) || {
+    printf 'Use a numeric loopback port between 1 and 65535.\n' >&2; exit 1;
+}
 [[ ! -L "$DEMO_ENV_FILE" ]] || { printf 'Refusing a symlinked environment file.\n' >&2; exit 1; }
 compose=(docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file /dev/null -f compose.yaml -f compose.prod.yaml)
 
@@ -47,7 +44,7 @@ print_ready() {
     printf '\n%s%s%s\n' "$heading" "${1:-Demo ready}" "$reset"
     printf 'Open: %shttp://127.0.0.1:%s/%s\n' "$accent" "$HTTP_PORT" "$reset"
     printf 'Sign in: demo@test.com / demo\n'
-    printf 'Chat: connect your ChatGPT account in Settings.\n'
+    printf 'Chat and PDF statements: LOCAL_MODEL_URL and LOCAL_MODEL_NAME in %s; apply changes with make start.\n' "$DEMO_ENV_FILE"
     printf 'Statements: get a Jev API key at https://console.typesafe.ai/keys\n'
     printf 'Decision API: JEV_API_KEY, JEV_BASE_URL and JEV_MODEL in %s; apply changes with make start.\n' "$DEMO_ENV_FILE"
 }
@@ -88,7 +85,7 @@ if [[ "$action" != setup ]]; then
 fi
 
 # Dependencies and assets are built inside Docker, without host PHP/Composer/Node.
-DEMO_ENV_FILE=/dev/null "${compose[@]}" build php charts demo-setup
+DEMO_ENV_FILE=/dev/null "${compose[@]}" build php charts hatfield demo-setup
 if [[ ! -e "$DEMO_ENV_FILE" ]]; then
     printf '\n%sSet up statement processing%s\n' "$heading" "$reset"
     printf 'Get a Jev API key at https://console.typesafe.ai/keys\n'
@@ -116,7 +113,9 @@ if [[ ! -e "$DEMO_ENV_FILE" ]]; then
         "MERCURE_JWT_SECRET=$mercure_secret" \
         "JEV_API_KEY='$key'" \
         'JEV_BASE_URL=https://api.typesafe.ai' \
-        'JEV_MODEL=jev-1.14.0' > "$DEMO_ENV_FILE")
+        'JEV_MODEL=jev-1.14.0' \
+        'LOCAL_MODEL_URL=' \
+        'LOCAL_MODEL_NAME=' > "$DEMO_ENV_FILE")
     unset key app_secret mercure_secret
 else
     [[ -f "$DEMO_ENV_FILE" && -s "$DEMO_ENV_FILE" ]] || {

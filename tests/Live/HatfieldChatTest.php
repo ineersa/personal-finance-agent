@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Live;
+
+use App\Enum\Direction;
+use App\Enum\TransactionMeaning;
+use App\Finance\Entity\Category;
+use App\Tests\Support\FinanceNetworkBrowserTest;
+use Symfony\Component\Yaml\Yaml;
+
+final class HatfieldChatTest extends FinanceNetworkBrowserTest
+{
+    private const string QUESTION = 'Show my September 2026 spending by category for Maple Harbour Rewards Visa · 4826 in CAD as a horizontal bar chart with every category, excluding card repayments. Briefly summarize the biggest expenses.';
+    private const string FOLLOW_UP = 'Which category in that chart was the largest?';
+
+    public function testChartReloadAndFollowUp(): void
+    {
+        $this->login();
+        $page = $this->visit('/home/chat');
+        $page->waitForURL('**/home/chat/*');
+        $this->ask(self::QUESTION);
+        $this->createdArtifactUrl = $page->url();
+        $page->locator('.chat-chart-link')->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        $src = (string) $page->locator('.chat-chart-panel iframe')->getAttribute('src');
+        $page->frameLocator('.chat-chart-panel iframe')->locator('svg path[class$="-bar"]')->first()->waitFor();
+
+        $tool = $page->locator('.chat-tool')->filter(['hasText' => 'Create chart']);
+        self::assertSame('Finished', $tool->locator('.chat-tool-status')->textContent());
+        $arguments = json_decode((string) $tool->locator('pre')->first()->textContent(), true, flags: \JSON_THROW_ON_ERROR);
+        $actual = [];
+        foreach ($arguments['data'] as $row) {
+            $actual[$row[$arguments['x']]] = (int) round((float) $row[$arguments['y'][0]] * 100);
+        }
+        arsort($actual);
+        $expected = self::expectedSpending();
+        self::assertEquals($expected, $actual, 'The chart must show the canonical purchases, without repayments.');
+
+        $page->reload();
+        $page->getByText(self::QUESTION, ['exact' => true])->waitFor();
+        $page->locator('.chat-chart-link')->waitFor();
+        self::assertSame($src, $page->locator('.chat-chart-panel iframe')->getAttribute('src'));
+
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor();
+        $this->ask(self::FOLLOW_UP);
+        $page->locator('.chat-question ~ .chat-question ~ .chat-reply:not([hidden])')->last()->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertStringContainsString((string) array_key_first($expected), $page->locator('.chat-reply:not([hidden])')->last()->textContent());
+        $this->deleteCreatedChat();
+    }
+
+    private function ask(string $question): void
+    {
+        $this->page->getByLabel('Your message', ['exact' => true])->fill($question);
+        $this->page->getByRole('button', ['name' => 'Send message'])->click();
+        $this->page->locator('.chat-question')->getByText($question, ['exact' => true])->waitFor();
+    }
+
+    /** @return array<string, int> cents by category, largest first */
+    private static function expectedSpending(): array
+    {
+        $manifest = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/resources/demo-statements/expected.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $statement = array_find($manifest['statements'], static fn (array $entry): bool => 'credit/2026-09.csv' === $entry['file']);
+        self::assertNotNull($statement);
+        $categories = Yaml::parseFile(\dirname(__DIR__, 2).'/fixtures/category.yaml')[Category::class];
+        $expected = [];
+        foreach ($statement['rows'] as $row) {
+            if (strtolower(Direction::Debit->value) === $row['direction'] && TransactionMeaning::Expense->value === $row['meaning']) {
+                $name = $categories[$row['category']]['__construct'][0];
+                $expected[$name] = ($expected[$name] ?? 0) + (int) round((float) $row['amount'] * 100);
+            }
+        }
+        arsort($expected);
+
+        return $expected;
+    }
+}

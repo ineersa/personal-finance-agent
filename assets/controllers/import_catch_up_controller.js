@@ -1,21 +1,22 @@
 import { Controller } from '@hotwired/stimulus';
 import { renderStreamMessage } from '@hotwired/turbo';
 
+const TARGETS = '[data-import-state]';
+
 // UX Turbo marks its native Mercure element connected on every EventSource open.
 export default class extends Controller {
     static targets = ['disconnected'];
-    static values = { url: String, targetSelector: { type: String, default: '[data-import-state]' } };
+    static values = { url: String };
     version = 0;
 
     connect() {
         this.tearingDown = false;
         this.recoveryAttempted = false;
-        this.streamTargets = new Set([...this.element.querySelectorAll(this.targetSelectorValue)].map(target => target.id));
+        this.streamTargets = new Set([...this.element.querySelectorAll(TARGETS)].map(target => target.id));
         this.beforeStream = event => {
             const stream = event.detail.newStream;
-            // Targeted chat updates live below the snapshot root; they invalidate stale catch-up too.
             const matchesTarget = this.streamTargets.has(stream.getAttribute('target')) ||
-                stream.targetElements.some(target => [...this.element.querySelectorAll(this.targetSelectorValue)].some(root => root.contains(target)));
+                stream.targetElements.some(target => [...this.element.querySelectorAll(TARGETS)].some(root => root.contains(target)));
             if (!matchesTarget) return;
             if (stream.hasAttribute('data-import-snapshot')) {
                 // Turbo renders asynchronously; recheck at render time, not just after fetch.
@@ -137,16 +138,9 @@ export default class extends Controller {
         if (this.hasDisconnectedTarget) this.disconnectedTarget.hidden = true;
     }
 
-    catchUpOnChatEvent(event) {
-        this.updateConnection();
-        // Live progress can precede a canonical checkpoint, including at submission acknowledgement.
-        if (this.source?.hasAttribute('connected') && this.element.querySelector('[data-chat-execution] [data-chat-response-active]')) return;
-        return this.catchUp(event);
-    }
-
     async catchUp(event) {
         this.updateConnection();
-        // Disconnected chat focus and submission acknowledgements can still read saved state.
+        // A requested reload also works without a live connection.
         if (!event && !this.source?.hasAttribute('connected')) return;
         this.request?.abort();
         const version = ++this.version;

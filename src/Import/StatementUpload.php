@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Import;
 
-use App\Chat\ChatModel;
 use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Source;
@@ -45,8 +44,8 @@ final readonly class StatementUpload
         if (!$file->isValid() || $file->getSize() <= 0 || $file->getSize() > self::MAX_INPUT_BYTES || null === $format || !\in_array($file->getMimeType(), $format->mediaTypes(), true)) {
             throw new ImportException('Upload a non-empty PDF, XLSX or CSV of at most 10 MiB.');
         }
-        if (StatementFormat::Pdf === $format && '' === $this->localModel && null === $owner->getChatGptIdentity()) {
-            throw new ImportException('Connect ChatGPT before uploading a PDF statement.');
+        if (StatementFormat::Pdf === $format && '' === $this->localModel) {
+            throw new ImportException('PDF statements need a local model, and none is configured. Set LOCAL_MODEL_URL and LOCAL_MODEL_NAME on the server, or upload CSV or XLSX.');
         }
         $sha256 = hash_file('sha256', $file->getPathname());
         if (false === $sha256) {
@@ -154,8 +153,7 @@ final readonly class StatementUpload
         $id = $statement->getId() ?? throw new \LogicException('Statement missing.');
         $ownerId = $owner->getId() ?? throw new \LogicException('Owner missing.');
         try {
-            $local = '' !== $this->localModel;
-            $this->bus->dispatch(new ProcessStatementMessage($id, $ownerId, $statement->storedFilename, $local ? ChatModel::Local : DocumentExtraction::MODEL, $local ? DocumentExtraction::LOCAL_EFFORT : DocumentExtraction::EFFORT));
+            $this->bus->dispatch(new ProcessStatementMessage($id, $ownerId, $statement->storedFilename));
         } catch (\Throwable) {
             // A worker may already have claimed or completed this import.
             $this->statements->transition($id, $statement->storedFilename, ProcessingStatus::Queued, ProcessingStatus::Failed, 'The processing queue is unavailable. Retry when the broker is running.');

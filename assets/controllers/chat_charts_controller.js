@@ -1,7 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-const HTML_SUFFIX = '.html';
-
 export default class extends Controller {
     static targets = ['link', 'panel', 'title', 'select', 'views'];
     charts = new Map();
@@ -74,12 +72,10 @@ export default class extends Controller {
         status.className = 'chat-chart-loading';
         status.setAttribute('role', 'status');
         status.textContent = 'Loading chart…';
-        const documentElement = document.createElement(url.endsWith(HTML_SUFFIX) ? 'iframe' : 'img');
+        const documentElement = document.createElement('iframe');
         documentElement.referrerPolicy = 'no-referrer';
-        if (url.endsWith(HTML_SUFFIX)) {
-            documentElement.title = chart.title;
-            documentElement.setAttribute('sandbox', 'allow-scripts');
-        } else documentElement.alt = chart.title;
+        documentElement.title = chart.title;
+        documentElement.setAttribute('sandbox', 'allow-scripts');
         documentElement.addEventListener('load', () => { status.hidden = true; }, { once: true });
         documentElement.addEventListener('error', () => { status.textContent = 'Chart unavailable. Reopen the conversation to try again.'; }, { once: true });
         documentElement.src = url;

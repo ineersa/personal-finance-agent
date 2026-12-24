@@ -6,7 +6,6 @@ namespace AppTasks;
 
 use Castor\Attribute\AsArgsAfterOptionEnd;
 use Castor\Attribute\AsTask;
-use Symfony\AI\Platform\Bridge\OpenAIChatGPT\Auth\OAuthConfig;
 use Symfony\Component\Process\Process;
 
 const RESTART_NEVER = 'no';
@@ -37,9 +36,8 @@ function assertRestartPolicy(string $label, array $command, array $environment, 
         $ports = array_column($php['ports'], null, 'target');
         $mounts = array_column($php['volumes'], null, 'target');
         $url = 'http://'.$environment['FINANCE_MCP_HOST'].':'.$environment['HTTP_PORT'];
-        if ($url !== $php['environment']['CHATGPT_FINANCE_URL'] || $url.'/.well-known/mercure' !== $php['environment']['MERCURE_PUBLIC_URL']
+        if ($url.'/.well-known/mercure' !== $php['environment']['MERCURE_PUBLIC_URL']
             || $environment['FINANCE_HTTP_BIND'] !== $ports[8080]['host_ip'] || $environment['HTTP_PORT'] !== $ports[8080]['published']
-            || '127.0.0.1' !== $ports[8081]['host_ip'] || $environment['CHATGPT_CALLBACK_PORT'] !== $ports[8081]['published']
             || true !== $mounts['/statement-inbox']['read_only'] || $environment['FINANCE_PROD_INBOX'] !== $mounts['/statement-inbox']['source']) {
             throw new \RuntimeException('Unexpected deployment URL, port binding or statement inbox.');
         }
@@ -64,7 +62,6 @@ function composeCheck(): int
             'FINANCE_MCP_HOST' => 'finance.example.org',
             'FINANCE_PROD_INBOX' => \dirname(__DIR__).'/resources/demo-statements/chequing',
             'HTTP_PORT' => '8094',
-            'CHATGPT_CALLBACK_PORT' => '1456',
         ], RESTART_DEPLOYED);
 
         return 0;
@@ -91,10 +88,9 @@ function productionSmoke(): void
             fclose($handle);
         }
         $override = $directory.'/compose.yaml';
-        // Host port zero requests an ephemeral binding, not a valid OAuth redirect port.
-        file_put_contents($override, "services:\n  php:\n    environment:\n      IMPORT_UPDATES_ENABLED: '0'\n      CHATGPT_CALLBACK_PORT: '".OAuthConfig::DEFAULT_PORT."'\n");
+        file_put_contents($override, "services:\n  php:\n    environment:\n      IMPORT_UPDATES_ENABLED: '0'\n");
         $command = ['docker', 'compose', '--env-file', $secret, '--project-name', 'pfa-'.checkoutId().'-prod-smoke', '-f', 'compose.yaml', '-f', 'compose.prod.yaml', '-f', $override];
-        $environment = ['HTTP_PORT' => '0', 'CHATGPT_CALLBACK_PORT' => '0', 'DEMO_ENV_FILE' => $secret, 'COMPOSE_PROFILES' => '', 'FINANCE_RESTART_POLICY' => RESTART_NEVER];
+        $environment = ['HTTP_PORT' => '0', 'DEMO_ENV_FILE' => $secret, 'COMPOSE_PROFILES' => '', 'FINANCE_RESTART_POLICY' => RESTART_NEVER];
         /** @param list<string> $arguments */
         $run = static function (array $arguments) use ($command, $root, $environment): string {
             $process = new Process([...$command, ...$arguments], $root, $environment, timeout: 600);
@@ -136,7 +132,6 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
         'COMPOSE_PROFILES' => '',
         'FINANCE_RESTART_POLICY' => RESTART_DEPLOYED,
         'HTTP_PORT' => false,
-        'CHATGPT_CALLBACK_PORT' => false,
         'FINANCE_HTTP_BIND' => false,
         'FINANCE_MCP_HOST' => false,
         'FINANCE_PROD_INBOX' => false,
@@ -184,7 +179,7 @@ function productionUp(): int
             'FINANCE_MCP_TOKEN='.bin2hex(random_bytes(32)),
             'FINANCE_MCP_EMAIL=', 'JEV_API_KEY=',
             'LOCAL_MODEL_URL=', 'LOCAL_MODEL_NAME=',
-            'HTTP_PORT=8094', 'CHATGPT_CALLBACK_PORT=1456',
+            'HTTP_PORT=8094',
             'FINANCE_HTTP_BIND=127.0.0.1', 'FINANCE_MCP_HOST=127.0.0.1', 'FINANCE_PROD_INBOX=', '',
         ]);
         if (\strlen($settings) !== fwrite($handle, $settings) || !fclose($handle)) {

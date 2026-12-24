@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Chat\ChartFiles;
-use App\Chat\ChatModel;
 use App\Chat\ChatSearch;
 use App\Chat\ReasoningEffort;
 use App\Entity\HatfieldChat;
@@ -83,7 +82,7 @@ final class HatfieldController extends AbstractController
     {
         $question = trim($request->getPayload()->getString(self::QUESTION));
         $effort = $request->getPayload()->getEnum(self::EFFORT, ReasoningEffort::class);
-        if (null === $effort || !\in_array($effort, ChatModel::Local->efforts(), true)) {
+        if (null === $effort) {
             throw new UnprocessableEntityHttpException('Choose a supported reasoning level.');
         }
         if ('' !== $question) {

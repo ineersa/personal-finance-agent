@@ -15,7 +15,7 @@ final class AuthenticationTest extends FinanceNetworkBrowserTest
         $page->getByLabel('Password', ['exact' => true])->fill('demo');
         $page->getByRole('button', ['name' => 'Log in', 'exact' => true])->click();
         $page->locator('.finance-chat')->waitFor();
-        self::assertSame('/home/chat', $page->evaluate('() => location.pathname'));
+        self::assertStringStartsWith('/home/chat/', $page->evaluate('() => location.pathname'));
         $page->locator('.user-menu-wrapper:visible .user-details')->click();
         $page->getByRole('button', ['name' => 'Log out', 'exact' => true])->click();
         $page->waitForURL('**/login');

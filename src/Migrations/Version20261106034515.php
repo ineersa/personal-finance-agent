@@ -71,7 +71,7 @@ final class Version20261106034515 extends AbstractMigration
         $user = \Symfony\AI\Platform\Message\UserMessage::class;
         $assistant = \Symfony\AI\Platform\Message\AssistantMessage::class;
         $text = \Symfony\AI\Platform\Message\Content\Text::class;
-        $commentary = \App\Chat\Workspace::COMMENTARY_PHASE;
+        $commentary = 'commentary';
 
         return <<<SQL
             coalesce((SELECT group_concat(json_extract(p.value, '$.text'), char(10))
