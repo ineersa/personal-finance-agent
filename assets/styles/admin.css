@@ -125,7 +125,13 @@ body.ea .main-content:has(.finance-chat) .content-wrapper { padding-top: 12px; }
 .chat-chart-link { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; padding: 10px 14px; border: 1px solid #444449; border-radius: 10px; background: #b9edd108; color: #b9edd1; text-align: left; font-size: 12px; }
 .chat-chart-link:hover, .chat-chart-link[aria-expanded="true"] { border-color: #657b70; background: #b9edd110; }
 .chat-chart-link span { margin-left: auto; }
-.chat-chart-panel :is(button, select):focus-visible, .chat-chart-link:focus-visible { outline: 2px solid #b9edd1; outline-offset: 2px; }
+.chat-report { display: flex; align-items: center; gap: 14px; width: fit-content; min-width: min(360px, 100%); max-width: 100%; margin-block: 8px 16px; padding: 12px 14px; border: 1px solid #444449; border-radius: 12px; background: #222225; }
+.chat-report-type { display: grid; place-content: center; flex-shrink: 0; width: 36px; height: 44px; border: 1px solid #657b70; border-radius: 6px; background: #b9edd110; color: #b9edd1; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+.chat-report-name { flex: 1; min-width: 0; line-height: 1.5; }
+.chat-report-name strong { display: block; color: #ededee; font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
+.chat-report-name small { color: #a2a2aa; font-size: 12px; }
+.chat-report a { flex-shrink: 0; padding: 7px 12px; border-radius: 9px; background: #b9edd1; color: #111112; font-size: 12px; font-weight: 600; text-decoration: none; }
+.chat-report a:focus-visible, .chat-chart-panel :is(button, select):focus-visible, .chat-chart-link:focus-visible { outline: 2px solid #b9edd1; outline-offset: 2px; }
 @container (max-width: 900px) {
     .has-chart-panel .chat-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .has-chart-panel .chat-conversation { display: none; }

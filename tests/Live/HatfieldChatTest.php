@@ -20,6 +20,7 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     private const string ABOUT_ATTACHED = 'What is the largest withdrawal in this file? Do not import it.';
     private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
     private const string IMAGE_TOTAL = '41.87';
+    private const string REPORT_QUESTION = 'Make a short PDF report of the spending in that chart.';
     /** The page says here that a reply failed. */
     private const string FAILED = '[id^="hatfield-notice-"]:not(:empty)';
 
@@ -88,7 +89,15 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
         self::assertStringContainsString(self::IMAGE_TOTAL, $page->locator('.chat-reply:not([hidden])')->last()->textContent());
 
+        $this->ask(self::REPORT_QUESTION);
+        $page->locator('.chat-report, '.self::FAILED)->last()->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
+
         $page->reload();
+        $page->locator('.chat-report')->waitFor();
+        $download = $page->locator('.chat-report a')->evaluate('async link => { const response = await fetch(link.href); return {type: response.headers.get("content-type"), start: (await response.text()).slice(0, 5)}; }');
+        self::assertSame(['type' => 'application/pdf', 'start' => '%PDF-'], $download);
         $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
         $page->locator('.chat-question img')->waitFor();
         self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));
