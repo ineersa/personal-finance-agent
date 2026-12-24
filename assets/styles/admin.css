@@ -68,6 +68,8 @@ body.ea .content-footer { padding: 48px 0 0; }
 body.ea .resizer-handler { display: none; }
 
 @media (min-width: 992px) {
+    /* The navigation drawer was open when the window became wide. */
+    .ea-sidebar-backdrop { display: none; }
     /* Symfony's open debug toolbar adds a 36px normal-flow clearer after the layout. */
     body.ea:has(.sf-toolbar:not(.sf-toolbar-closed) .sf-toolbar-clearer) :is(.wrapper, .ea-sidebar, .main-content) { min-block-size: calc(100vh - 36px); }
 }
