@@ -12,19 +12,30 @@ use Symfony\Component\Yaml\Yaml;
 
 final class HatfieldChatTest extends FinanceNetworkBrowserTest
 {
+    /** Recorded answers name files by a path with the chat's ID, so it is the same in every run. A free ID is a new chat. */
+    private const string CHAT = '/home/chat/01900000-0000-7000-8000-000000000060';
     private const string QUESTION = 'Show my September 2026 spending by category for Maple Harbour Rewards Visa · 4826 in CAD as a horizontal bar chart with every category, excluding card repayments. Briefly summarize the biggest expenses.';
     private const string FOLLOW_UP = 'Which category in that chart was the largest?';
-
     private const string ATTACHED = '2026-10.csv';
     private const string ABOUT_ATTACHED = 'What is the largest withdrawal in this file? Do not import it.';
+    private const string IMAGE_QUESTION = 'Only from the picture: what is the total?';
+    private const string IMAGE_TOTAL = '41.87';
 
-    public function testChartReloadFollowUpAndAttachedStatement(): void
+    public function testChartReloadFollowUpAndAttachments(): void
     {
         $this->login();
-        $page = $this->visit('/home/chat');
-        $page->waitForURL('**/home/chat/*');
+        $this->deleteChat(); // A run that was killed can have left it.
+        try {
+            $this->converse();
+        } finally {
+            $this->deleteChat();
+        }
+    }
+
+    private function converse(): void
+    {
+        $page = $this->visit(self::CHAT);
         $this->ask(self::QUESTION);
-        $this->createdArtifactUrl = $page->url();
         $page->locator('.chat-chart-link')->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         $src = (string) $page->locator('.chat-chart-panel iframe')->getAttribute('src');
@@ -59,10 +70,32 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         self::assertSame(0, $page->locator('.chat-composer .chat-file')->count(), 'The message box must be empty again.');
         $page->locator('.chat-reply:not([hidden])')->filter(['hasText' => '1,480'])->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+
+        $question = $page->getByLabel('Your message', ['exact' => true]);
+        $question->fill(self::IMAGE_QUESTION.' ');
+        $this->pasteImage('Total '.self::IMAGE_TOTAL);
+        $page->locator('.chat-composer .chat-images img')->waitFor();
+        self::assertSame(self::IMAGE_QUESTION.' [Image #1]', $question->inputValue());
+        $page->getByRole('button', ['name' => 'Send message'])->click();
+        $page->locator('.chat-question img')->waitFor();
+        $page->locator('.chat-question:has(img) ~ .chat-reply:not([hidden])')->last()->waitFor(['timeout' => 120000]);
+        $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
+        self::assertStringContainsString(self::IMAGE_TOTAL, $page->locator('.chat-reply:not([hidden])')->last()->textContent());
+
         $page->reload();
         $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
+        $page->locator('.chat-question img')->waitFor();
+        self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));
         $page->locator('[data-chat-send]:not([disabled])')->waitFor();
-        $this->deleteCreatedChat();
+    }
+
+    private function deleteChat(): void
+    {
+        $page = $this->visit(self::CHAT);
+        if (0 !== $page->locator('#chat-navigation-row-'.basename(self::CHAT))->count()) {
+            $this->createdArtifactUrl = $page->url();
+            $this->deleteCreatedChat();
+        }
     }
 
     private function ask(string $question): void
@@ -70,6 +103,24 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $this->page->getByLabel('Your message', ['exact' => true])->fill($question);
         $this->page->getByRole('button', ['name' => 'Send message'])->click();
         $this->page->locator('.chat-question')->getByText($question, ['exact' => true])->waitFor();
+    }
+
+    private function pasteImage(string $text): void
+    {
+        $this->page->context()->grantPermissions(['clipboard-read', 'clipboard-write']);
+        $this->page->evaluate(<<<'JS'
+            async text => {
+                const canvas = new OffscreenCanvas(400, 120);
+                const context = canvas.getContext('2d');
+                context.fillStyle = 'white';
+                context.fillRect(0, 0, 400, 120);
+                context.fillStyle = 'black';
+                context.font = '48px sans-serif';
+                context.fillText(text, 20, 76);
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': await canvas.convertToBlob() })]);
+            }
+            JS, $text);
+        $this->page->getByLabel('Your message', ['exact' => true])->press('Control+V');
     }
 
     /** @return array<string, int> cents by category, largest first */

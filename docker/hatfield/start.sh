@@ -3,7 +3,7 @@
 set -eu
 if [ acp = "${1:-}" ]; then
     # Hatfield's other built-in tools. A newer version can add some, which the container isolates too (ADR 0041).
-    excluded=agent_cancel,agent_resume,agent_retrieve,agent_steer,ask_human,hatfield_docs,session_store,subagent,view_image
+    excluded=agent_cancel,agent_resume,agent_retrieve,agent_steer,ask_human,hatfield_docs,session_store,subagent
     exec php /usr/local/lib/hatfield.phar acp --cwd=/hatfield/project "--tools-excluded=$excluded"
 fi
 # /hatfield/project/AGENTS.md holds what the owner told the assistant to remember. Never replace it here.

@@ -126,6 +126,7 @@ services:
       MERCURE_EXTRA_DIRECTIVES: |
         transport local
         cookie_name mercure_access_token
+        heartbeat 2s
       GLOBAL_OPTIONS: |
         servers {
           trusted_proxies static private_ranges
