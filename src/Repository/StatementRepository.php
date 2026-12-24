@@ -32,6 +32,30 @@ final readonly class StatementRepository
         return $this->entityManager->getRepository(Statement::class)->findOneBy(['source' => $source, 'sha256' => $sha256, 'processingStatus' => [ProcessingStatus::Queued, ProcessingStatus::Running]]);
     }
 
+    /**
+     * @param list<string> $hashes
+     *
+     * @return array<string, list<array{id: int, source: string, status: ProcessingStatus, drafts: int, approved: int}>> by SHA-256
+     */
+    public function summariesByHash(array $hashes): array
+    {
+        $rows = $this->query()
+            ->select('record.sha256, record.id, source.name, record.processingStatus, COUNT(transaction.id) AS total, SUM(CASE WHEN transaction.isDraft = true THEN 1 ELSE 0 END) AS drafts')
+            ->join('record.source', 'source')
+            ->leftJoin('record.transactions', 'transaction')
+            ->where('record.sha256 IN (:hashes)')
+            ->setParameter('hashes', $hashes)
+            ->groupBy('record.id')
+            ->orderBy('record.id', 'ASC')
+            ->getQuery()->getArrayResult();
+        $summaries = [];
+        foreach ($rows as $row) {
+            $summaries[$row['sha256']][] = ['id' => $row['id'], 'source' => $row['name'], 'status' => $row['processingStatus'], 'drafts' => (int) $row['drafts'], 'approved' => (int) $row['total'] - (int) $row['drafts']];
+        }
+
+        return $summaries;
+    }
+
     public function refresh(Statement $statement): void
     {
         $this->entityManager->refresh($statement);

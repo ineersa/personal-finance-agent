@@ -41,28 +41,32 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'list_files', description: 'List supported CSV, XLSX and PDF filenames in the read-only inbox, 50 per page.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    public function files(#[Schema(minimum: 0)] int $offset = 0): array
+    #[McpTool(name: 'list_files', description: 'List CSV, XLSX and PDF files in the read-only inbox, 50 per page, and tell what needs importing; no other tool is needed for that. Each file is new or has its statements with status, draft and approved counts, matched by content. Set notImported for only new files and failed imports; retry a failed one with retry_statement.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    public function files(#[Schema(minimum: 0)] int $offset = 0, bool $notImported = false): array
     {
-        $files = [];
         $names = scandir(self::INBOX);
         if (false === $names) {
             throw new ToolCallException('Check the statement inbox mount.');
         }
-        foreach ($names as $name) {
-            if (null === $this->path($name)) {
+        $paths = array_filter(array_map($this->path(...), $names), static fn (?string $path): bool => null !== $path);
+        if (!$notImported) {
+            $paths = \array_slice($paths, $offset, self::LIMIT + 1);
+        }
+        $hashes = array_map(static fn (string $path): string => (string) hash_file('sha256', $path), $paths);
+        $statements = $this->statements->summariesByHash(array_values(array_unique($hashes)));
+        $files = [];
+        foreach ($paths as $key => $path) {
+            $matches = $statements[$hashes[$key]] ?? [];
+            if ($notImported && [] !== array_filter($matches, static fn (array $match): bool => ProcessingStatus::Failed !== $match['status'])) {
                 continue;
             }
-            if ($offset-- > 0) {
-                continue;
-            }
-            if (self::LIMIT === \count($files)) {
-                return ['files' => $files, 'truncated' => true];
-            }
-            $files[] = $name;
+            $files[] = ['filename' => basename($path), 'new' => [] === $matches, 'statements' => $matches];
+        }
+        if ($notImported) {
+            $files = \array_slice($files, $offset, self::LIMIT + 1);
         }
 
-        return ['files' => $files, 'truncated' => false];
+        return ['files' => \array_slice($files, 0, self::LIMIT), 'truncated' => \count($files) > self::LIMIT];
     }
 
     /** @return array<string,mixed> */
