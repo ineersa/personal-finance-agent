@@ -35,7 +35,7 @@ final readonly class TransactionTools
         ."- is_draft = 0 unless drafts are requested.\n"
         ."category(id, name, description): names can repeat.\n"
         ."source(id, name, currency, instrument_kind): an account or card, not a merchant.\n"
-        ."statement(id, original_filename, statement_date, processing_status, source_id)\n"
+        ."statement(id, original_filename, statement_date, processing_status, source_id, sha256): sha256 is the checksum of the imported file.\n"
         ."currency_rate(day, currency, rate, is_provisional): units per 1 EUR, decimal text. Every day has a row, weekends included. EUR has none.\n"
         .'Group amounts by currency. Never total a truncated result.';
     private const int LIMIT = 50;

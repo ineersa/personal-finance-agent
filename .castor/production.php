@@ -35,10 +35,12 @@ function assertRestartPolicy(string $label, array $command, array $environment, 
         $php = $config['services']['php'];
         $ports = array_column($php['ports'], null, 'target');
         $mounts = array_column($php['volumes'], null, 'target');
+        $hatfieldMounts = array_column($config['services']['hatfield']['volumes'], null, 'target');
         $url = 'http://'.$environment['FINANCE_MCP_HOST'].':'.$environment['HTTP_PORT'];
         if ($url.'/.well-known/mercure' !== $php['environment']['MERCURE_PUBLIC_URL']
             || $environment['FINANCE_HTTP_BIND'] !== $ports[8080]['host_ip'] || $environment['HTTP_PORT'] !== $ports[8080]['published']
-            || true !== $mounts['/statement-inbox']['read_only'] || $environment['FINANCE_PROD_INBOX'] !== $mounts['/statement-inbox']['source']) {
+            || true !== $mounts['/statement-inbox']['read_only'] || $environment['FINANCE_PROD_INBOX'] !== $mounts['/statement-inbox']['source']
+            || true !== $hatfieldMounts['/statement-inbox']['read_only']) {
             throw new \RuntimeException('Unexpected deployment URL, port binding or statement inbox.');
         }
     }
