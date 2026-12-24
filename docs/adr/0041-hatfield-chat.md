@@ -1,0 +1,79 @@
+# ADR 0041: The chat is answered by Hatfield in its own container
+
+- Status: Accepted
+- Date: 2026-12-23
+- Supersedes: [0040](0040-hatfield-chat-trial.md), [0022](0022-local-chatgpt-connection.md), [0024](0024-basic-chatgpt-worker-chat.md), [0028](0028-native-chat-search.md), [0029](0029-native-chat-store.md), [0030](0030-chatgpt-model-selection.md), [0034](0034-chat-stop-mailbox.md), the agent loop of [0013](0013-symfony-ai-agent-runtime.md), the tool executor of [0032](0032-revolt-amp-worker-runtime.md) and the ChatGPT input of [0036](0036-direct-pdf-input.md)
+
+## Context
+
+The trial of ADR 0040 showed that a chat page can be a thin view of Hatfield. The application's own agent loop, history, search index and Stop mailbox then duplicate it. The owner also wants answers that need real calculation, which takes bash and Python. A model that runs commands must not reach the application's data, the internet or the home network.
+
+## Decision
+
+### Container
+
+Hatfield runs in its own Compose service with bash, common command-line tools and Python 3 with numpy and pandas. It has no application source, environment file, key, database, statement or Docker socket. It runs as an ordinary user, without capabilities, on a read-only root filesystem.
+
+Its network is internal and also isolated from the host: a Docker network without internet access still reaches every port of the host through its gateway. A small forwarder, `hatfield-proxy`, is the only way out. It passes on two things: the local model, and `/mcp` of the finance application. It has no application settings, secrets or volumes.
+
+Hatfield stores its home, settings and conversations in one private volume. Query results that scripts read are in a second volume, which the application writes and Hatfield can only read. The application names those files and deletes them after a day, when it writes a new one.
+
+**Accepted limit:** all users of an installation share this container, so bash can read the conversations and exported results of other users. The installation is used by its owner alone.
+
+### Conversation
+
+The worker holds one connection to one `hatfield acp` process for all chats, over a private socket. A chat nobody uses is closed after five minutes, and at most three unused chats stay open, because an open chat takes about 450 MB. At most five replies run at once and more wait, so the container stays below its 4 GB.
+
+Hatfield owns the conversation. The application stores the owner, the session ID, a title and the favourite mark. A page loads the conversation from Hatfield and shows it. A page opened during a reply does this again when the reply ends, because the text being written is not stored yet.
+
+The message that starts a reply is acknowledged as soon as the reply has started. A killed worker therefore loses the reply and never asks the question again, which could change records twice. Long replies also cannot keep Stop waiting in the queue. The chat worker has no time limit for the same reason: a restart would cut a reply.
+
+Search reads Hatfield's files with `rg`, without an index. Only questions and answers of the user's own chats count. The files are untrusted, because bash can write them.
+
+Deleting a chat deletes the Hatfield session and the chat's charts.
+
+### Tools and instructions
+
+The model gets the finance tools, bash, read, write and edit. The model may use every finance tool, including those that edit and delete, without asking; the owner chose this over confirmations. There are no extensions, subagents or web tools.
+
+Hatfield has no allowlist that accepts MCP tools, so the start script lists the built-in tools to exclude. A newer Hatfield can bring a tool that this list does not name. This is accepted: whatever the tool does, it stays inside the container and its network.
+
+The system prompt holds only what every answer needs. The rest is a skill in `.agents/skills/finance`, shared with terminal clients and read when needed.
+
+The assistant keeps lasting facts the owner explains in `AGENTS.md` in Hatfield's project folder. Hatfield adds that file to a chat when it starts or opens again. An open chat keeps the older text until it has been closed, which happens after five minutes without use. The file is private, survives updates, and is shared by all users like the rest of the container.
+
+Each session gets a bearer token for its owner, derived from the owner's email and `APP_SECRET` with HMAC. Nothing is stored, and changing the secret revokes every token.
+
+### Settings
+
+| Setting | Value | Reason |
+| --- | --- | --- |
+| Context window | 262144 | The local model's window. |
+| Automatic compaction | On, after 200000 tokens | Hatfield's default leaves too little room for one large query result. |
+| Kept word for word | The latest 20000 tokens | |
+| Output limit | None | |
+| Reasoning | None, low, high or extra high; high for a new chat | Sent with each question. Hatfield keeps it with the session. |
+| Thinking format | `mistral` | The only format that sends "none" to the model. |
+
+### Version
+
+The image takes the latest Hatfield release and checks it against that release's checksum file. A normal build picks up a new release; it does not touch a running container. @@VERSION@@
+
+### ChatGPT
+
+ChatGPT is removed: the sign-in, the callback port and the provider. PDF import works with the local model only ([ADR 0039](0039-local-model.md)) and says so when none is configured. CSV and XLSX import do not change.
+
+## Alternatives
+
+- **Keeping run state or partial replies in the application:** rejected. It creates a second source of truth.
+- **Hatfield in the application's container:** rejected. Bash would reach the databases and keys.
+- **One Hatfield process per action,** as in the trial: rejected. Every action waited for a process start.
+- **A new search index:** rejected. Reading the files is fast enough for one owner.
+
+## Consequences
+
+@@MEASUREMENTS@@
+
+When Hatfield stops during a compaction or is killed during a model request, the next question in that chat waits for up to 60 seconds and then works (ineersa/agent-core#1246).
+
+A worker that is killed, or that reaches its memory limit, cuts the running replies. The page then shows the question without an answer after a reload, and the user can send again.

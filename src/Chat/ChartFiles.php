@@ -92,6 +92,14 @@ final readonly class ChartFiles
         ]);
     }
 
+    /** @param list<string> $files */
+    public function remove(string $directory, array $files): void
+    {
+        foreach ($files as $file) {
+            $this->storage->delete($directory.'/'.basename($file));
+        }
+    }
+
     public function removeConversation(string $conversation): void
     {
         $this->storage->deleteDirectory($conversation);

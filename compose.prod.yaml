@@ -40,6 +40,8 @@ services:
       - broker_data:/app/var/queue
       - chart_output:/chart-output
       - hatfield_exports:/exports
+      # Read-only, for the search.
+      - hatfield_data:/hatfield:ro
       - type: bind
         source: '${FINANCE_PROD_INBOX:-/dev/null}'
         target: /statement-inbox

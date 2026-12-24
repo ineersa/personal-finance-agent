@@ -29,6 +29,8 @@ services:
       - ./:/app
       - ${FINANCE_STATEMENTS_DIR:-./var/mcp-inbox}:/statement-inbox:ro
       - hatfield_exports:/exports
+      # Read-only, for the search.
+      - hatfield_data:/hatfield:ro
       - chart_output:/chart-output
     ports: !override
       - '127.0.0.1:${CHATGPT_CALLBACK_PORT}:8081'

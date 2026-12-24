@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Hatfield;
 
+use Amp\CancelledException;
 use Amp\DeferredCancellation;
 use Amp\Future;
 use Amp\Sync\LocalKeyedMutex;
+use Amp\Sync\LocalSemaphore;
 use Amp\TimeoutCancellation;
 use App\Chat\ReasoningEffort;
 use App\Entity\HatfieldChat;
@@ -19,6 +21,7 @@ use Ineersa\AcpSdk\Schema\ClientCapabilities;
 use Ineersa\AcpSdk\Schema\ClientSessionCapabilities;
 use Ineersa\AcpSdk\Schema\CloseSessionRequest;
 use Ineersa\AcpSdk\Schema\ContentBlock\Text;
+use Ineersa\AcpSdk\Schema\DeleteSessionRequest;
 use Ineersa\AcpSdk\Schema\HttpHeader;
 use Ineersa\AcpSdk\Schema\InitializeRequest;
 use Ineersa\AcpSdk\Schema\LoadSessionRequest;
@@ -66,6 +69,8 @@ final class Hatfield
     /** An open session takes about 450 MB in Hatfield, and opening it again two seconds. */
     private const int CLOSE_AFTER_SECONDS = 300;
     private const int MAX_UNUSED = 3;
+    /** With the unused ones this stays below the memory limit of Hatfield's container; more replies wait. */
+    private const int MAX_REPLYING = 5;
 
     /** @var ?Future<ClientConnection> shared by actions that start at the same time */
     private ?Future $connection = null;
@@ -81,10 +86,12 @@ final class Hatfield
     private array $loads = [];
     /** Opening, loading and closing the same chat take turns. */
     private readonly LocalKeyedMutex $locks;
+    private readonly LocalSemaphore $slots;
 
     public function __construct(private readonly HatfieldChatRepository $chats, private readonly FinanceTokenHandler $tokens)
     {
         $this->locks = new LocalKeyedMutex();
+        $this->slots = new LocalSemaphore(self::MAX_REPLYING);
     }
 
     public function isReplying(HatfieldChat $chat): bool
@@ -126,8 +133,13 @@ final class Hatfield
             throw new SessionBusy();
         }
         $stop = $this->running[$chat->id] = new DeferredCancellation();
-        $subscription = null;
+        $slot = $subscription = null;
         try {
+            try {
+                $slot = async($this->slots->acquire(...))->await($stop->getCancellation());
+            } catch (CancelledException) {
+                return StopReason::Cancelled;
+            }
             $lock = $this->locks->acquire($chat->id);
             try {
                 $this->open($chat, false);
@@ -157,12 +169,27 @@ final class Hatfield
             }
             unset($this->running[$chat->id], $this->replies[$chat->sessionId ?? '']);
             $this->closeLater($chat);
+            $slot?->release();
         }
     }
 
     public function cancel(HatfieldChat $chat): void
     {
         ($this->running[$chat->id] ?? null)?->cancel();
+    }
+
+    /** Stops a running reply first. Deleting a deleted session succeeds, so this can be repeated. */
+    public function delete(HatfieldChat $chat): void
+    {
+        $lock = $this->locks->acquire($chat->id);
+        try {
+            if (null !== $chat->sessionId) {
+                unset($this->open[$chat->id]);
+                $this->connection()->deleteSession(new DeleteSessionRequest($chat->sessionId), new TimeoutCancellation(self::TIMEOUT))->await();
+            }
+        } finally {
+            $lock->release();
+        }
     }
 
     private function connection(): ClientConnection

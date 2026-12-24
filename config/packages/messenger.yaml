@@ -30,6 +30,7 @@ framework:
             App\Message\PromptHatfield: hatfield
             App\Message\LoadHatfield: hatfield
             App\Message\CancelHatfield: hatfield
+            App\Message\DeleteHatfield: hatfield
             App\Message\ProcessStatementMessage: statement_import
 
 sqlite_queue:

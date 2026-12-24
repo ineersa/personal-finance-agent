@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\MessageHandler;
 
 use Amp\Sync\LocalMutex;
+use App\Chat\ChartFiles;
 use App\Chat\ChatTopic;
 use App\Entity\HatfieldChat;
 use App\Hatfield\Hatfield;
 use App\Hatfield\SessionBusy;
 use App\Mcp\ChartTools;
 use App\Message\CancelHatfield;
+use App\Message\DeleteHatfield;
 use App\Message\LoadHatfield;
 use App\Message\PromptHatfield;
 use App\Repository\HatfieldChatRepository;
@@ -52,7 +54,7 @@ final readonly class HatfieldHandler
 
     private const float UPDATE_INTERVAL = 0.05;
 
-    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private EntityManagerInterface $entityManager, private HubInterface $hub, private ChatTopic $topic, private Environment $twig, private LoggerInterface $logger)
+    public function __construct(private Hatfield $hatfield, private HatfieldChatRepository $chats, private UserRepository $users, private EntityManagerInterface $entityManager, private HubInterface $hub, private ChatTopic $topic, private ChartFiles $charts, private Environment $twig, private LoggerInterface $logger)
     {
     }
 
@@ -75,6 +77,73 @@ final readonly class HatfieldHandler
         // again, which could change records twice, and long replies do not keep Stop waiting in the queue.
         // From here on nothing may use a managed entity: the worker clears Doctrine between messages.
         async(fn () => $this->reply($chat, $message, $prefix))->ignore();
+    }
+
+    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
+    public function load(LoadHatfield $message): void
+    {
+        $chat = $this->chat($message);
+        if (null === $chat) {
+            return;
+        }
+        if (!$this->hatfield->isReplying($chat)) {
+            // Also in pages that already show the chat: their Send waits for this too.
+            $this->publish($chat, ['state' => self::LOADING]);
+        }
+        $items = [];
+        try {
+            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
+        } catch (\Throwable $error) {
+            $this->failed($chat, $error);
+            $this->publish($chat, ['status' => '', 'notice' => 'The conversation could not be loaded. Reload the page to try again.']);
+
+            return;
+        }
+        $replying = $this->hatfield->isReplying($chat);
+        $this->publish($chat, ['items' => $items, 'reset' => !$replying || [] !== $items, 'effort' => $effort, 'status' => $replying ? 'Still replying…' : '', 'state' => $replying ? self::REPLYING : self::READY, 'partial' => $replying]);
+    }
+
+    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
+    public function cancel(CancelHatfield $message): void
+    {
+        $chat = $this->chat($message);
+        if (null === $chat) {
+            return;
+        }
+        if ($this->hatfield->isReplying($chat)) {
+            $this->hatfield->cancel($chat);
+        } else {
+            // The worker was restarted during the reply: show what is left of it, so that the page can send again.
+            $this->load(new LoadHatfield($message->chatId, $message->ownerId));
+        }
+    }
+
+    #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]
+    public function delete(DeleteHatfield $message): void
+    {
+        $chat = $this->chat($message);
+        if (null === $chat) {
+            return;
+        }
+        $items = [];
+        try {
+            // Only the conversation knows its charts.
+            $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
+        } catch (\Throwable $error) {
+            // A conversation that is damaged or gone must still be deletable.
+            $this->failed($chat, $error);
+        }
+        try {
+            $this->hatfield->delete($chat);
+            $this->charts->remove(ChartTools::directory($chat->user), array_values(array_filter(array_map(static fn (array $item): ?string => $item['chart']['file'] ?? null, $items), is_string(...))));
+            $this->chats->remove($chat);
+        } catch (\Throwable $error) {
+            $this->failed($chat, $error);
+            $this->publish($chat, ['deleted' => false]);
+
+            return;
+        }
+        $this->publish($chat, ['deleted' => true]);
     }
 
     private function reply(HatfieldChat $chat, PromptHatfield $message, string $prefix): void
@@ -153,7 +222,7 @@ final readonly class HatfieldHandler
         $this->publish($chat, ['status' => '', 'state' => self::READY, 'notice' => $notice, 'finished' => true]);
     }
 
-    private function chat(PromptHatfield|LoadHatfield|CancelHatfield $message): ?HatfieldChat
+    private function chat(PromptHatfield|LoadHatfield|CancelHatfield|DeleteHatfield $message): ?HatfieldChat
     {
         $owner = $this->users->find($message->ownerId);
 

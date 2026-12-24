@@ -31,7 +31,7 @@
 {% block header_logo %}{{ include('chrome/brand.html.twig') }}{% endblock %}
 {% block main_menu_wrapper %}
     {% if app.user and not is_granted('ROLE_ADMIN') %}
-        <twig:ChatNavigation :owner="app.user" selected="{{ chat.conversation_id|default(app.request.query.get('conversation', '')) }}" />
+        <twig:ChatNavigation :owner="app.user" selected="{{ chat_id|default('') }}" />
     {% endif %}
     {{ parent() }}
 {% endblock %}

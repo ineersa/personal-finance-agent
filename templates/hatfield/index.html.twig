@@ -1,25 +1,28 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
 {% set controller = 'App\\Controller\\HatfieldController::' %}
-{% block content_title %}Hatfield chat{% endblock %}
+{% block content_title %}Chat{% endblock %}
 {% block content_header_wrapper %}{% endblock %}
 {% block main %}
-    <div class="finance-chat" data-controller="chat-view chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}">
+    <div class="finance-chat" id="hatfield-chat-{{ chat_id }}" data-controller="chat-view chat-charts import-catch-up hatfield" data-action="hatfield:reload->import-catch-up#catchUp" data-import-catch-up-url-value="{{ path(constant(controller ~ 'LOAD_ROUTE'), {id: chat_id}) }}">
         <header class="chat-header">
-            <h1>Hatfield chat <small class="hatfield-trial">Trial</small></h1>
-            <a href="{{ path(constant(controller ~ 'NEW_ROUTE')) }}">New chat</a>
+            <h1>Chat</h1>
         </header>
-        {% if recent %}
-            <details class="hatfield-recent">
-                <summary>Recent chats</summary>
-                <ul>{% for chat in recent %}<li><a href="{{ path(constant(controller ~ 'CHAT_ROUTE'), {id: chat.id}) }}" {{ chat.id == chat_id ? 'aria-current="page"' }}>{{ chat.title }}</a></li>{% endfor %}</ul>
-            </details>
-        {% endif %}
+        {% if not local_model %}
+            <p class="chat-empty">No model is configured, so the chat cannot answer. Set LOCAL_MODEL_URL and LOCAL_MODEL_NAME on the server.</p>
+        {% else %}
         <p class="chat-live-notice" data-import-catch-up-target="disconnected" role="status" hidden>Live updates have stopped. Reload the page to reconnect.</p>
         <div class="chat-body">
             <div class="chat-conversation">
                 <div class="chat-scroll" data-chat-view-target="scroll" data-action="scroll->chat-view#trackScroll toggle->chat-view#rememberSummary:capture" tabindex="0" aria-label="Conversation history">
                     <div class="chat-workspace">
+                        {% if state == constant('App\\MessageHandler\\HatfieldHandler::READY') %}
+                            <div class="chat-welcome">
+                                <p class="eyebrow">Your conversation</p>
+                                <h2>What’s on your mind?</h2>
+                                <p>Start with a question. Follow up as you go.</p>
+                            </div>
+                        {% endif %}
                         <div class="chat-turn" id="hatfield-messages-{{ chat_id }}"><span id="hatfield-loading-{{ chat_id }}"></span></div>
                         <div id="hatfield-status-{{ chat_id }}">{% if state == constant('App\\MessageHandler\\HatfieldHandler::LOADING') %}<p class="chat-progress" data-chat-response-active role="status">Loading conversation…</p>{% endif %}</div>
                     </div>
@@ -44,5 +47,6 @@
             </div>
             {{ include('chat/_chart_panel.html.twig') }}
         </div>
+        {% endif %}
     </div>
 {% endblock %}
