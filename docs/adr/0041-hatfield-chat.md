@@ -65,7 +65,7 @@ After an update, look at the tools the model gets, and record the browser journe
 
 ### ChatGPT
 
-ChatGPT is removed: the sign-in, the callback port and the provider. PDF import works with the local model only ([ADR 0039](0039-local-model.md)) and says so when none is configured. CSV and XLSX import do not change. The upload no longer asks for consent, because the owner's models are local.
+ChatGPT is removed: the sign-in, the callback port and the provider. PDF import works with the local model only ([ADR 0039](0039-local-model.md)) and says so when none is configured. CSV and XLSX import do not change. The upload no longer asks for consent, as the owner decided. The Decision API still receives transaction details, and the upload page names it.
 
 ### Migration
 
@@ -91,6 +91,7 @@ Known limits, accepted to keep the application free of its own run state:
 - Two tabs with the same chat share one session. Leaving one of them closes the session after 30 seconds, which ends a command still running in the background. The next question opens the chat again.
 - With more than four unused chats open, the oldest is closed, even when a page still shows it.
 - A page reloaded in the middle of a reply to a follow-up question misses the beginning of that text until the reply ends.
+- The demo reset removes the chats from the application, but not the conversations and the remembered facts in Hatfield's volume.
 - Hatfield sends no progress token with its tool calls (ineersa/agent-core#1263). The finance server sends a progress notification every second during an import, with the request ID as the token. Without it, Stop would wait until the import has finished.
 
 When Hatfield stops during a compaction or is killed during a model request, the next question in that chat waits for up to 60 seconds and then works (ineersa/agent-core#1246).

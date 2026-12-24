@@ -29,6 +29,7 @@ final readonly class ConversationSearch
     private const string FOLLOWED_UP = 'agent_command_applied';
     private const string ANSWERED = 'llm_step_completed';
     private const string USER_ROLE = 'user';
+    private const string BACKGROUND_COMPLETION = 'background_completion';
     /** Ripgrep refuses a backslash before any other character. */
     private const string REGEX_CHARACTERS = '\\.+*?()|[]{}^$';
     private const int TIMEOUT = 10;
@@ -139,7 +140,7 @@ final readonly class ConversationSearch
         $messages = match ($event[self::TYPE] ?? null) {
             self::STARTED => array_filter(self::list($payload['payload']['messages'] ?? null), static fn (mixed $message): bool => self::USER_ROLE === ($message['role'] ?? null)),
             // Hatfield also reports the end of a background command in the user's name.
-            self::FOLLOWED_UP => self::USER_ROLE === ($payload['message']['role'] ?? null) && !isset($payload['message']['metadata']['background_completion']) ? [$payload['message']] : [],
+            self::FOLLOWED_UP => self::USER_ROLE === ($payload['message']['role'] ?? null) && !isset($payload['message']['metadata'][self::BACKGROUND_COMPLETION]) ? [$payload['message']] : [],
             self::ANSWERED => [$payload['assistant_message'] ?? null],
             default => [],
         };

@@ -154,6 +154,7 @@ final readonly class HatfieldHandler
         if (null === $chat) {
             return;
         }
+        $this->hatfield->cancel($chat);
         $items = [];
         try {
             // Only the conversation knows its charts.

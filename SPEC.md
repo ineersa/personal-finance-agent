@@ -27,7 +27,7 @@ The owner can use Hatfield or another HTTP MCP client alongside the existing pag
 
 ## Statement inputs and extraction
 
-Accept PDF, XLSX, and CSV statement inputs; legacy XLS is not supported. Render PDF pages as images, let the configured local model read them, and prepare editable drafts for validation and user approval before financial analysis. Without a local model, refuse a PDF upload and say why. Read XLSX worksheet cells locally with a maintained spreadsheet reader into tabular rows and share CSV's column-mapping, exact PHP parsing and Jev classification path. Parse CSV in PHP. Neither needs a generative model. An upload asks for no consent, because the models are the owner's own.
+Accept PDF, XLSX, and CSV statement inputs; legacy XLS is not supported. Render PDF pages as images, let the configured local model read them, and prepare editable drafts for validation and user approval before financial analysis. Without a local model, refuse a PDF upload and say why. Read XLSX worksheet cells locally with a maintained spreadsheet reader into tabular rows and share CSV's column-mapping, exact PHP parsing and Jev classification path. Parse CSV in PHP. Neither needs a generative model. An upload asks for no consent, as the owner decided. The upload page names the Decision API that receives transaction details, which is a hosted one by default.
 
 Preserve an explicit statement date. If it is missing, use the earliest valid imported transaction date, regardless of row order; leave it unknown when no valid transaction dates are available. Do not infer it from the filename or relax parser validation.
 
@@ -39,7 +39,7 @@ Scanned PDF support remains unverified; do not build custom OCR. [ADR 0039](docs
 
 While an ordinary user's workspace is open, update the owned processing view through private Mercure and native Symfony UX Turbo. Do not show global import completion/failure toasts, including after navigation elsewhere. Persisted statement status remains authoritative after closing or reopening the browser. Ordinary action/error flash feedback remains available; no notification inbox or operating-system notifications are required.
 
-For repeated local demo imports, Settings exposes a database-wide reset without an environment opt-in flag. It is available only in dev/test to the canonical demo operator, requires confirmation and CSRF validation, restores the canonical fixture accounts/history/categories/sources, removes uploaded statement files, and signs the operator out. Environment files and API keys remain untouched. Refuse reset when any user's import is observed queued/running; concurrent reset/import coordination is not guaranteed. Do not run reset concurrently with uploads or processing. Production must hide and deny this action. Normal development fixture loading remains append-only.
+For repeated local demo imports, Settings exposes a database-wide reset without an environment opt-in flag. It is available only in dev/test to the canonical demo operator, requires confirmation and CSRF validation, restores the canonical fixture accounts/history/categories/sources, removes uploaded statement files, and signs the operator out. Hatfield's conversations and remembered facts stay. Environment files and API keys remain untouched. Refuse reset when any user's import is observed queued/running; concurrent reset/import coordination is not guaranteed. Do not run reset concurrently with uploads or processing. Production must hide and deny this action. Normal development fixture loading remains append-only.
 
 Owners may delete a statement through EasyAdmin's native confirmed delete action. Commit deletion of its record and linked approved/draft transactions before removing the private statement file; refuse observed queued/running imports. Enforce ownership server-side, including direct requests. Report storage failures honestly; orphaned private bytes are an accepted limitation, without a cleanup ledger or recovery mechanism.
 
@@ -85,7 +85,7 @@ Hatfield answers the chat from its own container, with the finance tools, bash, 
 
 The assistant remembers lasting facts the owner explains, such as what an account is for, and uses them in new chats. It stores them in a private file next to the conversations, corrects a fact that changed, and removes one when asked. It never takes them from statements or tool results.
 
-Show the answer as it is written, and tool calls and readable thinking in the order they happen. Tool cards start collapsed and expand to escaped arguments and bounded results. Stop ends the running reply, also during an import. Several chats can reply at the same time. A reload loads the conversation from Hatfield and shows it; the application keeps no partial reply, run state or copy of the conversation.
+Show the answer as it is written, and tool calls in the order they happen. While the model thinks, show only that it does. Tool cards start collapsed and expand to escaped arguments and bounded results. Stop ends the running reply, also during an import. Several chats can reply at the same time. A reload loads the conversation from Hatfield and shows it; the application keeps no partial reply, run state or copy of the conversation.
 
 ### Conversation history
 
@@ -93,7 +93,7 @@ Keep every conversation until its owner deletes it. Hatfield owns the conversati
 
 Show compact borderless compose-icon New chat navigation and a search icon beside the sidebar heading throughout the ordinary-user workspace, never for administrators. Show Favourites followed by Chats excluding favourites, five entries per independently paged group with native full-page Show more/Show latest links; keep an out-of-page selected entry visible and highlighted. Use direct title links and an accessible ellipsis menu offering Favourite/Remove favourite and Delete. No folders, projects, rename or archive.
 
-Delete only an explicitly identified owned conversation, with native confirmation and a CSRF-protected POST. This deletes the Hatfield session and the private charts, never financial records or uploads. Deleting the open chat opens a new one; deleting another keeps the open one.
+Delete only an explicitly identified owned conversation, with native confirmation and a CSRF-protected POST. This deletes the Hatfield session and the private charts, never financial records or uploads. The page of a deleted chat says so and offers a new chat; deleting another keeps the open one.
 
 Search opens a modal with autofocus input, the user's own matching chats and short escaped snippets. Escape closes it; selecting a result opens that chat. Search only questions and answers, never tool calls, tool results or thinking. There is no index: it reads Hatfield's conversation files.
 

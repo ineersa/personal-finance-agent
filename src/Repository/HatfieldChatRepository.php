@@ -30,6 +30,11 @@ final class HatfieldChatRepository extends ServiceEntityRepository
             ->setParameter('session', $chat->sessionId)->setParameter('id', $chat->id)->getQuery()->execute();
     }
 
+    public function sessionId(HatfieldChat $chat): ?string
+    {
+        return $this->createQueryBuilder('chat')->select('chat.sessionId')->where('chat.id = :id')->setParameter('id', $chat->id)->getQuery()->getOneOrNullResult()['sessionId'] ?? null;
+    }
+
     public function remove(HatfieldChat $chat): void
     {
         $this->createQueryBuilder('chat')->delete()->where('chat.id = :id')->setParameter('id', $chat->id)->getQuery()->execute();

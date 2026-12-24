@@ -31,6 +31,8 @@ docker info >/dev/null
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-personal-finance-demo}"
 export DEMO_ENV_FILE="${DEMO_ENV_FILE:-.env.prod.local}"
 export HTTP_PORT="${HTTP_PORT:-8080}"
+# Compose prefers the shell over the private file.
+unset LOCAL_MODEL_URL LOCAL_MODEL_NAME
 readonly DEMO_READY=/app/var/data/.demo-ready
 readonly FRESH_STORAGE_EXIT=10
 readonly -a services=(php broker worker mercure charts hatfield hatfield-proxy chat-worker)

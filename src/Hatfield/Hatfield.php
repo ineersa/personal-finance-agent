@@ -153,6 +153,9 @@ final class Hatfield
             }
             $lock = $this->locks->acquire($chat->id);
             try {
+                if ($stop->getCancellation()->isRequested()) {
+                    return StopReason::Cancelled; // The chat may be deleted by now.
+                }
                 $this->open($chat, false);
                 $connection = $this->connection();
                 $session = (string) $chat->sessionId;
@@ -196,11 +199,14 @@ final class Hatfield
         $this->left[$chat->id] = EventLoop::unreference(EventLoop::delay(self::CLOSE_AFTER_SECONDS, fn () => $this->close($chat)));
     }
 
-    /** Stops a running reply first. Deleting a deleted session succeeds, so this can be repeated. */
+    /** Cancel a running reply first. Deleting a deleted session succeeds, so this can be repeated. */
     public function delete(HatfieldChat $chat): void
     {
         $lock = $this->locks->acquire($chat->id);
         try {
+            $this->use($chat);
+            // The first reply can have created the session since this chat was read.
+            $chat->sessionId ??= $this->chats->sessionId($chat);
             if (null !== $chat->sessionId) {
                 unset($this->open[$chat->id], $this->replies[$chat->sessionId]);
                 $this->connection()->deleteSession(new DeleteSessionRequest($chat->sessionId), new TimeoutCancellation(self::TIMEOUT))->await();
@@ -275,9 +281,9 @@ final class Hatfield
     {
         $connection = $this->connection();
         $timeout = new TimeoutCancellation(self::TIMEOUT);
-        $instructions = 'Default reporting currency: '.$chat->user->getReportingCurrency()->value.'.';
+        $instructions = 'Today is '.gmdate('Y-m-d').' (UTC). Default reporting currency: '.$chat->user->getReportingCurrency()->value.'.';
         if (($this->open[$chat->id] ?? $instructions) !== $instructions && (!$load || !$this->isReplying($chat))) {
-            // An open session keeps its instructions.
+            // An open session keeps its instructions: reopen it on a new day or with another currency.
             $connection->closeSession(new CloseSessionRequest((string) $chat->sessionId), $timeout)->await();
             unset($this->open[$chat->id]);
         }

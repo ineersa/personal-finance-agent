@@ -136,6 +136,8 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
         'FINANCE_MCP_HOST' => false,
         'FINANCE_PROD_INBOX' => false,
         'MERCURE_JWT_SECRET' => false,
+        'LOCAL_MODEL_URL' => false,
+        'LOCAL_MODEL_NAME' => false,
     ];
     $process = new Process(['docker', 'compose', '--project-name', PRODUCTION_PROJECT, '--env-file', $file, '-f', 'compose.yaml', '-f', 'compose.prod.yaml', ...$arguments], $root, $environment, timeout: $tty ? null : 1200);
     if ($tty) {
