@@ -11,8 +11,8 @@ COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 COPY docker/hatfield/Caddyfile /etc/caddy/hatfield.Caddyfile
 COPY docker/frankenphp/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
-# New volumes take this mode, whatever the local user ID. Hatfield shares only the socket with the chat worker and, read-only, the exports with the app.
-RUN mkdir -m 0777 /hatfield /run/hatfield /exports
+# New volumes take this mode, whatever the local user ID. Hatfield shares only the socket with the chat worker and, read-only, the exports and the attached files with the app.
+RUN mkdir -m 0777 /hatfield /run/hatfield /exports /chat-files
 
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
 

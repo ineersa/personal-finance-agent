@@ -27,6 +27,7 @@ services:
       - ./:/app
       - ${FINANCE_STATEMENTS_DIR:-./var/mcp-inbox}:/statement-inbox:ro
       - hatfield_exports:/exports
+      - chat_files:/chat-files
       # Read-only, for the search.
       - hatfield_data:/hatfield:ro
       - chart_output:/chart-output
@@ -97,6 +98,8 @@ services:
     volumes:
       - ./:/app
       - hatfield_socket:/run/hatfield
+      # Deleting a chat deletes its files.
+      - chat_files:/chat-files
     # No hourly restart, which would cut off a running reply: ten years.
     command: ['sh', 'docker/worker.sh', 'hatfield', '--keepalive=5', '--memory-limit=256M', '--time-limit=315360000', '--no-interaction']
     healthcheck:

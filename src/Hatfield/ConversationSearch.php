@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hatfield;
 
+use App\Chat\Attachments;
 use App\Entity\HatfieldChat;
 use App\Entity\User;
 use App\Repository\HatfieldChatRepository;
@@ -148,7 +149,7 @@ final readonly class ConversationSearch
         foreach ($messages as $message) {
             foreach (self::list($message['content'] ?? null) as $part) {
                 if (self::TEXT === ($part[self::TYPE] ?? null) && \is_string($part[self::TEXT] ?? null)) {
-                    $texts[] = $part[self::TEXT];
+                    $texts[] = Attachments::plain($part[self::TEXT]);
                 }
             }
         }
