@@ -63,7 +63,7 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
 
         $suffix = bin2hex(random_bytes(5));
         $source = $call('create_source', ['name' => 'MCP account '.$suffix, 'currency' => 'CAD', 'instrumentKind' => InstrumentKind::BankAccount->value]);
-        $statement = $call('upload_statement', ['sourceId' => $source['id'], 'filename' => '2026-10.csv']);
+        $statement = $call('upload_statement', ['sourceId' => $source['id'], 'path' => 'chequing/2026-10.csv']);
         self::assertNotEmpty($statement['id']);
         $this->visit('/home/statement-processing/'.$statement['id']);
         $this->page->locator('[data-processing-status]:is([data-status="completed"],[data-status="failed"])')->waitFor(['timeout' => 120000]);

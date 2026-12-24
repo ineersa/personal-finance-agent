@@ -8,7 +8,6 @@ use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Statement;
 use App\Import\ImportException;
-use App\Import\StatementFormat;
 use App\Import\StatementUpload;
 use App\Repository\SourceRepository;
 use App\Repository\StatementRepository;
@@ -41,35 +40,6 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'list_files', description: 'List CSV, XLSX and PDF files in the read-only inbox, 50 per page, and tell what needs importing; no other tool is needed for that. Each file is new or has its statements with status, draft and approved counts, matched by content. Set notImported for only new files and failed imports; retry a failed one with retry_statement.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    public function files(#[Schema(minimum: 0)] int $offset = 0, bool $notImported = false): array
-    {
-        $names = scandir(self::INBOX);
-        if (false === $names) {
-            throw new ToolCallException('Check the statement inbox mount.');
-        }
-        $paths = array_filter(array_map($this->path(...), $names), static fn (?string $path): bool => null !== $path);
-        if (!$notImported) {
-            $paths = \array_slice($paths, $offset, self::LIMIT + 1);
-        }
-        $hashes = array_map(static fn (string $path): string => (string) hash_file('sha256', $path), $paths);
-        $statements = $this->statements->summariesByHash(array_values(array_unique($hashes)));
-        $files = [];
-        foreach ($paths as $key => $path) {
-            $matches = $statements[$hashes[$key]] ?? [];
-            if ($notImported && [] !== array_filter($matches, static fn (array $match): bool => ProcessingStatus::Failed !== $match['status'])) {
-                continue;
-            }
-            $files[] = ['filename' => basename($path), 'new' => [] === $matches, 'statements' => $matches];
-        }
-        if ($notImported) {
-            $files = \array_slice($files, $offset, self::LIMIT + 1);
-        }
-
-        return ['files' => \array_slice($files, 0, self::LIMIT), 'truncated' => \count($files) > self::LIMIT];
-    }
-
-    /** @return array<string,mixed> */
     #[McpTool(name: 'list_statements', description: 'Check status by statementId or list latest statements, 50 per page.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function statements(?int $statementId = null, #[Schema(minimum: 0)] int $offset = 0): array
     {
@@ -79,10 +49,10 @@ final class StatementTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'upload_statement', description: 'Import a listed file (max 10 MiB). The local model and the configured decision server process it. Returns when the import has completed or failed, with the number of drafts.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
-    public function upload(string $filename, int $sourceId, RequestContext $context): array
+    #[McpTool(name: 'upload_statement', description: 'Import a CSV, XLSX or PDF statement (max 10 MiB) by its path in the statement folder, such as bank/2026-10.pdf. The local model and the configured decision server process it. Returns when the import has completed or failed, with the number of drafts.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false))]
+    public function upload(string $path, int $sourceId, RequestContext $context): array
     {
-        $path = $this->path($filename) ?? throw new ToolCallException('filename: choose a file from list_files.');
+        $path = $this->path($path) ?? throw new ToolCallException('path: no such file in the statement folder.');
         $source = $this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.');
         $active = $this->statements->findActive($source, (string) hash_file('sha256', $path));
         if (null !== $active) {
@@ -91,7 +61,7 @@ final class StatementTools
         }
         try {
             $owner = $this->owner();
-            $statement = $this->uploads->upload($owner, $source, new UploadedFile($path, $filename, test: true), dispatch: false);
+            $statement = $this->uploads->upload($owner, $source, new UploadedFile($path, basename($path), test: true), dispatch: false);
         } catch (ImportException $e) {
             throw new ToolCallException($e->getMessage());
         }
@@ -187,12 +157,10 @@ final class StatementTools
 
     private function path(string $name): ?string
     {
-        if (str_contains($name, "\0") || basename($name) !== $name || str_contains($name, '\\') || null === StatementFormat::tryFrom(strtolower(pathinfo($name, \PATHINFO_EXTENSION)))) {
-            return null;
-        }
-        $path = self::INBOX.'/'.$name;
+        $path = str_starts_with($name, self::INBOX.'/') ? $name : self::INBOX.'/'.$name;
 
-        return realpath($path) === $path && !is_link($path) && is_file($path) && is_readable($path) ? $path : null;
+        // Only a path without links and ".." is its own real path.
+        return !str_contains($path, "\0") && realpath($path) === $path && is_file($path) && is_readable($path) ? $path : null;
     }
 
     private function statement(int $id): Statement
