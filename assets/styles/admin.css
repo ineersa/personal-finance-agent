@@ -165,7 +165,7 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 }
 .chat-live-notice { flex-shrink: 0; margin: 0 12px 8px; padding: 8px 12px; border: 1px solid #444449; border-radius: 8px; color: #b6b6bd; font-size: 12px; line-height: 1.5; }
 .chat-live-notice a { color: #b9edd1; text-decoration: underline; text-underline-offset: 3px; }
-.chat-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; scrollbar-width: thin; scrollbar-color: #444449 transparent; scrollbar-gutter: stable both-edges; padding: 8px 0 24px; }
+.chat-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; scrollbar-width: thin; scrollbar-color: #444449 transparent; scrollbar-gutter: stable both-edges; padding: 8px 0 24px; }
 .chat-scroll:focus-visible { outline: 1px solid #657b70; outline-offset: -1px; }
 .finance-chat .chat-workspace { width: calc(100cqi - 40px); margin: 0 auto; text-align: left; }
 .chat-welcome { text-align: center; padding: clamp(32px, 10vh, 96px) 8px 32px; color: #a2a2aa; }
