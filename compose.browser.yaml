@@ -16,6 +16,7 @@ services:
     volumes: !override
       - .:/app:ro
       - ./resources/demo-statements/chequing:/statement-inbox:ro
+      - hatfield_exports:/exports
       - ./var/browser-live:/app/var
       - chart_output:/chart-output
   broker:

@@ -39,6 +39,7 @@ services:
       - app_charts:/app/var/charts
       - broker_data:/app/var/queue
       - chart_output:/chart-output
+      - hatfield_exports:/exports
       - type: bind
         source: '${FINANCE_PROD_INBOX:-/dev/null}'
         target: /statement-inbox

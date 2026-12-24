@@ -28,6 +28,7 @@ services:
       XDG_DATA_HOME: /tmp/caddy-data
     volumes:
       - chart_output:/chart-output
+      - hatfield_exports:/exports
     ports:
       - "127.0.0.1:${HTTP_PORT:-8080}:8080"
     healthcheck:
@@ -53,6 +54,7 @@ services:
     tmpfs: [/tmp]
     volumes:
       - hatfield_data:/hatfield
+      - hatfield_exports:/exports:ro
       - hatfield_socket:/run/hatfield
     networks: [hatfield]
     healthcheck:
@@ -105,6 +107,7 @@ volumes:
   chart_output:
   hatfield_data:
   hatfield_socket:
+  hatfield_exports:
 ###> symfony/mercure-bundle ###
   mercure_data:
   mercure_config:

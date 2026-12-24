@@ -3,8 +3,8 @@
 set -eu
 export HOME=/hatfield/home
 if [ acp = "${1:-}" ]; then
-    # Every tool built into v0.5.1. A newer version can add tools: compare this list at each upgrade (ADR 0040).
-    excluded=agent_cancel,agent_resume,agent_retrieve,agent_steer,ask_human,bash,bg_status,edit,hatfield_docs,read,session_store,subagent,view_image,write
+    # Every tool built into v0.5.1 except bash, read, write and edit. A newer version can add tools: compare this list at each upgrade (ADR 0040).
+    excluded=agent_cancel,agent_resume,agent_retrieve,agent_steer,ask_human,bg_status,hatfield_docs,session_store,subagent,view_image
     exec php /usr/local/lib/hatfield.phar acp --cwd=/hatfield/project "--tools-excluded=$excluded"
 fi
 mkdir -p "$HOME/.hatfield" /hatfield/project
