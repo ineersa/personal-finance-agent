@@ -74,7 +74,7 @@ final readonly class Attachments
                 throw new \DomainException($placeholder.': '.$violation->getMessage());
             }
             if (\in_array($number, self::imageNumbers($chatId), true)) {
-                throw new \DomainException($placeholder.' was already sent from another page. Copy your text, reload the page and add the image again.');
+                throw new \DomainException('This chat already has an '.trim($placeholder, '[]').'. Copy your text, reload the page and add the image again.');
             }
         }
         foreach ($images as $number => $image) {
