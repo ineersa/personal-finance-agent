@@ -6,7 +6,7 @@ Make one only when the owner asks for a PDF, report or document to keep. Only th
 2. Write a script with `report.py`, which has the whole layout, and save the PDF in `/hatfield/project/reports` under a new name. Values that come from a query go in as they are: export many rows with `export_sql` and read the file.
 3. Add up the rows in the script and compare them with the total from SQL (`assert`).
 4. Call `share_report` with the path and a title that names the subject and the period. The chat then shows the download button: do not add a link.
-5. Answer in one or two sentences: what is in it, the main figure, and what is missing.
+5. Answer in one or two sentences: what is in it, the main figure, and what is missing, with only figures copied from the report or a query.
 
 ```python
 import sys
