@@ -43,7 +43,7 @@
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
                             </button>
                             <span class="preview-note">Enter to send · Shift+Enter for a new line</span>
-                            <div class="chat-composer-actions">{{ include('hatfield/_effort.html.twig', {effort: constant('App\\Hatfield\\Hatfield::DEFAULT_EFFORT'), loading: state == constant('App\\MessageHandler\\HatfieldHandler::LOADING')}) }}{{ include('hatfield/_send.html.twig') }}</div>
+                            <div class="chat-composer-actions"><span id="hatfield-usage-{{ chat_id }}" class="chat-usage"></span>{{ include('hatfield/_effort.html.twig', {effort: constant('App\\Hatfield\\Hatfield::DEFAULT_EFFORT'), loading: state == constant('App\\MessageHandler\\HatfieldHandler::LOADING')}) }}{{ include('hatfield/_send.html.twig') }}</div>
                         </div>
                     </form>
                     <form id="hatfield-stop-{{ chat_id }}" data-hatfield-target="stop" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">
