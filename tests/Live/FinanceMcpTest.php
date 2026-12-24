@@ -21,6 +21,9 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
     public function testImportAndCategorizeThroughMcp(): void
     {
         $this->login();
+        $this->deleteLeftImports();
+        $this->deleteLeftRecords('category', 'MCP category ', 'MCP category ');
+        $this->deleteLeftRecords('source', 'MCP account ', 'MCP account ');
         $http = new class($this->page->context()->request()) implements ClientInterface {
             public function __construct(private APIRequestContextInterface $context)
             {
