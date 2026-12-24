@@ -40,13 +40,13 @@ Classify a statement in one request per 80 rows, separate from column mapping (2
 
 Then ask the configured local model about the fields Jev left open (2026-12-24, #53). It gets only the rows with an open category, meaning or recurrence, with the option descriptions:
 
-- **It only fills gaps.** An answer Jev settled never changes. "Unknown" is a valid answer and leaves the field open for the owner.
+- **It only fills gaps.** An answer Jev settled never changes. "Unknown" is a valid answer and leaves the field open for the owner. The catalog entry "Uncategorized" is not offered, because it would close the field without an answer.
 - **It names the evidence first.** For each row it copies the words that show who or what the money was for and picks an evidence type from a fixed list. PHP ignores rows where that is only a person's name or nothing. The instruction alone was not enough: the model still classified transfers that name only a person.
 - **No reasoning.** At `low` effort, 17 rows took more than two minutes and the answers were not more careful.
-- **At most 40 rows per request**, one request after another, without retries. With 292 invented rows, 40 gave 89 right and 7 wrong answers, 20 gave 87 and 9, and 100 gave 79 and 11.
-- **A failure changes nothing.** The remaining open fields stay open and the import completes. Without a local model there is no request. Transactions and answers are not logged.
+- **At most 40 rows per request**, one request after another, without retries. With 146 invented rows, each sent twice, 40 gave 89 right and 7 wrong answers, 20 gave 87 and 9, and 100 gave 79 and 11.
+- **A failure changes nothing.** After a model, network or format error, the remaining open fields stay open and the import completes. Without a local model there is no request. Transactions and answers are not logged. Other exceptions are not caught, so a missing test recording fails the journey.
 
-On clean descriptions Jev leaves nothing open that has an answer, so this step only helps with abbreviated bank texts. On 32 invented rows of that kind, not used to choose the wording, 13 of 14 open fields were filled correctly and one wrongly. Real bank texts may behave differently, so the owner still reviews every draft.
+On clean descriptions Jev leaves nothing open that has an answer, so this step only helps with abbreviated bank texts. On 146 invented rows of that kind, 48 fields that have an answer were open: 40 were filled correctly, 2 wrongly and 6 stayed open. 32 of these rows were not used to choose the wording: 12 of 14 correct, none wrong. Real bank texts may behave differently, so the owner still reviews every draft.
 
 Use Jev separately for transaction meaning, category and recurrence. Choice always selects an option; pair it with evidence-sufficiency questions and retain unknown/unresolved outcomes. Do not treat probability thresholds tuned on a few examples as established accuracy. Use compatible Symfony AI facilities, keep credentials server-side, and disclose the actual external destination. The initial hosted experiment sent only invented data. Do not log personal financial payloads, despite the upstream development skill's payload-logging suggestion.
 
