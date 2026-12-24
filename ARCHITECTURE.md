@@ -73,6 +73,7 @@ flowchart TD
     Parse["PHP parses all original rows\nDates, exact decimal amounts, currency and debit/credit direction"]
     Classify["Decision model: category, meaning and recurrence\nOne request per 80 transactions + category catalog\nChoice + evidence probability for each dimension"]
     Labels["PHP accepts each supported label independently\nOtherwise category unset or meaning / recurrence unknown"]
+    Local["Local model: only the fields still open\nUnknown stays allowed; a failure changes nothing"]
     Completed["Completed\nAll rows saved as editable drafts"]
     Review["Review drafts\nEdit, save or delete unwanted rows"]
     Validate{"Approve: all remaining rows valid?"}
@@ -87,6 +88,7 @@ flowchart TD
     Parse -->|Valid rows| Classify
     Parse -->|Invalid rows| Failed
     Classify --> Labels --> Completed --> Review --> Validate
+    Labels -->|Open fields and a local model| Local --> Completed
     Validate -->|No, show field errors| Review
     Validate -->|Yes, approve together| Approved
     Queued -->|Queue or worker failure| Failed
