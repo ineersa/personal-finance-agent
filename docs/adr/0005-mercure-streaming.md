@@ -54,4 +54,6 @@ Use Mercure's native `heartbeat 2s` directive in the development Compose overrid
 
 The owner-captured Firefox 146.0.1 comparison confirmed that a 15-second heartbeat still failed, while the two-second setting delivered bytes inside verification windows and survived 29 observed pruning checks over approximately 33 minutes after an initial document-loader cancellation. Ordinary hub stream rotation and reconnection continued. This is a targeted local mitigation, not a fix to Firefox's error classification or a runtime result on other Firefox versions. More frequent SSE comments add modest idle traffic without application message events. Retain private authentication and existing native subscription/recovery behavior; do not add retry loops or change proxy deadlines for this mitigation.
 
+Amended 2026-12-24: production uses the same directive. The owner's browser runs on the same computer as the containers, so starting or stopping any container is a network change for it. Without the directive, the page reconnected and loaded the open chat again each time, which made its Send button flicker.
+
 The directive is documented in the [Mercure hub configuration](https://mercure.rocks/docs/hub/config).
