@@ -216,6 +216,10 @@ body.ea .chat-navigation-row .ea-sidebar-item-label { min-width: 0; overflow: hi
 .finance-chat .chat-composer textarea { color: #ededee; resize: none; min-height: 28px; max-height: 160px; line-height: 1.6; outline: none; }
 .finance-chat .composer-toolbar { margin-top: 10px; }
 .chat-composer-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.chat-usage { color: #878790; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat-usage:empty { display: none; }
+/* The row has no space left here: below the box, in a strip that is always there, so that nothing moves. */
+@media (max-width: 767px) { .chat-compose-area { padding-bottom: 20px; } .chat-usage { position: absolute; top: 100%; right: 16px; font-size: 11px; line-height: 20px; } }
 .chat-effort-menu summary { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--chat-reasoning-color, #a2a2aa); font-size: 12px; line-height: 20px; list-style: none; cursor: pointer; }
 .chat-effort-menu summary::-webkit-details-marker { display: none; }
 .chat-effort-menu summary::after { content: ''; width: 5px; height: 5px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }

@@ -27,6 +27,7 @@ use Ineersa\AcpSdk\Schema\SessionUpdate\AgentThoughtChunk;
 use Ineersa\AcpSdk\Schema\SessionUpdate\Notice;
 use Ineersa\AcpSdk\Schema\SessionUpdate\ToolCall;
 use Ineersa\AcpSdk\Schema\SessionUpdate\ToolCallUpdate;
+use Ineersa\AcpSdk\Schema\SessionUpdate\UsageUpdate;
 use Ineersa\AcpSdk\Schema\SessionUpdate\UserMessageChunk;
 use Ineersa\AcpSdk\Schema\StopReason;
 use Ineersa\AcpSdk\Schema\ToolCallContent\Content;
@@ -95,10 +96,14 @@ final readonly class HatfieldHandler
             $this->publish($chat, ['state' => self::LOADING]);
         }
         $items = [];
+        $usage = null;
         /** @var ?\Closure(SessionUpdate): void $follow */
         $follow = null;
         try {
-            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items, &$follow): void {
+            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use ($chat, &$usage, &$items, &$follow): void {
+                if ($this->showUsage($chat, $update, $usage)) {
+                    return;
+                }
                 if (null !== $follow) {
                     $follow($update);
 
@@ -184,6 +189,7 @@ final readonly class HatfieldHandler
         $shown = [];
         $waiting = null;
         $status = null;
+        $usage = null;
         /** @var ?\Closure(SessionUpdate): void $follow */
         $follow = null;
         $lastUpdate = 0.0;
@@ -198,7 +204,10 @@ final readonly class HatfieldHandler
         };
         $notice = '';
         try {
-            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$items, &$waiting, &$status, &$lastUpdate, &$follow): void {
+            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, $publishing, &$usage, &$items, &$waiting, &$status, &$lastUpdate, &$follow): void {
+                if ($this->showUsage($chat, $update, $usage)) {
+                    return;
+                }
                 if (null !== $follow) {
                     $follow($update);
 
@@ -310,6 +319,20 @@ final readonly class HatfieldHandler
                 }
             })->ignore();
         };
+    }
+
+    /** @return bool whether the update was about the context, which is no part of the conversation */
+    private function showUsage(HatfieldChat $chat, SessionUpdate $update, ?UsageUpdate &$shown): bool
+    {
+        if (!$update instanceof UsageUpdate) {
+            return false;
+        }
+        if ($update->used !== $shown?->used || $update->size !== $shown->size) {
+            $shown = $update;
+            $this->publish($chat, ['usage' => $update]);
+        }
+
+        return true;
     }
 
     private function chat(PromptHatfield|LoadHatfield|CancelHatfield|LeaveHatfield|DeleteHatfield $message): ?HatfieldChat
