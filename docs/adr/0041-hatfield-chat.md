@@ -61,6 +61,7 @@ Each session gets a bearer token for its owner, derived from the owner's email a
 | Model input | Text and images | For `view_image`. |
 | Largest image | 4096 x 4096 pixels, 10 MiB | Hatfield's height limit of 2000 refuses a 4K screenshot. |
 | Reasoning | None, low, high or extra high; high for a new chat | Sent with each question. Hatfield keeps it with the session. |
+| Context use | Shown in the message box, such as `38k / 262k` | Hatfield sends it (`usage_update`) after each model answer and when a chat is loaded. The app calculates and stores nothing, and shows nothing while it is unknown. |
 | Thinking format | `mistral` | The only format that sends "none" to the model. |
 
 ### Version
