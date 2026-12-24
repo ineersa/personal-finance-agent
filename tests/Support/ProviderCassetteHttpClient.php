@@ -73,7 +73,7 @@ final class ProviderCassetteHttpClient implements HttpClientInterface, ResetInte
                 $filesystem->dumpFile($path, '{"interactions":[]}');
                 $filesystem->chmod($path, 0600);
             } elseif (!is_file($path)) {
-                throw new \LogicException('The reviewed provider cassette is missing; replay cannot use the network.');
+                throw new \LogicException(\sprintf('The reviewed provider cassette %s.json for %s %s is missing; replay cannot use the network.', $key, $method, $url));
             }
             $this->clients[$key] = new CassetteHttpClient(new HttpCassette($path, $replacements), $this->live, record: $this->record);
         }
