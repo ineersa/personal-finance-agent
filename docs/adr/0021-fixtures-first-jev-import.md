@@ -24,11 +24,13 @@ Ask one question about the amount columns: which is money out and which is money
 
 - A date column is a valid date in every row. An amount column is a number or empty in every row. A description column has text in every row.
 - An amount pair has exactly one of its two columns filled in every row. No pair, date or description refuses the file. The error names the first record that breaks a column most records satisfy.
-- The rows of each amount column are inside the question itself, and so is the first row in the header question, because the model answers worse when it has to look rows up.
+- The rows of each amount column are inside the question itself, and so is the first row in the header question, because the model answers worse when it has to look rows up. Each amount column has up to 24 sampled rows: with 8, a real export was refused as unclear.
 - **An answer below 0.7, or "neither", refuses the file**, because a reversed pair reverses every amount. `CsvParser` still requires exactly one amount per row. Keep both checks.
 - A file without a header whose one amount column is always empty is refused. It can be a statement with only debits, or one amount column for everything next to an unused column; the sampled rows cannot tell them apart.
 
-With 254 invented and demo files, none imported a wrong direction or amount. The lowest amounts answer for an imported file was 0.78. Some credit-card files without a header but with an additional text column stay below 0.7 and are refused. These files have similar layouts, so real bank exports may behave differently.
+With 254 invented and demo files, none imported a wrong direction or amount. The lowest amounts answer for an imported file was 0.71. Some credit-card files without a header but with an additional text column stay below 0.7 and are refused. The number-format answer has little margin: 0.72 at the lowest for an imported file without a header, with the same limit of 0.7. Real exports were checked too, but other banks may behave differently.
+
+**Known limit:** a file without a header can have one amount column for both directions next to a second one that is filled in only a few rows. It passes the proof, and the model often accepts it, so money in is saved as money out. This happened in 32 of 60 files invented for this shape (29 with 8 sampled rows), with answers up to 0.98. A higher limit would not prevent it, and refusing rarely filled columns would refuse real statements with few credits. The owner compares money in and money out in the drafts before approving them.
 
 Bundle number-format selection from labelled examples and its evidence-sufficiency question into that same mapping request. Parse original amounts with the selected ICU convention, preserving decimal text rather than storing ICU's floating-point result. The user's money locale controls display only, not CSV interpretation. Parse dates and datetimes with PHP's native parser; do not ask Jev for a date format or try a fixed list of date formats.
 

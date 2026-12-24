@@ -55,7 +55,8 @@ final readonly class CsvColumnMapper
         }
         foreach ($pairs as ['debit' => $column]) {
             $filled = array_values(array_filter($data, static fn (array $row): bool => '' !== $row[$column]));
-            $sides['rows_with_column_'.$column] = [] === $filled ? [] : $this->sampleRows($filled);
+            // Fewer rows leave the direction unclear in long exports.
+            $sides['rows_with_column_'.$column] = [] === $filled ? [] : $this->sampleRows($filled, 24);
         }
         $questions = [
             'date' => new ChoiceQuestion('Which column contains the date on which this statement records a transaction, not a statement period boundary?', array_intersect_key($columns, $dates)),
@@ -144,7 +145,7 @@ final readonly class CsvColumnMapper
      *
      * @return list<array<string, string>>
      */
-    private function sampleRows(#[\SensitiveParameter] array $rows): array
+    private function sampleRows(#[\SensitiveParameter] array $rows, int $max = 8): array
     {
         $samples = [];
         // Preserve rare credit/debit occupancy patterns before filling evenly spaced samples.
@@ -157,7 +158,7 @@ final readonly class CsvColumnMapper
                 $indices[] = $index;
             }
         }
-        $indices = \array_slice(array_values(array_unique([...$indices, ...array_map(static fn (int $i): int => (int) floor($i * (\count($rows) - 1) / 7), range(0, 7))])), 0, 8);
+        $indices = \array_slice(array_values(array_unique([...$indices, ...array_map(static fn (int $i): int => (int) floor($i * (\count($rows) - 1) / ($max - 1)), range(0, $max - 1))])), 0, $max);
         foreach ($indices as $index) {
             $sample = [];
             foreach ($rows[$index] as $column => $value) {
