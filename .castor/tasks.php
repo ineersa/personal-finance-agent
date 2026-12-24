@@ -72,7 +72,7 @@ function report(string $task, array $command, bool $runtime = true, bool $headed
                 $result['runtime_container'] = $container;
                 $save();
             }
-            $process = new Process($command, $root, ['NO_COLOR' => '1', 'COMPOSER_NO_INTERACTION' => '1'], timeout: 'test:browser' === $task ? 300 : 600);
+            $process = new Process($command, $root, ['NO_COLOR' => '1', 'COMPOSER_NO_INTERACTION' => '1'], timeout: 'test:browser' === $task && !$headed ? 300 : 600);
             $exit = runTaskProcess($process, false, static function (string $type, string $data) use ($directory, $stdout): void {
                 file_put_contents($directory.'/'.(Process::ERR === $type ? 'stderr.log' : $stdout), $data, \FILE_APPEND);
             });
@@ -190,12 +190,19 @@ function browserTest(bool $headed = false, #[AsArgsAfterOptionEnd] array $argume
         }
         stackRun('browser', ['up', '-d', '--wait', 'worker', 'chat-worker']);
 
+        $since = gmdate(\DATE_ATOM);
         $mode = browserProviderMode();
         if (PROVIDER_REPLAY_MODE !== $mode) {
             throw new \RuntimeException('Routine tests require a confirmed replay stack.');
         }
 
-        return report('test:browser', ['env', 'PROVIDER_CASSETTE_RECORD='.$mode, 'PLAYWRIGHT_HEADLESS='.($headed ? 'false' : 'true'), 'FINANCE_IMPORT_URL='.stackUrl('browser'), 'FINANCE_PROXY_IP='.proxyAddress(), 'php', 'vendor/bin/phpunit', ...$arguments, '--fail-on-empty-test-suite', '--log-junit', 'var/qa/test/junit.xml'], headed: $headed, networked: true);
+        $exit = report('test:browser', ['env', 'PROVIDER_CASSETTE_RECORD='.$mode, 'PLAYWRIGHT_HEADLESS='.($headed ? 'false' : 'true'), 'FINANCE_IMPORT_URL='.stackUrl('browser'), 'FINANCE_PROXY_IP='.proxyAddress(), 'php', 'vendor/bin/phpunit', ...$arguments, '--fail-on-empty-test-suite', '--log-junit', 'var/qa/test/junit.xml'], headed: $headed, networked: true);
+        if (0 !== $exit) {
+            // Names the requests without a recording.
+            stackRun('browser', ['logs', '--no-log-prefix', '--since', $since, 'model']);
+        }
+
+        return $exit;
     });
 }
 

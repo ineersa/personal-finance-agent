@@ -18,9 +18,12 @@ final class PdfImportTest extends FinanceNetworkBrowserTest
         foreach ($csv as $line) {
             $html .= '<tr><td>'.implode('</td><td>', array_map(htmlspecialchars(...), str_getcsv($line, escape: ''))).'</td></tr>';
         }
-        $page->goto('about:blank');
-        $page->setContent($html.'</table>');
-        $path = $page->pdf(sys_get_temp_dir().'/'.bin2hex(random_bytes(12)).'.pdf');
+        // A visible browser spaces letters differently, so its page image would not match the recording.
+        $printer = $this->client->chromium()->withHeadless()->launch();
+        $print = $printer->newPage();
+        $print->setContent($html.'</table>');
+        $path = $print->pdf(sys_get_temp_dir().'/'.bin2hex(random_bytes(12)).'.pdf');
+        $printer->close();
         try {
             $this->visit('/home/statement-upload');
             $page->getByLabel('Source', ['exact' => true])->selectOption(['label' => 'Maple Harbour Chequing · 7318']);
