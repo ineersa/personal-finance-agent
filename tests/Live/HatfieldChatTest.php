@@ -88,9 +88,9 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
 
         $page->reload();
-        $report = $page->request()->get((string) $page->locator('.chat-report a')->evaluate('link => link.href'));
-        self::assertSame('application/pdf', $report->headers()['content-type'] ?? null);
-        self::assertStringStartsWith('%PDF-', $report->body());
+        $page->locator('.chat-report')->waitFor();
+        $download = $page->locator('.chat-report a')->evaluate('async link => { const response = await fetch(link.href); return {type: response.headers.get("content-type"), start: (await response.text()).slice(0, 5)}; }');
+        self::assertSame(['type' => 'application/pdf', 'start' => '%PDF-'], $download);
         $page->locator('.chat-question .chat-file')->getByText(self::ATTACHED, ['exact' => true])->waitFor();
         $page->locator('.chat-question img')->waitFor();
         self::assertGreaterThan(0, $page->locator('.chat-question img')->evaluate('image => image.decode().then(() => image.naturalWidth)'));
