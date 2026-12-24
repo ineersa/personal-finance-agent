@@ -41,7 +41,8 @@ services:
       - chat_files:/chat-files
       # Read-only, for the search.
       - hatfield_data:/hatfield:ro
-      - type: bind
+      - &statement-inbox
+        type: bind
         source: '${FINANCE_PROD_INBOX:-/dev/null}'
         target: /statement-inbox
         read_only: true
@@ -89,6 +90,8 @@ services:
   hatfield:
     image: "${COMPOSE_PROJECT_NAME:-personal-finance-agent}-hatfield:prod"
     restart: "${FINANCE_RESTART_POLICY:-no}"
+    volumes:
+      - *statement-inbox
 
   hatfield-proxy:
     restart: "${FINANCE_RESTART_POLICY:-no}"

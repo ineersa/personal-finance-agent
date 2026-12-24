@@ -51,7 +51,7 @@ Use the server root, without `/v1`, and its model alias. The server must offer:
 
 The example uses Basalt with a vision model. The chat is set up for a context window of 262144 tokens. Allow the Docker network to reach the server, and restrict access to trusted clients.
 
-The chat runs in its own container with bash and Python. Of the application's files it reads only those you attach to a message, and it has no access to the internet or your network. It can change and delete financial records without a confirmation step. All users of an installation share that container, so an installation is meant for one owner ([ADR 0041](docs/adr/0041-hatfield-chat.md)).
+The chat runs in its own container with bash and Python. Of the application's files it reads only your statement folder and the files you attach to a message, and it has no access to the internet or your network. It can change and delete financial records without a confirmation step. All users of an installation share that container, so an installation is meant for one owner ([ADR 0041](docs/adr/0041-hatfield-chat.md)).
 
 **The Decision API is separate**: transaction details still go to `JEV_BASE_URL`. Configure a trusted local decision server too before treating the whole flow as local.
 

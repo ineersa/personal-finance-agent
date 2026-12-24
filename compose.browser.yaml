@@ -15,7 +15,7 @@ services:
       PROVIDER_CASSETTE_RECORD: '${PROVIDER_CASSETTE_RECORD:-0}'
     volumes: !override
       - .:/app:ro
-      - ./resources/demo-statements/chequing:/statement-inbox:ro
+      - ./resources/demo-statements:/statement-inbox:ro
       - hatfield_exports:/exports
       - chat_files:/chat-files
       # Read-only, for the search.
@@ -62,6 +62,8 @@ services:
   hatfield:
     environment:
       LOCAL_MODEL_NAME: *model-name
+    volumes:
+      - ./resources/demo-statements:/statement-inbox:ro
   hatfield-proxy:
     environment:
       LOCAL_MODEL_URL: 'http://model:8052'
