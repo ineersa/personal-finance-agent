@@ -13,16 +13,18 @@ A rule is one short text of the owner, for one source or for all, stored in thei
 
 During an import, the local model applies the rules and the description of the source, after the decision model has classified the rows:
 
-- One request holds up to 100 different descriptions with their direction, and the facts. Repeated descriptions are asked once. It runs without reasoning.
+- One request holds up to 100 different descriptions with their direction, and the facts. Repeated descriptions are asked once. It runs without reasoning and with temperature 0, because the category of an ambiguous rule such as "my work canteen" changed between runs otherwise.
 - The model returns only the descriptions that a fact is about, with the number of the fact and what it settles. PHP accepts known descriptions, facts and options only.
 - Such an answer replaces the one of the decision model, because the owner's word counts more than a guess. What the fact does not settle stays as it was.
 - Without facts there is no request. Without a local model, or when all rules together are longer than 12,000 characters, imports do not use them, and the page says so. If the request fails, the drafts stay as they were.
+
+A new rule does not change existing drafts. The owner can ask the chat to apply it to them. Importing the file again requires deleting the statement first, with all its transactions, including approved ones.
 
 There is no pattern matching and there are no priorities.
 
 ## Why not the decision model
 
-Measured on 83 invented and demo rows with 30 facts. 18 rows had a matching fact. The decision model ran once; the local model ran four times, once before the last change of its prompt:
+Measured on 83 invented and demo rows with 30 facts. 18 rows had a matching fact. The decision model ran once; the local model ran four times, before the last small change of its prompt. With the final prompt it settled 18 of 18 in two more runs:
 
 | | Decision model with the facts | Local model |
 |---|---|---|
