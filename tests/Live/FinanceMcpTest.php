@@ -46,13 +46,20 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         $headers = ['Host' => $host, 'Authorization' => 'Bearer browser-'.explode('.', $host)[0]];
         $client = Client::builder()->setClientInfo('finance-browser', '1')->setProtocolVersion(ProtocolVersion::latestHandshake())->build();
         $client->connect(new HttpTransport('http://'.getenv('FINANCE_PROXY_IP').'/mcp', $headers, $http));
-        self::assertContains('upload_statement', array_column($client->listTools()->tools, 'name'));
+        $descriptions = array_column($client->listTools()->tools, 'description', 'name');
+        self::assertArrayHasKey('upload_statement', $descriptions);
         $call = static function (string $name, array $arguments) use ($client): array {
             $result = $client->callTool($name, $arguments);
             self::assertFalse($result->isError, $result->isError ? $result->content[0]->text : $name);
 
             return $result->structuredContent;
         };
+
+        // The structure is written by hand, so a renamed column must show here.
+        self::assertSame(5, preg_match_all('/^(\w+)\(([\w, ]+)\)/m', $descriptions['read_sql'], $tables, \PREG_SET_ORDER));
+        foreach ($tables as [, $table, $columns]) {
+            self::assertSame(explode(', ', $columns), $call('read_sql', ['sql' => 'SELECT '.$columns.' FROM "'.$table.'" LIMIT 0'])['columns']);
+        }
 
         $suffix = bin2hex(random_bytes(5));
         $source = $call('create_source', ['name' => 'MCP account '.$suffix, 'currency' => 'CAD', 'instrumentKind' => InstrumentKind::BankAccount->value]);

@@ -292,16 +292,19 @@ final readonly class HatfieldHandler
             }
             $publishing = true;
             async(function () use ($chat, $prefix, &$items, &$shown, &$changed, &$publishing): void {
-                while ([] !== $changed) {
-                    delay(self::UPDATE_INTERVAL);
-                    $keys = array_keys($changed);
-                    $changed = [];
-                    foreach ($keys as $key) {
-                        $this->publish($chat, ['items' => [(self::TOOL === $items[$key]['kind'] ? '' : $prefix).$key => $items[$key]], 'replace' => isset($shown[$key]), 'partial' => !isset($shown[$key])]);
-                        $shown[$key] = true;
+                try {
+                    while ([] !== $changed) {
+                        delay(self::UPDATE_INTERVAL);
+                        $keys = array_keys($changed);
+                        $changed = [];
+                        foreach ($keys as $key) {
+                            $this->publish($chat, ['items' => [(self::TOOL === $items[$key]['kind'] ? '' : $prefix).$key => $items[$key]], 'replace' => isset($shown[$key]), 'partial' => !isset($shown[$key])]);
+                            $shown[$key] = true;
+                        }
                     }
+                } finally {
+                    $publishing = false;
                 }
-                $publishing = false;
             })->ignore();
         };
     }

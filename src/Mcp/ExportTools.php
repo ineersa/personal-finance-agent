@@ -26,7 +26,7 @@ final readonly class ExportTools
     }
 
     /** @return array{path: string, columns: list<string>, rows: int} */
-    #[McpTool(name: self::NAME, description: 'Save the result of one read-only SELECT (same rules as read_sql) as a CSV file for a script, up to 20000 rows. Returns its path, columns and row count, not the data. The file is read-only and temporary: export again if it is gone. NULL becomes an empty field.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: self::NAME, description: 'Save the result of one read-only SELECT (tables and rules: see read_sql) as a CSV file for a script, up to 20000 rows. Returns its path, columns and row count, not the data. The file is read-only and temporary: export again if it is gone. NULL becomes an empty field.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function export(string $sql): array
     {
         $owner = $this->security->getUser();
@@ -39,7 +39,7 @@ final readonly class ExportTools
         try {
             $result = $this->query->execute($owner, $sql, self::MAX_ROWS, self::MAX_BYTES);
         } catch (\Exception $error) {
-            throw new ToolCallException($error->getMessage());
+            throw TransactionTools::sqlError($error);
         }
         if ($result['truncated']) {
             throw new ToolCallException('The result has more than '.self::MAX_ROWS.' rows. Filter or aggregate it.');
