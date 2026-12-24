@@ -88,7 +88,7 @@ BACKUP_KEY_FILE=/absolute/path/to/service-account-key.json
 3. Save its JSON key outside the checkout, readable for user ID 1000. Only the worker container gets the file, read-only.
 4. Run `vendor/bin/castor prod:up`. The first backup starts within five minutes. **Settings** shows the last backup and the last error.
 
-A day (UTC) has one backup. After an error the application tries again half an hour later. It keeps the newest archive of each of the last 14 days that have one, and never fewer than three. Google encrypts the stored archives, but the application does not: anyone who can read the bucket can read your finances.
+A day (UTC) has one backup. After an error the application tries again half an hour later. It keeps the archives of the last 14 days that have one, however long ago these days are. Google encrypts the stored archives, but the application does not: anyone who can read the bucket can read your finances.
 
 | In the archive | Not in the archive |
 |---|---|
@@ -123,7 +123,7 @@ Restore only into new, empty volumes, for example on a new computer. These comma
 3. In the checkout, use the version from the manifest or a newer one. Put back your copy of `.env.lan.local`, or let the next command create a new one and fill it in as in the first installation.
 4. Run `vendor/bin/castor prod:up`, log in with your old password and compare your statements and conversations. Then delete the `restore` folder.
 
-With a new `.env.lan.local` you must set again: the addresses, `JEV_API_KEY`, the local model, the statement folder and the two backup settings. It has a new `FINANCE_MCP_TOKEN`, which Hatfield in a terminal needs too. The queue is not restored: retry a statement that shows "in progress"; delete one that shows "queued" and upload it again.
+With a new `.env.lan.local` you must set again: the addresses, `JEV_API_KEY`, the local model, the statement folder and the two backup settings. It has a new `FINANCE_MCP_TOKEN`, which Hatfield in a terminal needs too. The queue is not restored. Retry a statement that shows "in progress". One that shows "queued" cannot be continued, deleted or uploaded again. Between steps 1 and 2, `sqlite3 app_data/tenants/1.db "UPDATE statement SET processing_status = 'running' WHERE processing_status = 'queued'"` makes it retryable.
 
 ## Manage finances from Hatfield in a terminal (local development)
 

@@ -23,9 +23,8 @@ final class BackupCommand extends Command
     public const int REPORTED = 10;
 
     private const int KEEP_DAYS = 14;
-    private const int KEEP_AT_LEAST = 3;
     /** Other objects in the bucket are never touched. */
-    private const string NAME_PATTERN = '/^personal-finance-(\d{4}-\d{2}-\d{2})T\d{6}Z\.tar\.gz$/D';
+    private const string NAME_PATTERN = '/^personal-finance-\d{4}-\d{2}-\d{2}\.tar\.gz$/D';
 
     public function __construct(
         private readonly BackupArchive $archive,
@@ -50,14 +49,15 @@ final class BackupCommand extends Command
             if ('backups.gcloud' === $this->source && (!is_readable($this->keyFile) || !filesize($this->keyFile))) {
                 throw new BackupException('The key file is missing, empty or not readable for user 1000. Check BACKUP_KEY_FILE.');
             }
-            $name = 'personal-finance-'.gmdate('Y-m-d\THis\Z').'.tar.gz';
+            // A second attempt on the same day replaces the first.
+            $name = 'personal-finance-'.gmdate('Y-m-d').'.tar.gz';
             $file = $this->archive->create();
             $step = 'Uploading';
             $storage = ($this->openStorage)();
             self::upload($storage, $file, $name);
             $this->status->succeeded($name, (int) filesize($file));
             $step = 'Today\'s backup is safe, but deleting old ones';
-            foreach (self::expired(self::names($storage)) as $old) {
+            foreach (self::expired($storage) as $old) {
                 $storage->delete($old);
             }
         } catch (BackupException $error) {
@@ -98,32 +98,15 @@ final class BackupCommand extends Command
         }
     }
 
-    /** @return list<string> */
-    private static function names(FilesystemOperator $storage): array
+    /** @return list<string> one archive per day, so this keeps the last days that have one, however long ago they are */
+    private static function expired(FilesystemOperator $storage): array
     {
-        return array_values($storage->listContents('')
+        $names = $storage->listContents('')
             ->filter(static fn (StorageAttributes $object): bool => $object->isFile() && 1 === preg_match(self::NAME_PATTERN, $object->path()))
             ->map(static fn (StorageAttributes $object): string => $object->path())
-            ->toArray());
-    }
-
-    /**
-     * Keeps the newest archive of each of the last days that have one, however long ago these days are.
-     *
-     * @param list<string> $names
-     *
-     * @return list<string>
-     */
-    private static function expired(array $names): array
-    {
+            ->toArray();
         rsort($names);
-        $days = [];
-        foreach ($names as $name) {
-            $days[preg_replace(self::NAME_PATTERN, '$1', $name)] ??= $name;
-        }
-        $keep = \array_slice(array_values($days), 0, self::KEEP_DAYS);
-        $rest = array_values(array_diff($names, $keep));
 
-        return \array_slice($rest, max(0, self::KEEP_AT_LEAST - \count($keep)));
+        return \array_slice($names, self::KEEP_DAYS);
     }
 }

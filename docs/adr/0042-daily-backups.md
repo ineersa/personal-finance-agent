@@ -20,7 +20,7 @@ The permanent installation had no backups. The owner wants them done as in their
 
 **Check.** The finished archive is unpacked again. Its files must match the manifest, each database must pass SQLite's integrity check, and there must be a user. After the upload, size and MD5 must match, or the object is deleted.
 
-**Retention.** The newest archive of each of the last 14 days that have one, and at least three. Old archives are deleted only after today's was verified. Objects with other names are never touched.
+**Retention.** An archive is named after its day, so a second attempt replaces the first. The archives of the last 14 days that have one are kept, however long ago these days are. Old archives are deleted only after today's was verified. Objects with other names are never touched.
 
 **Credentials.** The key file is mounted read-only into the worker only. The bucket name reaches the application's containers through the private environment file, but not Hatfield's. Errors show the step, the class and the code, never the message: Google's library puts an address into it with which anyone can continue the upload.
 
