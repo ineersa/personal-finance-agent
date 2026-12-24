@@ -24,7 +24,7 @@ There is no pattern matching and there are no priorities.
 
 ## Why not the decision model
 
-Measured on 83 invented and demo rows with 30 facts. 18 rows had a matching fact. The decision model ran once; the local model ran four times, before the last small change of its prompt. With the final prompt it settled 18 of 18 in two more runs:
+Measured on 83 invented and demo rows with 30 facts. 18 rows had a matching fact. The decision model ran once; the local model ran four times, before the last small change of its prompt. With the final prompt it settled 18 of 18 in three more runs:
 
 | | Decision model with the facts | Local model |
 |---|---|---|
@@ -36,4 +36,4 @@ The decision model also kept "groceries" for a shop that a rule calls the work c
 
 ## Consequences
 
-Drafts can follow a wrong rule, so the owner still reviews them. A rule can depend on the name, the code and the direction of a transaction, not on its amount or date.
+Drafts can follow a wrong rule, so the owner still reviews them. A rule can depend on the name, the code and the direction of a transaction, not on its amount or date. A rule for all sources is applied to all, even if its text names an account; the source of the rule is what limits it.

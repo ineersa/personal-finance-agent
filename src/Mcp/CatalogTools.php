@@ -103,12 +103,13 @@ final readonly class CatalogTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'save_rule', description: 'Save a lasting fact in the owner\'s words, at most 300 characters, such as "ZORVEX is my rent". Only when the owner asks to save it. Without ruleId it is a new rule; with it, the text and source replace the old ones. Without sourceId the rule is for all accounts and cards.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    #[McpTool(name: 'save_rule', description: 'Save a lasting fact in the owner\'s words, at most 300 characters, such as "ZORVEX is my rent". Only when the owner asks to save it. Without ruleId it is a new rule; with it, the text and source replace the old ones. Pass sourceId when the rule holds for one account or card only; without it the rule is for all.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
     public function saveRule(string $text, ?int $sourceId = null, ?int $ruleId = null): array
     {
+        $source = null === $sourceId ? null : $this->source($sourceId);
         $rule = null === $ruleId ? new Rule('') : $this->rule($ruleId);
         $rule->text = trim($text);
-        $rule->source = null === $sourceId ? null : $this->source($sourceId);
+        $rule->source = $source;
 
         return $this->save($rule) + ($this->rules->areTooLong() ? ['warning' => 'All rules together are too long, so imports do not use them. Ask the owner which to shorten or delete.'] : []);
     }

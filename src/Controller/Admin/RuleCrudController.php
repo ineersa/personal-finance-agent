@@ -47,6 +47,6 @@ final class RuleCrudController extends OwnedCrudController
     {
         yield TextareaField::new('text', 'Rule')->setMaxLength(300)->setNumOfRows(3)->setHelp('One short sentence, for example: Transfers to my savings account appear as QTX.');
         yield AssociationField::new('source')->renderAsNativeWidget()->setRequired(false)->setFormTypeOption('placeholder', self::ALL_SOURCES)->setHelp('The account or card it is about.')
-            ->formatValue(static fn (mixed $value, ?Rule $rule): string => $rule?->source->name ?? self::ALL_SOURCES);
+            ->formatValue(static fn (mixed $value, ?Rule $rule): string => htmlspecialchars($rule?->source->name ?? self::ALL_SOURCES));
     }
 }
