@@ -32,6 +32,11 @@ final readonly class StatementRepository
         return $this->entityManager->getRepository(Statement::class)->findOneBy(['source' => $source, 'sha256' => $sha256, 'processingStatus' => [ProcessingStatus::Queued, ProcessingStatus::Running]]);
     }
 
+    public function findNotFailed(string $sha256): ?Statement
+    {
+        return $this->entityManager->getRepository(Statement::class)->findOneBy(['sha256' => $sha256, 'processingStatus' => [ProcessingStatus::Queued, ProcessingStatus::Running, ProcessingStatus::Completed]]);
+    }
+
     public function refresh(Statement $statement): void
     {
         $this->entityManager->refresh($statement);
