@@ -29,7 +29,7 @@ write(
 ```
 
 - `total="Total"` adds up every number column. Leave it out for a table that shows only a part, such as the largest payments.
-- Order: key figures, the chart, the table behind it, then details such as the largest payments. One chart per question; `lines(months, {"Spent": [...]}, "CAD")` for a trend.
+- Order: key figures, the chart, the table behind it, then details such as the largest payments. One chart per question; `lines(months, {"Spent": [...]}, "CAD")` for a trend, with at most six lines.
 - Give `bars` all categories: it adds the smallest together when there are more than ten (`other="Other"` is their name). The table lists all.
 - The line under the title says the period, the currency and what is covered. The note says what is missing or converted. If nothing is, leave it out.
 - Only facts from the records. A conclusion or advice belongs in it only when the owner has already seen it in this chat, or asks for it.

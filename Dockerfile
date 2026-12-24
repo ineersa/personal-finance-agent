@@ -19,7 +19,7 @@ CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
 # The chat agent and its tools. It must never contain application files or secrets.
 FROM frankenphp_base AS hatfield
 RUN apt-get update && apt-get install -y --no-install-recommends socat jq python3 python3-pip libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-inter && rm -rf /var/lib/apt/lists/*
-# Debian's packages would bring compilers and SciPy: 700 MB instead of 250 MB.
+# Debian's packages would bring compilers and SciPy: 700 MB instead of 200 MB.
 RUN pip3 install --break-system-packages --no-cache-dir --only-binary :all: numpy==2.4.6 pandas==3.1.2 matplotlib==3.11.2 weasyprint==70.0 && apt-get purge -y --auto-remove python3-pip && ln -s python3 /usr/bin/python
 # Matplotlib keeps its font list here; the root filesystem is read-only.
 ENV MPLBACKEND=svg MPLCONFIGDIR=/hatfield/home/.config/matplotlib

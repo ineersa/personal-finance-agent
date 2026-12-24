@@ -89,10 +89,14 @@ final readonly class ChartFiles
 
     private static function read(string $folder, string $path, int $maxBytes): string
     {
-        if (str_contains($path, "\0") || is_link($path) || !is_file($path) || $folder !== \dirname($path) || realpath($path) !== $path) {
+        $stream = !str_contains($path, "\0") && $folder === \dirname($path) && is_file($path) ? fopen($path, 'rb') : false;
+        // Commands can put a link in place of the file or its folder at any time: check the file that is open, without PHP's caches.
+        clearstatcache(true);
+        if (false === $stream || realpath($path) !== $path || \array_slice((array) fstat($stream), 0, 2) !== \array_slice((array) lstat($path), 0, 2)) {
             throw new \DomainException('No such file in '.$folder.'.');
         }
-        $content = file_get_contents($path, length: $maxBytes + 1);
+        $content = stream_get_contents($stream, $maxBytes + 1);
+        fclose($stream);
         if (false === $content || '' === $content || \strlen($content) > $maxBytes) {
             throw new \DomainException('The file is empty or larger than '.intdiv($maxBytes, 1024 * 1024).' MB.');
         }

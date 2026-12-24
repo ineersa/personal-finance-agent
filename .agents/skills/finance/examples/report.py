@@ -2,6 +2,7 @@
 import base64
 import html
 import io
+from decimal import Decimal
 
 import matplotlib.pyplot as plt
 from weasyprint import HTML
@@ -10,7 +11,7 @@ GREEN, INK, GREY, LINE = "#1f6f50", "#1d2321", "#66706c", "#d9dedb"
 SERIES = [GREEN, "#c98a2b", "#3f6fa8", "#a04f6b", "#7a7f3a", "#5b5f97"]
 plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 9, "text.color": INK, "axes.edgecolor": LINE,
                      "axes.labelcolor": GREY, "xtick.color": GREY, "ytick.color": INK, "axes.spines.top": False,
-                     "axes.spines.right": False, "svg.fonttype": "none"})
+                     "axes.spines.right": False, "svg.fonttype": "none", "text.parse_math": False})
 CSS = f"""
 @page {{ size: A4; margin: 20mm 18mm 22mm; @bottom-left {{ content: string(title); color: {GREY}; font: 8pt Inter; }}
          @bottom-right {{ content: "Page " counter(page) " of " counter(pages); color: {GREY}; font: 8pt Inter; }} }}
@@ -33,6 +34,13 @@ figure {{ margin: 0 0 5mm; break-inside: avoid; }}
 figure img {{ width: 100%; }}
 .note {{ margin-top: 7mm; padding: 3mm 4mm; border-left: 1mm solid {GREEN}; background: #f6f8f7; font-size: 9pt; break-inside: avoid; }}
 """
+
+
+def _plain(value):
+    """Plain Python values: pandas and SQL also give NumPy numbers, Decimal and NaN."""
+    value = value.item() if hasattr(value, "item") else value
+    value = float(value) if isinstance(value, Decimal) else value
+    return None if value != value else value
 
 
 def _text(value):
@@ -60,8 +68,8 @@ def figures(pairs):
 
 def table(headers, rows, total=None):
     """Money as float, counts as int; both are aligned right. total="Total" adds a row with the sum of each of these columns."""
-    rows = [list(row) for row in rows]
-    right = [any(isinstance(row[i], (int, float)) for row in rows) for i in range(len(headers))]
+    rows = [[_plain(cell) for cell in row] for row in rows]
+    right = [any(isinstance(row[i], (int, float)) for row in rows) and not (total and i == 0) for i in range(len(headers))]
 
     def line(cells, tag="td", name=""):
         return f'<tr class="{name}">' + "".join(f'<{tag}{" class=number" if r else ""}>{_text(c)}</{tag}>' for c, r in zip(cells, right)) + "</tr>"
@@ -81,11 +89,15 @@ def _figure(fig, alt):
 
 def bars(labels, values, unit, other="Other"):
     """Horizontal bars, largest first, for categories. More than ten: the smallest become one last bar."""
-    pairs = sorted(zip(values, labels))
+    pairs = [(_plain(value), str(label)) for value, label in zip(values, labels, strict=True)]
+    if not pairs or any(value is None for value, _ in pairs):
+        raise ValueError("bars needs a value for every label")
+    pairs.sort()
     if len(pairs) > 10:
         pairs = [(sum(value for value, _ in pairs[:-9]), f"{other} ({len(pairs) - 9})"), *pairs[-9:]]
     fig, ax = plt.subplots(figsize=(6.85, 0.3 + 0.23 * len(pairs)), layout="constrained")
-    drawn = ax.barh([label for _, label in pairs], [value for value, _ in pairs], color=GREEN, height=0.62)
+    drawn = ax.barh(range(len(pairs)), [value for value, _ in pairs], color=GREEN, height=0.62)
+    ax.set_yticks(range(len(pairs)), [label if len(label) < 46 else label[:44] + "…" for _, label in pairs])
     ax.bar_label(drawn, fmt="{:,.2f}", padding=4, color=GREY, fontsize=8)
     ax.margins(x=0.14, y=0.02)
     ax.xaxis.set_visible(False)
@@ -95,15 +107,19 @@ def bars(labels, values, unit, other="Other"):
 
 
 def lines(labels, series, unit):
-    """One line per series over months: {"Spent": [...], "Income": [...]}. None leaves a gap."""
+    """One line for each of up to six series over months: {"Spent": [...], "Income": [...]}. None leaves a gap."""
+    if not labels or not 0 < len(series) <= len(SERIES):
+        raise ValueError("lines needs labels and one to six series")
+    labels = [str(label) for label in labels]
     fig, ax = plt.subplots(figsize=(6.85, 2.8), layout="constrained")
     for color, (name, values) in zip(SERIES, series.items()):
-        ax.plot(range(len(labels)), [float("nan") if v is None else v for v in values], color=color, marker="o", markersize=3.5, label=name)
-    step = -(-len(labels) // 12)
+        ax.plot(range(len(labels)), [float("nan") if _plain(v) is None else _plain(v) for v in values], color=color, marker="o", markersize=3.5, label=name)
+    step = -(-len(labels) // max(1, 108 // (max(map(len, labels)) + 2)))  # as many as fit side by side
     ax.set_xticks(range(0, len(labels), step), labels[::step])
     ax.set_ylabel(unit)
-    ax.set_ylim(bottom=min(0, ax.get_ylim()[0]))
-    ax.yaxis.set_major_formatter("{x:,.0f}")
+    low, high = ax.get_ylim()
+    ax.set_ylim(min(0, low), max(0, high) * 1.05)
+    ax.yaxis.set_major_formatter("{x:,.10g}")
     ax.grid(axis="y", color=LINE, linewidth=0.6)
     ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1), ncols=3)
     return _figure(fig, f"Line chart, {unit}")
