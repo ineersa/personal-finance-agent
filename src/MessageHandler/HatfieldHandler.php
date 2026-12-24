@@ -81,7 +81,7 @@ final readonly class HatfieldHandler
         };
         $notice = '';
         try {
-            $reason = $this->hatfield->prompt($chat, $message->question, function (SessionUpdate $update) use ($chat, $show, &$items, &$waiting, &$status, &$lastUpdate): void {
+            $reason = $this->hatfield->prompt($chat, $message->question, $message->effort, function (SessionUpdate $update) use ($chat, $show, &$items, &$waiting, &$status, &$lastUpdate): void {
                 $key = $this->apply($items, $update);
                 $stage = match (true) {
                     $update instanceof AgentThoughtChunk => 'Thinking…',
@@ -138,7 +138,7 @@ final readonly class HatfieldHandler
         }
         $items = [];
         try {
-            $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
+            $effort = $this->hatfield->load($chat, function (SessionUpdate $update) use (&$items): void { $this->apply($items, $update); });
         } catch (SessionBusy) {
             // A load that is already running shows its result in every open page of this chat.
             if ($this->hatfield->isReplying($chat)) {
@@ -152,7 +152,7 @@ final readonly class HatfieldHandler
 
             return;
         }
-        $this->publish($chat, ['items' => $items, 'reset' => true, 'status' => '', 'state' => self::READY]);
+        $this->publish($chat, ['items' => $items, 'reset' => true, 'effort' => $effort, 'status' => '', 'state' => self::READY]);
     }
 
     #[AsMessageHandler(fromTransport: Hatfield::TRANSPORT)]

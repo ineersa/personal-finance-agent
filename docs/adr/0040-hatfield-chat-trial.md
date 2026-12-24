@@ -19,15 +19,28 @@ The model may use every finance tool, including those that edit and delete, with
 
 Each session gets a bearer token for its owner, derived from `FINANCE_MCP_TOKEN` and the owner's email with HMAC. Nothing is stored, and changing the secret revokes every token. A chart tool on the finance MCP server saves charts privately for that owner.
 
-Hatfield runs on the local model only, at low reasoning effort.
+Hatfield runs on the local model only. `App\Hatfield\Hatfield` sets these values instead of relying on Hatfield's defaults:
+
+| Setting | Value | Reason |
+| --- | --- | --- |
+| Context window | 262144 | The local model's window. |
+| Automatic compaction | On, after 200000 tokens | Hatfield's default of 250000 leaves too little room for one large query result, and an overflow does not start a compaction. |
+| Kept word for word | The latest 20000 tokens | |
+| Output limit | None | Hatfield v0.5.1 sends no limit to the model. |
+| Reasoning | None, low, high or extra high; high for a new chat | Chosen with the slider of the existing chat and sent with each question. Hatfield keeps it with the session. |
+| Thinking format | `mistral` | The only format that sends "none" to the model. Without it the model thinks at its own default. |
+| Subagents | Off | |
+| Extensions | None, no automatic updates | Hatfield enables its SafeGuard extension by default. |
 
 ## Stand-in until a newer Hatfield
 
-The intended design is one Hatfield process held by the worker. Hatfield v0.5.1 cannot close a session, and it refuses to load one that is already open, so one process would never show a conversation twice. Until ineersa/agent-core#1238 is released, every load and every prompt starts its own process and ends it. Only `App\Hatfield\Hatfield` knows this.
+The intended design is one Hatfield process held by the worker. Hatfield v0.5.1 cannot close a session, and it refuses to load one that is already open, so one process would never show a conversation twice. Until ineersa/personal-finance-agent#56 switches to a release with ineersa/agent-core#1238, every load and every prompt starts its own process and ends it. Only `App\Hatfield\Hatfield` knows this.
 
 ## Alternatives and consequences
 
 Keeping partial replies or run state in the application was rejected: it creates a second source of truth.
+
+Hatfield v0.5.1 does not answer a question that arrives while it compacts the conversation. Compaction starts after a reply, so the next question in a chat above the threshold can wait forever.
 
 The stand-in makes each action wait for a process start, and Send stays unavailable until the process has exited. The first request of a new session can lack the finance tools (ineersa/agent-core#1237).
 

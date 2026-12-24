@@ -1,0 +1,8 @@
+<div data-chat-model-target="enhanced" hidden>
+    <div class="chat-reasoning-caption">
+        <label for="{{ effort_id }}-range">{{ effort_label }}</label>
+        <output for="{{ effort_id }}-range" data-chat-model-target="current"></output>
+    </div>
+    <input id="{{ effort_id }}-range" class="chat-reasoning-slider" type="range" min="0" max="0" step="1" value="0" aria-describedby="{{ effort_id }}-steps" data-chat-model-target="slider" data-action="input->chat-model#slide">
+    <div id="{{ effort_id }}-steps" class="chat-reasoning-steps" data-chat-model-target="steps"></div>
+</div>

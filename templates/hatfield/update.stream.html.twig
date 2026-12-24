@@ -14,3 +14,4 @@
 {% endif %}
 {% if notice is defined %}<turbo-stream action="update" target="hatfield-notice-{{ chat_id }}"><template>{{ notice }}</template></turbo-stream>{% endif %}
 {% if state is defined %}<turbo-stream action="replace" target="hatfield-send-{{ chat_id }}"><template>{{ include('hatfield/_send.html.twig') }}</template></turbo-stream>{% endif %}
+{% if effort is defined %}<turbo-stream action="replace" target="loading-hatfield-effort-{{ chat_id }}"><template>{{ include('hatfield/_effort.html.twig', {loading: false}) }}</template></turbo-stream>{% endif %}

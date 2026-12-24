@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Chat\ChartFiles;
+use App\Chat\ChatModel;
+use App\Chat\ReasoningEffort;
 use App\Entity\HatfieldChat;
 use App\Entity\User;
 use App\Mcp\ChartTools;
@@ -21,6 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -40,6 +43,7 @@ final class HatfieldController extends AbstractController
     public const string CHART_ROUTE = 'app_hatfield_chart';
     public const string CSRF = 'hatfield';
     public const string QUESTION = 'question';
+    public const string EFFORT = 'effort';
 
     private const int TITLE_LENGTH = 80;
 
@@ -70,12 +74,16 @@ final class HatfieldController extends AbstractController
     public function prompt(string $id, Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
     {
         $question = trim($request->getPayload()->getString(self::QUESTION));
+        $effort = $request->getPayload()->getEnum(self::EFFORT, ReasoningEffort::class);
+        if (null === $effort || !\in_array($effort, ChatModel::Local->efforts(), true)) {
+            throw new UnprocessableEntityHttpException('Choose a supported reasoning level.');
+        }
         if ('' !== $question) {
             if (null === $this->find($id, $user)) {
                 $entityManager->persist(new HatfieldChat($id, $user, mb_strimwidth($question, 0, self::TITLE_LENGTH, '…')));
                 $entityManager->flush();
             }
-            $this->bus->dispatch(new PromptHatfield($id, (int) $user->getId(), $question));
+            $this->bus->dispatch(new PromptHatfield($id, (int) $user->getId(), $question, $effort));
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);

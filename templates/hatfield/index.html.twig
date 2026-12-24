@@ -33,7 +33,7 @@
                         <textarea id="hatfield-question" name="{{ constant(controller ~ 'QUESTION') }}" rows="1" required placeholder="Ask a question or follow up…" data-chat-view-target="input" data-action="input->chat-view#resizeInput keydown->chat-view#handleKey"></textarea>
                         <div class="composer-toolbar">
                             <span class="preview-note">Enter to send · Shift+Enter for a new line</span>
-                            <div class="chat-composer-actions">{{ include('hatfield/_send.html.twig') }}</div>
+                            <div class="chat-composer-actions">{{ include('hatfield/_effort.html.twig', {effort: constant('App\\Hatfield\\Hatfield::DEFAULT_EFFORT'), loading: state == constant('App\\MessageHandler\\HatfieldHandler::LOADING')}) }}{{ include('hatfield/_send.html.twig') }}</div>
                         </div>
                     </form>
                     <form id="hatfield-stop-{{ chat_id }}" method="post" action="{{ path(constant(controller ~ 'CANCEL_ROUTE'), {id: chat_id}) }}" data-turbo="true">

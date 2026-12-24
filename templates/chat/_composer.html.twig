@@ -15,14 +15,7 @@
                             {{ form_label(form.effort) }}
                             {{ form_widget(form.effort) }}
                         </div>
-                        <div data-chat-model-target="enhanced" hidden>
-                            <div class="chat-reasoning-caption">
-                                <label for="{{ form.effort.vars.id }}-range">{{ form.effort.vars.label }}</label>
-                                <output for="{{ form.effort.vars.id }}-range" data-chat-model-target="current"></output>
-                            </div>
-                            <input id="{{ form.effort.vars.id }}-range" class="chat-reasoning-slider" type="range" min="0" max="0" step="1" value="0" aria-describedby="{{ form.effort.vars.id }}-steps" data-chat-model-target="slider" data-action="input->chat-model#slide">
-                            <div id="{{ form.effort.vars.id }}-steps" class="chat-reasoning-steps" data-chat-model-target="steps"></div>
-                        </div>
+                        {{ include('chat/_reasoning_slider.html.twig', {effort_id: form.effort.vars.id, effort_label: form.effort.vars.label}, with_context: false) }}
                     </div>
                 </div>
             </details>
