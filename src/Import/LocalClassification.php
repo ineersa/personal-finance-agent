@@ -9,10 +9,12 @@ use App\Enum\RecurrenceKind;
 use App\Enum\TransactionMeaning;
 use Symfony\AI\Platform\Bridge\OpenResponses\ResponsesModel;
 use Symfony\AI\Platform\Capability;
+use Symfony\AI\Platform\Exception\ExceptionInterface as AiException;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\ProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 
 /** Asks the local model about the fields that the decision model left open. */
 final readonly class LocalClassification
@@ -21,6 +23,8 @@ final readonly class LocalClassification
     private const int ROWS_PER_REQUEST = 40;
     private const int MAX_RESULT_BYTES = 256 * 1024;
     private const string UNKNOWN = 'unknown';
+    /** The catalog entry for missing information. An open category must stay open instead. */
+    private const string UNCATEGORIZED = 'Uncategorized';
     /** What the model can recognize in a description. The false ones do not say what the money was for. */
     private const array EVIDENCE_TYPES = ['business' => true, 'product_or_service' => true, 'wages_or_benefit' => true, 'fee_or_interest' => true, 'refund' => true, 'card_payment' => true, 'own_account' => true, 'written_purpose' => true, 'person_only' => false, 'nothing' => false];
     private const string PROMPT = <<<'PROMPT'
@@ -32,7 +36,7 @@ final readonly class LocalClassification
         Then choose category, meaning and recurrence from the supplied options for this evidence. With "person_only" or "nothing", all three are "unknown".
         - A transfer is own_account_transfer only when the description names the owner's own account. A transfer to or from a person is not.
         - Recurrence describes the kind of activity. An ordinary purchase, a refund or a one-time fee is non_recurring. Regular account fees, rent, utilities, insurance and loan payments are recurring_bill. Software and streaming services are subscription. Wages, account interest and regular benefits are other_recurring. For a card payment or a transfer between own accounts it is "unknown", unless the description says that it is scheduled or automatic.
-        - Answer "unknown" for a field that the evidence does not settle. Never choose a category that stands for missing information. Never guess from the amount or date.
+        - Answer "unknown" for a field that the evidence does not settle. Never guess from the amount or date.
         PROMPT;
 
     public function __construct(
@@ -57,11 +61,12 @@ final readonly class LocalClassification
         if ('' === $this->localModel) {
             return $transactions;
         }
+        unset($categories[self::UNCATEGORIZED]);
         $open = array_filter($transactions, static fn (ParsedTransactionDTO $row): bool => null === $row->categoryName || TransactionMeaning::Unknown === $row->meaning || RecurrenceKind::Unknown === $row->recurrence);
         foreach (array_chunk($open, self::ROWS_PER_REQUEST, true) as $rows) {
             try {
                 $answers = $this->ask($rows, $statementType, $categories, $meanings, $recurrences);
-            } catch (\Throwable) {
+            } catch (AiException|HttpException|\JsonException|ImportException) {
                 // The drafts stay as the decision model left them. Do not log: provider errors may echo personal data.
                 break;
             }
