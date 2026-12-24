@@ -4,8 +4,8 @@
             "request": {
                 "method": "POST",
                 "url": "http://host.docker.internal:8061/v1/systemone",
-                "signature": "18a9e304e00deb907156038d04a64a29",
-                "signature_v2": "a9f4d8fbf9958b1fc46f28b7efa89540",
+                "signature": "a4dcd34ddfa19ac26f1761af4115791e",
+                "signature_v2": "3d7a66366c2b6b324043043ca94df7ea",
                 "headers": {
                     "authorization": [
                         "[redacted]"
@@ -70,58 +70,98 @@
                     "questions": {
                         "date": {
                             "type": "choice",
-                            "instructions": "Which column contains The date on which this statement records a transaction, not a statement period boundary.",
+                            "instructions": "Which column contains the date on which this statement records a transaction, not a statement period boundary?",
                             "criteria": {
-                                "column_0": "The values under column_0 across complete sample rows.",
-                                "column_1": "The values under column_1 across complete sample rows.",
-                                "column_2": "The values under column_2 across complete sample rows.",
-                                "column_3": "The values under column_3 across complete sample rows."
-                            }
-                        },
-                        "date_present": {
-                            "type": "noul",
-                            "instructions": "Do the CSV sample rows contain a column for The date on which this statement records a transaction, not a statement period boundary.",
-                            "criteria": {
-                                "true": "A CSV column has this meaning.",
-                                "false": "No CSV column has this meaning or the evidence does not establish it."
+                                "column_0": "The values under column_0 across complete sample rows."
                             }
                         },
                         "description": {
                             "type": "choice",
-                            "instructions": "Which column contains Merchant, payee or transaction narrative, not an account/card identifier.",
+                            "instructions": "Which column contains the merchant, payee or transaction narrative, not an account/card identifier?",
                             "criteria": {
-                                "column_0": "The values under column_0 across complete sample rows.",
                                 "column_1": "The values under column_1 across complete sample rows.",
-                                "column_2": "The values under column_2 across complete sample rows.",
-                                "column_3": "The values under column_3 across complete sample rows."
+                                "none": "No column contains it."
                             }
                         },
-                        "description_present": {
-                            "type": "noul",
-                            "instructions": "Do the CSV sample rows contain a column for Merchant, payee or transaction narrative, not an account/card identifier.",
-                            "criteria": {
-                                "true": "A CSV column has this meaning.",
-                                "false": "No CSV column has this meaning or the evidence does not establish it."
-                            }
-                        },
-                        "debit": {
+                        "amounts": {
                             "type": "choice",
-                            "instructions": "Which column contains Debit amounts: money leaving a bank account, such as purchases, fees and outgoing transfers, or charges increasing credit-card debt. Money transferred in, deposits and refunds are not debits.",
+                            "instructions": {
+                                "question": "Which column is money out: purchases, bills, fees, withdrawals and outgoing transfers? The other one is money in: payroll, deposits, refunds and incoming transfers.",
+                                "first_row": {
+                                    "column_0": "2026-10-01",
+                                    "column_1": "PAYROLL LANTERN LABS",
+                                    "column_2": "",
+                                    "column_3": "3115.00"
+                                },
+                                "rows_with_column_2": [
+                                    {
+                                        "column_0": "2026-10-02",
+                                        "column_1": "RENT WILLOW COURT monthly",
+                                        "column_2": "1480.00",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-05",
+                                        "column_1": "CEDARLINE INTERNET monthly service",
+                                        "column_2": "72.95",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-08",
+                                        "column_1": "RIVERLIGHT ELECTRIC monthly bill",
+                                        "column_2": "72.57",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-12",
+                                        "column_1": "PAYMENT TO OWN DEMO CREDIT CARD",
+                                        "column_2": "1130.94",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-18",
+                                        "column_1": "TRANSFER TO OWN DEMO USD ACCOUNT",
+                                        "column_2": "430.94",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-21",
+                                        "column_1": "LOAN PAYMENT monthly",
+                                        "column_2": "185.00",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-24",
+                                        "column_1": "TRANSFER TO OWN INVESTMENT ACCOUNT monthly contribution",
+                                        "column_2": "275.00",
+                                        "column_3": ""
+                                    },
+                                    {
+                                        "column_0": "2026-10-27",
+                                        "column_1": "MONTHLY ACCOUNT FEE",
+                                        "column_2": "11.95",
+                                        "column_3": ""
+                                    }
+                                ],
+                                "rows_with_column_3": [
+                                    {
+                                        "column_0": "2026-10-15",
+                                        "column_1": "PAYROLL LANTERN LABS",
+                                        "column_2": "",
+                                        "column_3": "3115.00"
+                                    },
+                                    {
+                                        "column_0": "2026-10-28",
+                                        "column_1": "INTEREST PAID",
+                                        "column_2": "",
+                                        "column_3": "0.58"
+                                    }
+                                ]
+                            },
                             "criteria": {
-                                "column_0": "The values under column_0 across complete sample rows.",
-                                "column_1": "The values under column_1 across complete sample rows.",
-                                "column_2": "The values under column_2 across complete sample rows.",
-                                "column_3": "The values under column_3 across complete sample rows."
-                            }
-                        },
-                        "credit": {
-                            "type": "choice",
-                            "instructions": "Which column contains Credit amounts: incoming bank-account money including transfers from the owner’s other accounts, payroll and refunds, or payments/refunds reducing credit-card debt. A credit need not be income.",
-                            "criteria": {
-                                "column_0": "The values under column_0 across complete sample rows.",
-                                "column_1": "The values under column_1 across complete sample rows.",
-                                "column_2": "The values under column_2 across complete sample rows.",
-                                "column_3": "The values under column_3 across complete sample rows."
+                                "column_2_out_column_3_in": "Money out is in column_2 and money in is in column_3.",
+                                "column_3_out_column_2_in": "Money out is in column_3 and money in is in column_2.",
+                                "neither": "The columns are not separate columns for money out and money in, for example one amount column for both and an unused column, or the rows do not show it."
                             }
                         },
                         "header": {
@@ -185,7 +225,7 @@
                         "uvicorn"
                     ],
                     "content-length": [
-                        "2963"
+                        "2070"
                     ],
                     "content-type": [
                         "application/json"
@@ -198,7 +238,7 @@
                     ]
                 },
                 "body_format": "json",
-                "body": "{\"id\":\"decision-a6b5303dca3ddac3\",\"object\":\"structured_decision\",\"created\":1798067912,\"model\":\"nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\",\"answers\":{\"date\":{\"type\":\"choice\",\"choice\":\"column_0\",\"probabilities\":{\"column_0\":0.9957456636863132,\"column_1\":0.0009080026753581779,\"column_2\":0.0013630734585884149,\"column_3\":0.001983260179740082},\"confidence\":0.9957456636863132},\"date_present\":{\"type\":\"noul\",\"noul\":0.8519528170040853,\"probabilities\":{\"yes\":0.8519528170040853,\"no\":0.1480471829959148},\"confidence\":0.8519528170040853},\"description\":{\"type\":\"choice\",\"choice\":\"column_1\",\"probabilities\":{\"column_0\":0.0007303531063784181,\"column_1\":0.9967727852854777,\"column_2\":0.0009982743362521636,\"column_3\":0.0014985872718916056},\"confidence\":0.9967727852854777},\"description_present\":{\"type\":\"noul\",\"noul\":0.8872045937171068,\"probabilities\":{\"yes\":0.8872045937171068,\"no\":0.11279540628289324},\"confidence\":0.8872045937171068},\"debit\":{\"type\":\"choice\",\"choice\":\"column_2\",\"probabilities\":{\"column_0\":0.0006832905190400778,\"column_1\":0.000727358971349271,\"column_2\":0.9926866211488877,\"column_3\":0.0059027293607228},\"confidence\":0.9926866211488877},\"credit\":{\"type\":\"choice\",\"choice\":\"column_3\",\"probabilities\":{\"column_0\":0.0008500515065199309,\"column_1\":0.0009335989381071211,\"column_2\":0.005900526974129562,\"column_3\":0.9923158225812434},\"confidence\":0.9923158225812434},\"header\":{\"type\":\"noul\",\"noul\":0.0025509121179699925,\"probabilities\":{\"yes\":0.0025509121179699925,\"no\":0.9974490878820301},\"confidence\":0.9974490878820301},\"currency_present\":{\"type\":\"noul\",\"noul\":0.0075772430607274135,\"probabilities\":{\"yes\":0.0075772430607274135,\"no\":0.9924227569392726},\"confidence\":0.9924227569392726},\"currency\":{\"type\":\"choice\",\"choice\":\"column_3\",\"probabilities\":{\"column_0\":0.005773825932652374,\"column_1\":0.013424547499731288,\"column_2\":0.44455995779453444,\"column_3\":0.5362416687730819},\"confidence\":0.5362416687730819},\"number_format\":{\"type\":\"choice\",\"choice\":\"en_US\",\"probabilities\":{\"en_US\":0.8920219216642616,\"de_DE\":0.06878536102868037,\"fr_FR\":0.03919271730705786},\"confidence\":0.8920219216642616},\"number_format_resolved\":{\"type\":\"noul\",\"noul\":0.9046505351008906,\"probabilities\":{\"yes\":0.9046505351008906,\"no\":0.0953494648991095},\"confidence\":0.9046505351008906}},\"usage\":{\"input_tokens\":2118,\"output_tokens\":1},\"diagnostics\":{\"date\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"date_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"description\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"description_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"debit\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"credit\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"header\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format_resolved\":{\"label_mass\":1.0,\"argmax_is_label\":true}},\"joint\":null}"
+                "body": "{\"id\":\"decision-8b624bd08a32fef3\",\"object\":\"structured_decision\",\"created\":1798128078,\"model\":\"nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4\",\"answers\":{\"date\":{\"type\":\"choice\",\"choice\":\"column_0\",\"probabilities\":{\"column_0\":1.0},\"confidence\":1.0},\"description\":{\"type\":\"choice\",\"choice\":\"column_1\",\"probabilities\":{\"column_1\":0.9984021546961562,\"none\":0.0015978453038436834},\"confidence\":0.9984021546961562},\"amounts\":{\"type\":\"choice\",\"choice\":\"column_2_out_column_3_in\",\"probabilities\":{\"column_2_out_column_3_in\":0.9969783449298253,\"column_3_out_column_2_in\":0.0003910104200083252,\"neither\":0.0026306446501663224},\"confidence\":0.9969783449298253},\"header\":{\"type\":\"noul\",\"noul\":0.0025509121179699925,\"probabilities\":{\"yes\":0.0025509121179699925,\"no\":0.9974490878820301},\"confidence\":0.9974490878820301},\"currency_present\":{\"type\":\"noul\",\"noul\":0.0075772430607274135,\"probabilities\":{\"yes\":0.0075772430607274135,\"no\":0.9924227569392726},\"confidence\":0.9924227569392726},\"currency\":{\"type\":\"choice\",\"choice\":\"column_3\",\"probabilities\":{\"column_0\":0.005773825932652374,\"column_1\":0.013424547499731288,\"column_2\":0.44455995779453444,\"column_3\":0.5362416687730819},\"confidence\":0.5362416687730819},\"number_format\":{\"type\":\"choice\",\"choice\":\"en_US\",\"probabilities\":{\"en_US\":0.8920219216642616,\"de_DE\":0.06878536102868037,\"fr_FR\":0.03919271730705786},\"confidence\":0.8920219216642616},\"number_format_resolved\":{\"type\":\"noul\",\"noul\":0.9046505351008906,\"probabilities\":{\"yes\":0.9046505351008906,\"no\":0.0953494648991095},\"confidence\":0.9046505351008906}},\"usage\":{\"input_tokens\":2194,\"output_tokens\":1},\"diagnostics\":{\"date\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"description\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"amounts\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"header\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency_present\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"currency\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format\":{\"label_mass\":1.0,\"argmax_is_label\":true},\"number_format_resolved\":{\"label_mass\":1.0,\"argmax_is_label\":true}},\"joint\":null}"
             }
         }
     ]
