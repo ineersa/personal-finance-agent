@@ -214,7 +214,7 @@ Routine tests never call a model or the Decision API. A request without a matchi
 | Folder | Answers | Switch for recording |
 |---|---|---|
 | `jev` | Decision API, for imports | `PROVIDER_CASSETTE_RECORD=1` |
-| `local` | Local model, for PDF statements | `LOCAL_CASSETTE_RECORD=1` |
+| `local` | Local model, for PDF statements and the open fields of every import | `LOCAL_CASSETTE_RECORD=1` |
 | `hatfield` | Local model, for the chat | `LOCAL_CASSETTE_RECORD=1` |
 
 Hatfield calls the model itself. In the browser stack its proxy therefore points to a small server, `tests/Support/model_server.php`, which answers from the recordings. Without one, the reply fails at once, and the log of the `model` service names the missing file. After a failed `test`, that log is also in `var/qa/test/stdout.log`.
