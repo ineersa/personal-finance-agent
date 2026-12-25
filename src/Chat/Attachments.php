@@ -39,6 +39,8 @@ final readonly class Attachments
     private const string IMAGE_PLACEHOLDER = '[Image #%d]';
     private const string IMAGE = '[Image #%d: %s — inspect this file with the view_image tool]';
     private const string IMAGE_PATTERN = '~\[Image #(\d+): '.self::DIRECTORY.'/[0-9a-f-]{36}/(pasted-image-\1\.[a-z]+) — inspect this file with the view_image tool\]~u';
+    /** Not in the terminal. Without it the local model often answers from earlier figures of the chat (ADR 0041). */
+    private const string IMAGE_NOTE = 'You cannot see a picture in this message, only its path. Open every picture with view_image before you do anything else.';
     /** File systems allow 255. */
     private const int NAME_BYTES = 200;
 
@@ -90,7 +92,8 @@ final readonly class Attachments
             $references[] = \sprintf(self::STATEMENT, $number, $path);
         }
 
-        return trim($text."\n\n".implode("\n", $references));
+        // The note comes last, where the model reads it right before it answers.
+        return trim($text."\n\n".implode("\n", $references)).([] === $images ? '' : "\n\n".self::IMAGE_NOTE);
     }
 
     /** @return array{text: string, files: list<string>, images: array<int, string>} what the user wrote, the names of the files, and the image files by number */
@@ -100,13 +103,13 @@ final readonly class Attachments
         preg_match_all(self::STATEMENT_PATTERN, $text, $matches);
         preg_match_all(self::IMAGE_PATTERN, $text, $images);
 
-        return ['text' => self::plain(trim((string) preg_replace(self::STATEMENT_PATTERN, '', $text))), 'files' => $matches[1], 'images' => array_combine($images[1], $images[2])];
+        return ['text' => trim(self::plain((string) preg_replace(self::STATEMENT_PATTERN, '', $text))), 'files' => $matches[1], 'images' => array_combine($images[1], $images[2])];
     }
 
     /** The message with names instead of references, for the chat's title and the search. */
     public static function plain(string $text): string
     {
-        return (string) preg_replace([self::STATEMENT_PATTERN, self::IMAGE_PATTERN], ['$1', '[Image #$1]'], $text);
+        return (string) preg_replace([self::STATEMENT_PATTERN, self::IMAGE_PATTERN], ['$1', '[Image #$1]'], str_replace("\n\n".self::IMAGE_NOTE, '', $text));
     }
 
     public function nextImage(string $chatId): int
