@@ -128,6 +128,9 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
     if (!chmod($file, 0600)) {
         throw new \RuntimeException('Cannot secure private production settings.');
     }
+    // Named in the manifest of each backup.
+    $commit = new Process(['git', 'rev-parse', 'HEAD'], $root);
+    runTaskProcess($commit);
     // Compose otherwise gives the calling shell precedence over the private file.
     $environment = [
         'DEMO_ENV_FILE' => $file,
@@ -140,6 +143,8 @@ function productionRun(array $arguments, bool $tty = false, bool $quiet = false)
         'MERCURE_JWT_SECRET' => false,
         'LOCAL_MODEL_URL' => false,
         'LOCAL_MODEL_NAME' => false,
+        'BACKUP_KEY_FILE' => false,
+        'APP_VERSION' => trim($commit->getOutput()),
     ];
     $process = new Process(['docker', 'compose', '--project-name', PRODUCTION_PROJECT, '--env-file', $file, '-f', 'compose.yaml', '-f', 'compose.prod.yaml', ...$arguments], $root, $environment, timeout: $tty ? null : 1200);
     if ($tty) {
@@ -183,6 +188,7 @@ function productionUp(): int
             'FINANCE_MCP_TOKEN='.bin2hex(random_bytes(32)),
             'FINANCE_MCP_EMAIL=', 'JEV_API_KEY=',
             'LOCAL_MODEL_URL=', 'LOCAL_MODEL_NAME=',
+            'BACKUP_BUCKET=', 'BACKUP_KEY_FILE=',
             'HTTP_PORT=8094',
             'FINANCE_HTTP_BIND=127.0.0.1', 'FINANCE_MCP_HOST=127.0.0.1', 'FINANCE_PROD_INBOX=', '',
         ]);

@@ -13,6 +13,9 @@ parameters:
     env(JEV_MODEL): 'jev-1.14.0'
     env(LOCAL_MODEL_URL): ''
     env(LOCAL_MODEL_NAME): ''
+    env(BACKUP_BUCKET): ''
+    env(BACKUP_STORAGE): 'backups.gcloud'
+    env(APP_VERSION): ''
 
 services:
     # default configuration for services in *this* file
@@ -118,6 +121,16 @@ services:
             $httpClient: '@app.jev.http_client'
             $modelCatalog: '@app.jev.model_catalog'
             $baseUrl: '%env(JEV_BASE_URL)%'
+
+    app.backup.google_client:
+        class: Google\Cloud\Storage\StorageClient
+        arguments:
+            -
+                credentialsFetcher: !service
+                    class: Google\Auth\Credentials\ServiceAccountCredentials
+                    arguments:
+                        - !php/const Google\Cloud\Storage\StorageClient::READ_WRITE_SCOPE
+                        - '%backup_key_file%'
 
     League\CommonMark\Extension\Table\TableExtension:
         tags: ['twig.markdown.league_extension']

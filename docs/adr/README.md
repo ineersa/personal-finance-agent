@@ -47,6 +47,7 @@ ADRs record significant technical decisions, their context, and their consequenc
 | [0040](0040-hatfield-chat-trial.md) | Superseded by 0041 | A second chat page answered by Hatfield over ACP with only the finance tools; Hatfield owns the conversation. |
 | [0041](0041-hatfield-chat.md) | Accepted | One chat, answered by Hatfield in its own isolated container with bash and Python; ChatGPT is removed. |
 | [0042](0042-owner-rules.md) | Accepted | Rules of the owner, saved on purpose and applied to imports by the local model. |
+| [0043](0043-daily-backups.md) | Accepted | One verified archive a day to a private Google Cloud Storage bucket, without credentials in it. |
 
 ## Recording decisions
 

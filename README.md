@@ -72,7 +72,58 @@ This starts an empty installation on loopback, separate from `make`. Enter a pas
 
 To update, run `git pull --ff-only` then `vendor/bin/castor prod:up`. A failed build leaves the running app alone. A failed migration leaves web and worker stopped; there is no rollback across databases. Resolve the error before rerunning `prod:up`.
 
-Use `vendor/bin/castor` with `prod:ps`, `prod:logs`, `prod:restart`, `prod:stop` or `prod:down`. Running services return when Docker starts; stopped or removed services need `prod:up`. Named volumes keep databases, statements, conversations, charts and queue across stop, down, rebuild and reboot. Keep `.env.lan.local` separately if replacing the checkout. **Volumes are not backups**; back up the private file and stopped volumes yourself. Never prune them.
+Use `vendor/bin/castor` with `prod:ps`, `prod:logs`, `prod:restart`, `prod:stop` or `prod:down`. Running services return when Docker starts; stopped or removed services need `prod:up`. Named volumes keep databases, statements, conversations, charts and queue across stop, down, rebuild and reboot. Keep `.env.lan.local` separately if replacing the checkout. **Volumes are not backups**: turn on [daily backups](#daily-backups) and keep a copy of the private file yourself. Never prune the volumes.
+
+### Daily backups
+
+The application can upload one archive a day to a private Google Cloud Storage bucket. This is off until both settings are in `.env.lan.local`:
+
+```sh
+BACKUP_BUCKET=your-bucket-name
+BACKUP_KEY_FILE=/absolute/path/to/service-account-key.json
+```
+
+1. Create a bucket for these backups only, with uniform access and without public access.
+2. Create a service account and give it the role **Storage Object User** on this bucket only. It needs `storage.objects.create`, `get`, `list` and `delete`, nothing else.
+3. Save its JSON key outside the checkout, readable for user ID 1000. Only the worker container gets the file, read-only.
+4. Run `vendor/bin/castor prod:up`. The first backup starts within five minutes. **Settings** shows the last backup and the last error.
+
+A day (UTC) has one backup. After an error the application tries again half an hour later. It keeps the archives of the last 14 days that have one, however long ago these days are. Google encrypts the stored archives, but the application does not: anyone who can read the bucket can read your finances.
+
+| In the archive | Not in the archive |
+|---|---|
+| Accounts and all finance databases | `.env.lan.local` with every key and token |
+| Imported statement files | The backup key file |
+| Conversations, files attached to them, charts and reports | The import queue, exports for scripts, logs and caches |
+| What the assistant remembered, and its settings | Your own statement folder |
+
+### Restore a backup
+
+Restore only into new, empty volumes, for example on a new computer. These commands refuse a volume that already has files. They need `jq` and Docker.
+
+1. Download the archive in the Google Cloud console. Unpack and verify it; the last command prints nothing when every file is intact:
+
+   ```sh
+   mkdir -m 700 restore
+   tar -xzf personal-finance-DATE.tar.gz -C restore
+   cd restore
+   jq -r '.version' manifest.json
+   jq -r '.files[] | "\(.sha256)  \(.path)"' manifest.json | sha256sum --check --quiet
+   ```
+
+2. Fill the volumes, still in that folder. Docker Compose later warns that it did not create them; that is expected.
+
+   ```sh
+   for folder in */; do
+     docker run --rm -v "$PWD/$folder:/from:ro" -v "personal-finance-prod_${folder%/}:/to" busybox \
+       sh -c 'if [ "$(ls -A /to)" ]; then echo "Not empty, nothing copied"; exit 1; fi; cp -a /from/. /to/ && chown -R 1000:1000 /to' || break
+   done
+   ```
+
+3. In the checkout, use the version from the manifest or a newer one. Put back your copy of `.env.lan.local`, or let the next command create a new one and fill it in as in the first installation.
+4. Run `vendor/bin/castor prod:up`, log in with your old password and compare your statements and conversations. Then delete the `restore` folder.
+
+With a new `.env.lan.local` you must set again: the addresses, `JEV_API_KEY`, the local model, the statement folder and the two backup settings. It has a new `FINANCE_MCP_TOKEN`, which Hatfield in a terminal needs too. The queue is not restored. Retry a statement that shows "in progress". One that shows "queued" cannot be continued, deleted or uploaded again. Between steps 1 and 2, `sqlite3 app_data/tenants/1.db "UPDATE statement SET processing_status = 'running' WHERE processing_status = 'queued'"` makes it retryable.
 
 ## Manage finances from Hatfield in a terminal (local development)
 

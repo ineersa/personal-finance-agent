@@ -10,6 +10,20 @@
         {{ form_row(form.moneyLocale) }}
         <button class="btn btn-primary" type="submit">Save preferences</button>
     {{ form_end(form) }}
+    <section class="import-summary" id="backups">
+        <h2>Backups</h2>
+        {% if not backup.enabled %}
+            <p>Backups are off. The README explains how to turn them on.</p>
+        {% else %}
+            {% if backup.success %}
+                <p>Last backup: <strong>{{ backup.success.at|date('Y-m-d H:i', 'UTC') }} UTC</strong>, {{ (backup.success.bytes / 1048576)|number_format(1) }} MB.</p>
+            {% else %}
+                <p>No backup yet. The first one starts a few minutes after the application.</p>
+            {% endif %}
+            {% if backup.stale %}<p class="import-error" role="alert">The last backup is more than two days old.</p>{% endif %}
+            {% if backup.error %}<p class="import-error" role="alert">Last error, {{ backup.error.at|date('Y-m-d H:i', 'UTC') }} UTC: {{ backup.error.message }}</p>{% endif %}
+        {% endif %}
+    </section>
     {% if canResetDemo %}
         <section class="import-summary demo-reset-settings">
             <h2>Restore the local demo</h2>
