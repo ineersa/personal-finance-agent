@@ -47,7 +47,7 @@ final readonly class ImportFailureListener
                         }
                         $statement->processingStatus = ProcessingStatus::Failed;
                         $statement->processingError = $error;
-                        $this->updates->publish($owner, $statement, []);
+                        $this->updates->publish($owner, $statement, 0);
 
                         return;
                     }

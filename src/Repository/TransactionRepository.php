@@ -25,6 +25,11 @@ final readonly class TransactionRepository
         return $this->entityManager->find(Transaction::class, $id);
     }
 
+    public function countDrafts(Statement $statement): int
+    {
+        return $this->entityManager->getRepository(Transaction::class)->count(['statement' => $statement, 'isDraft' => true]);
+    }
+
     /** @return list<Transaction> */
     public function draftsForStatement(Statement $statement): array
     {

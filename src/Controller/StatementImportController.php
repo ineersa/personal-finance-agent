@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Controller\Admin\TransactionCrudController;
 use App\Entity\User;
 use App\Enum\ProcessingStatus;
 use App\Finance\Entity\Source;
+use App\Form\StatementWorkflowType;
 use App\Import\ImportException;
 use App\Import\StatementFormat;
 use App\Import\StatementUpload;
@@ -21,7 +21,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,8 +33,6 @@ use Symfony\UX\Turbo\TurboBundle;
 #[IsGranted(FinanceRecordVoter::ACCESS)]
 final class StatementImportController extends AbstractController
 {
-    private const string DRAFT_DELETE_TOKEN_ID = 'ea-delete-'.TransactionCrudController::class;
-
     #[AdminRoute('/statement-upload', name: 'statement_upload', options: ['methods' => ['GET', 'POST']])]
     public function upload(Request $request, #[CurrentUser] User $owner, SourceRepository $sources, StatementUpload $uploads, #[Autowire('%env(JEV_BASE_URL)%')] string $providerUrl): Response
     {
@@ -66,10 +63,7 @@ final class StatementImportController extends AbstractController
     public function processing(int $id, Request $request, #[CurrentUser] User $owner, StatementRepository $statements, TransactionRepository $transactions, StatementUpload $uploads): Response
     {
         $statement = $statements->find($id) ?? throw $this->createNotFoundException();
-        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'statement-workflow-'.$id])
-            ->add('retry', SubmitType::class)
-            ->add('approve', SubmitType::class)
-            ->getForm();
+        $form = $this->createForm(StatementWorkflowType::class, null, ['csrf_token_id' => StatementWorkflowType::tokenId($id)]);
         $form->handleRequest($request);
         $retry = $form->get('retry');
         $approve = $form->get('approve');
@@ -83,9 +77,9 @@ final class StatementImportController extends AbstractController
 
             return $this->redirectToRoute('admin_statement_processing', ['id' => $id]);
         }
-        $drafts = $transactions->draftsForStatement($statement);
         $approvalErrors = [];
         if ($form->isSubmitted() && $form->isValid() && $approve instanceof ClickableInterface && $approve->isClicked() && ProcessingStatus::Completed === $statement->processingStatus) {
+            $drafts = $transactions->draftsForStatement($statement);
             $approvalErrors = $uploads->approve($statement, $drafts);
             if ([] === $approvalErrors) {
                 $this->addFlash('success', [] === $drafts ? 'No drafts remain for approval.' : 'Statement draft approved.');
@@ -95,17 +89,18 @@ final class StatementImportController extends AbstractController
             $form->addError(new FormError('Nothing was approved. Correct the draft fields listed below, then approve again.'));
         }
 
+        $summary = ['statement' => $statement, 'draftCount' => $transactions->countDrafts($statement)];
         if ($request->isMethod(Request::METHOD_GET) && TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
             $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
             $response = \in_array($statement->processingStatus, [ProcessingStatus::Completed, ProcessingStatus::Failed], true)
-                ? $this->render('statement/update.stream.html.twig', ['statement' => $statement, 'drafts' => $drafts, 'moneyLocale' => $owner->getMoneyLocale()])
+                ? $this->render('statement/update.stream.html.twig', $summary)
                 : new Response(status: Response::HTTP_NO_CONTENT);
             $response->headers->set('Cache-Control', 'no-store, private');
 
             return $response;
         }
 
-        $response = $this->render('statement/processing.html.twig', ['statement' => $statement, 'drafts' => $drafts, 'workflowForm' => $form, 'draftDeleteTokenId' => self::DRAFT_DELETE_TOKEN_ID, 'approvalErrors' => $approvalErrors, 'moneyLocale' => $owner->getMoneyLocale()]);
+        $response = $this->render('statement/processing.html.twig', $summary + ['workflowForm' => $form, 'approvalErrors' => $approvalErrors]);
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
