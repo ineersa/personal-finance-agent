@@ -35,7 +35,8 @@ final class PdfImportTest extends FinanceNetworkBrowserTest
         }
         $this->createdArtifactUrl = $page->url();
         $page->locator('[data-processing-status]:is([data-status="completed"],[data-status="failed"])')->waitFor(['timeout' => 180000]);
-        self::assertSame(\count($csv), $page->locator('[data-draft-results] tbody tr')->count());
+        $page->getByRole('link', ['name' => 'View drafts'])->click();
+        self::assertSame(\count($csv), $page->locator('tbody tr[data-id]')->count());
         $this->deleteRecord($this->url.'/home/statement/'.basename($this->createdArtifactUrl));
         $this->createdArtifactUrl = null;
     }

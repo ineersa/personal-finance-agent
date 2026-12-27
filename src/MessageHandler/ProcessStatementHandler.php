@@ -58,7 +58,7 @@ final readonly class ProcessStatementHandler
                 return;
             }
             $statement->processingStatus = ProcessingStatus::Running;
-            $drafts = [];
+            $draftCount = 0;
             try {
                 if (null === $statement->source->currency) {
                     throw new ImportException('The source currency is missing.');
@@ -110,6 +110,7 @@ final readonly class ProcessStatementHandler
                 $statement->processingError = null;
                 $statement->processedAt = new \DateTimeImmutable();
                 $em->flush();
+                $draftCount = \count($rows);
             } catch (\Throwable $error) {
                 $safeError = $error instanceof ImportException ? $error->getMessage() : 'Processing failed. No draft results were accepted. Retry after checking storage, source configuration and provider availability.';
                 if (!$statements->transition($message->statementId, $statement->storedFilename, ProcessingStatus::Running, ProcessingStatus::Failed, $safeError)) {
@@ -119,14 +120,7 @@ final readonly class ProcessStatementHandler
                 $statement->processingError = $safeError;
                 // Do not log exception chains: provider/storage exceptions can expose personal data.
             }
-            if (ProcessingStatus::Completed === $statement->processingStatus) {
-                try {
-                    $drafts = $em->getRepository(Transaction::class)->findBy(['statement' => $statement, 'isDraft' => true], ['id' => 'ASC']);
-                } catch (\Throwable) {
-                    return;
-                }
-            }
-            $this->updates->publish($owner, $statement, $drafts);
+            $this->updates->publish($owner, $statement, $draftCount);
         } finally {
             $this->tenants->release($em);
         }

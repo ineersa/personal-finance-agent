@@ -1,0 +1,21 @@
+{% extends '@EasyAdmin/crud/index.html.twig' %}
+{% form_theme workflowForm with ['@EasyAdmin/crud/form_theme.html.twig'] only %}
+
+{% block content_title %}Drafts · {{ statement.originalFilename }} ({{ draftCount }}){% endblock %}
+
+{% block global_actions %}
+    <div class="global-actions">
+        <a class="btn btn-secondary" href="{{ path('admin_statement_processing', {id: statement.id}) }}">Back to processing</a>
+        {% if draftCount > 0 %}
+            {{ form_start(workflowForm) }}
+                {{ form_widget(workflowForm._token) }}
+                {{ form_widget(workflowForm.approve, {attr: {class: 'btn btn-primary'}}) }}
+            {{ form_end(workflowForm, {render_rest: false}) }}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block main %}
+    <p>{{ statement.source.name }} · Approval includes all {{ draftCount }} remaining drafts, including hidden rows and other pages.</p>
+    {{ parent() }}
+{% endblock %}
