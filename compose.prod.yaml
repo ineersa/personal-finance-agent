@@ -140,10 +140,12 @@ services:
     restart: "${FINANCE_RESTART_POLICY:-no}"
     environment:
       # In-memory only: saved state is the source of truth, so chat updates are never written to disk.
+      # Reload publishes the entire rendered chat as one form-encoded request (hub default: 1 MiB).
       MERCURE_EXTRA_DIRECTIVES: |
         transport local
         cookie_name mercure_access_token
         heartbeat 2s
+        max_request_body_size 8MiB
       GLOBAL_OPTIONS: |
         servers {
           trusted_proxies static private_ranges
