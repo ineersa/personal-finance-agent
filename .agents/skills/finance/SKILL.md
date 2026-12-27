@@ -10,7 +10,7 @@ Ask before deleting anything the owner did not explicitly ask to delete.
 
 - A question about money: follow the steps below.
 - Before you correct drafts, categorize or judge a transfer, read the owner's facts: `SELECT text, source_id FROM rule` and the source's `description`.
-- Importing a statement, reviewing drafts, or changing categories in bulk: read [imports.md](imports.md).
+- Importing a statement, reviewing drafts, or correcting categories, meaning or recurrence: read [imports.md](imports.md).
 
 ## From question to checked answer
 

@@ -96,6 +96,13 @@ final readonly class TransactionTools
         }
         $this->entityManager->flush();
 
+        if (null !== $meaning || null !== $recurrence) {
+            $this->entityManager->refresh($row);
+            if ((null !== $meaning && $row->meaning !== $meaning) || (null !== $recurrence && $row->recurrence !== $recurrence)) {
+                throw new ToolCallException('Stored classification differs from the requested edit. Check the transaction before making further changes.');
+            }
+        }
+
         return $this->summary($row);
     }
 
@@ -113,6 +120,33 @@ final readonly class TransactionTools
         foreach ($rows as $row) {
             if ($row->category !== $category) {
                 $row->category = $category;
+                ++$changed;
+            }
+        }
+        $this->entityManager->flush();
+
+        return ['changed' => $changed];
+    }
+
+    /**
+     * @param list<int> $transactionIds
+     *
+     * @return array<string,int>
+     */
+    #[McpTool(name: 'set_transaction_classification', description: 'Set meaning, recurrence or both atomically on 1–50 distinct completed drafts or approved transactions. Omitted fields stay unchanged. Returns count actually changed.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    public function classify(#[Schema(items: ['type' => 'integer'], minItems: 1, maxItems: self::LIMIT, uniqueItems: true)] array $transactionIds, ?TransactionMeaning $meaning = null, ?RecurrenceKind $recurrence = null): array
+    {
+        if (null === $meaning && null === $recurrence) {
+            throw new ToolCallException('Supply meaning, recurrence or both.');
+        }
+        $rows = array_map($this->transaction(...), $transactionIds);
+        $changed = 0;
+        foreach ($rows as $row) {
+            $newMeaning = $meaning ?? $row->meaning;
+            $newRecurrence = $recurrence ?? $row->recurrence;
+            if ($row->meaning !== $newMeaning || $row->recurrence !== $newRecurrence) {
+                $row->meaning = $newMeaning;
+                $row->recurrence = $newRecurrence;
                 ++$changed;
             }
         }

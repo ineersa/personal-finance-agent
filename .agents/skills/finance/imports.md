@@ -10,6 +10,10 @@ A statement deletion removes its private copy and all linked transactions, not t
 4. Get that statement's drafts with `search_transactions`, following every truncated page. Look up earlier records, such as the purchase of a refund, with `read_sql`. Show drafts and flag uncertain dates, amounts, direction, category, meaning and recurrence. Apply agreed corrections, then show the revised summary.
 5. Approve only after explicit owner confirmation. If validation fails, correct the reported fields and confirm again. Summarize approved count and outstanding issues.
 
+## Correcting transactions
+
+For one row use `edit_transaction` with `transactionId`. For a group of drafts from completed imports or approved transactions, show examples and get agreement first. Use `set_transaction_classification` with `transactionIds` (1–50 distinct IDs per call). Supply `meaning`, `recurrence` or both, using the exact values listed by `read_sql`. Omit fields to keep them; `unknown` sets a value. Each batch is atomic and `changed` counts rows, not fields. Verify the stored values by ID with `read_sql` before reporting success, including drafts when relevant.
+
 ## Categories and history
 
 After adding a category or before removing one, review relevant transactions in batches. Use your own judgment, not Jev. Show proposed groups and examples, ask the owner to agree, then use the bulk category tool per group. Verify and report changed counts. Move or clear all references, including drafts, before deleting a category.
