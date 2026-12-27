@@ -41,6 +41,11 @@ final readonly class TransactionTools
         .'Group amounts by currency. Never total a truncated result.';
     private const int LIMIT = 50;
     private const string DATE = 'Y-m-d';
+    // Parameter-level schemas would still advertise the PHP default (null) to clients.
+    private const array CLASSIFICATION = [
+        'meaning' => ['type' => 'string', 'enum' => [TransactionMeaning::Expense->value, TransactionMeaning::Income->value, TransactionMeaning::Refund->value, TransactionMeaning::OwnAccountTransfer->value, TransactionMeaning::CreditCardPayment->value, TransactionMeaning::Unknown->value]],
+        'recurrence' => ['type' => 'string', 'enum' => [RecurrenceKind::RecurringBill->value, RecurrenceKind::Subscription->value, RecurrenceKind::OtherRecurring->value, RecurrenceKind::NonRecurring->value, RecurrenceKind::Unknown->value]],
+    ];
 
     public function __construct(private EntityManagerInterface $entityManager, private TransactionRepository $transactions, private SourceRepository $sources, private CategoryRepository $categories, private Security $security, private ValidatorInterface $validator, private ReadOnlyQuery $query)
     {
@@ -68,9 +73,27 @@ final readonly class TransactionTools
     }
 
     /** @return array<string,mixed> */
-    #[McpTool(name: 'edit_transaction', description: 'Edit supplied draft or approved fields. Use YYYY-MM-DD date, decimal string amount, uppercase currency. To clear a category use set_transaction_category.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    #[McpTool(name: 'edit_transaction', description: 'Edit one draft or approved transaction. For meaning and recurrence pass enum strings, never null; omit unchanged fields. Use YYYY-MM-DD date, decimal string amount, uppercase currency. To clear a category use set_transaction_category.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    #[Schema(definition: [
+        'type' => 'object',
+        'required' => ['transactionId'],
+        'properties' => [
+            'transactionId' => ['type' => 'integer'],
+            'date' => ['type' => ['string', 'null']],
+            'amount' => ['type' => ['string', 'null']],
+            'currency' => ['type' => ['string', 'null']],
+            'direction' => ['type' => ['string', 'null'], 'enum' => [Direction::Credit->value, Direction::Debit->value, null]],
+            'description' => ['type' => ['string', 'null']],
+            'sourceId' => ['type' => ['integer', 'null']],
+            'categoryId' => ['type' => ['integer', 'null']],
+            ...self::CLASSIFICATION,
+        ],
+    ])]
     public function edit(int $transactionId, ?string $date = null, ?string $amount = null, ?string $currency = null, ?Direction $direction = null, ?string $description = null, ?int $sourceId = null, ?int $categoryId = null, ?TransactionMeaning $meaning = null, ?RecurrenceKind $recurrence = null): array
     {
+        if (null === ($date ?? $amount ?? $currency ?? $direction ?? $description ?? $sourceId ?? $categoryId ?? $meaning ?? $recurrence)) {
+            throw new ToolCallException('Supply at least one field to edit.');
+        }
         $row = $this->transaction($transactionId);
         $source = null === $sourceId ? $row->source : ($this->sources->find($sourceId) ?? throw new ToolCallException('sourceId: select an existing source.'));
         $category = null === $categoryId ? $row->category : $this->category($categoryId);
@@ -133,8 +156,16 @@ final readonly class TransactionTools
      *
      * @return array<string,int>
      */
-    #[McpTool(name: 'set_transaction_classification', description: 'Set meaning, recurrence or both atomically on 1–50 distinct completed drafts or approved transactions. Omitted fields stay unchanged. Returns count actually changed.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
-    public function classify(#[Schema(items: ['type' => 'integer'], minItems: 1, maxItems: self::LIMIT, uniqueItems: true)] array $transactionIds, ?TransactionMeaning $meaning = null, ?RecurrenceKind $recurrence = null): array
+    #[McpTool(name: 'set_transaction_classification', description: 'Set meaning, recurrence or both atomically on 1–50 distinct completed drafts or approved transactions. Pass enum strings, never null. Omit unchanged fields. Returns count actually changed.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true))]
+    #[Schema(definition: [
+        'type' => 'object',
+        'required' => ['transactionIds'],
+        'properties' => [
+            'transactionIds' => ['type' => 'array', 'items' => ['type' => 'integer'], 'minItems' => 1, 'maxItems' => self::LIMIT, 'uniqueItems' => true],
+            ...self::CLASSIFICATION,
+        ],
+    ])]
+    public function classify(array $transactionIds, ?TransactionMeaning $meaning = null, ?RecurrenceKind $recurrence = null): array
     {
         if (null === $meaning && null === $recurrence) {
             throw new ToolCallException('Supply meaning, recurrence or both.');
