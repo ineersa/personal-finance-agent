@@ -6,6 +6,8 @@ namespace App\Tests\Live;
 
 use App\Enum\InstrumentKind;
 use App\Enum\ProcessingStatus;
+use App\Enum\RecurrenceKind;
+use App\Enum\TransactionMeaning;
 use App\Tests\Support\FinanceNetworkBrowserTest;
 use Mcp\Client;
 use Mcp\Client\Transport\HttpTransport;
@@ -76,7 +78,21 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         self::assertFalse($drafts['truncated']);
         $ids = array_column($drafts['transactions'], 'id');
         self::assertNotEmpty($ids);
+        $expense = TransactionMeaning::Expense->value;
+        $bill = RecurrenceKind::RecurringBill->value;
+        $edited = $call('edit_transaction', ['transactionId' => $ids[0], 'meaning' => $expense, 'recurrence' => $bill]);
+        self::assertSame([$expense, $bill], [$edited['meaning'], $edited['recurrence']]);
+        self::assertSame([[$expense, $bill, 1]], $call('read_sql', ['sql' => 'SELECT meaning, recurrence, is_draft FROM financial_transaction WHERE id = '.$ids[0]])['rows']);
         self::assertSame(\count($ids), $call('approve_statement', ['statementId' => $statement['id']])['approved']);
+        $pair = [$ids[0], $ids[1]];
+        $read = ['sql' => 'SELECT meaning, recurrence, is_draft FROM financial_transaction WHERE id IN ('.implode(',', $pair).') ORDER BY id'];
+        $refund = TransactionMeaning::Refund->value;
+        $once = RecurrenceKind::NonRecurring->value;
+        self::assertSame(2, $call('set_transaction_classification', ['transactionIds' => $pair, 'meaning' => $refund, 'recurrence' => $once])['changed']);
+        self::assertSame([[$refund, $once, 0], [$refund, $once, 0]], $call('read_sql', $read)['rows']);
+        self::assertSame(2, $call('set_transaction_classification', ['transactionIds' => $pair, 'recurrence' => $bill])['changed']);
+        self::assertSame([[$refund, $bill, 0], [$refund, $bill, 0]], $call('read_sql', $read)['rows']);
+
         // Create only after classification so the canonical Jev category options stay unchanged.
         $category = $call('create_category', ['name' => 'MCP category '.$suffix]);
         self::assertSame(\count($ids), $call('set_transaction_category', ['transactionIds' => $ids, 'categoryId' => $category['id']])['changed']);
