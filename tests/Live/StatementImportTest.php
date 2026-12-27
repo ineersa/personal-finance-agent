@@ -71,7 +71,12 @@ final class StatementImportTest extends FinanceNetworkBrowserTest
         $page->goto($url.'/home/transaction');
         self::assertSame($approvedRows, $page->locator('tbody')->textContent(), 'Drafts must not change approved transactions.');
         $page->goto($processingUrl);
-        $page->getByRole('button', ['name' => 'Approve draft', 'exact' => true])->click();
+        $page->getByRole('combobox', ['name' => 'Sort by', 'exact' => true])->selectOption(['label' => 'Category · A–Z']);
+        $page->getByRole('combobox', ['name' => 'Category', 'exact' => true])->selectOption(['label' => 'Groceries']);
+        $visibleRows = $page->locator('[data-draft-results] tbody tr:visible');
+        self::assertSame(1, $visibleRows->filter(['hasText' => 'Reviewed October transaction'])->count());
+        self::assertLessThan($rows->count(), $visibleRows->count());
+        $page->getByRole('button', ['name' => 'Approve all drafts', 'exact' => true])->click();
         $page->waitForURL('**/home/statement');
         $page->getByText('Statement draft approved.', ['exact' => true])->waitFor();
         $page->goto($processingUrl);

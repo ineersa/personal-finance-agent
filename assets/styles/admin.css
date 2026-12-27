@@ -14,6 +14,10 @@
 .import-drafts { min-width: 0; }
 .import-drafts h3 { font-size: 1.2rem; margin: 0 0 .75rem; }
 .import-drafts > p { color: #a2a2aa; margin-bottom: 1.25rem; max-width: 75ch; }
+.draft-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.draft-controls label { display: flex; align-items: center; gap: .5rem; }
+.draft-controls select { padding: .45rem .75rem; border: 1px solid #444449; border-radius: 8px; color: #ededee; background: #222225; color-scheme: dark; }
+.draft-controls select:focus-visible { outline: 2px solid #b9edd1; outline-offset: 2px; }
 .import-table { border: 1px solid #444449; border-radius: 12px; overflow-x: auto; }
 .import-table table { margin-bottom: 0; min-width: 960px; }
 .import-table th, .import-table td { padding: .9rem 1rem; vertical-align: top; }
