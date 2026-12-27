@@ -11,7 +11,9 @@ use App\Enum\TransactionMeaning;
 use App\Tests\Support\FinanceNetworkBrowserTest;
 use Mcp\Client;
 use Mcp\Client\Transport\HttpTransport;
+use Mcp\Exception\RequestException;
 use Mcp\Schema\Enum\ProtocolVersion;
+use Mcp\Schema\JsonRpc\Error;
 use Nyholm\Psr7\Response;
 use Playwright\API\APIRequestContextInterface;
 use Psr\Http\Client\ClientInterface;
@@ -51,7 +53,14 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         $headers = ['Host' => $host, 'Authorization' => 'Bearer browser-'.explode('.', $host)[0]];
         $client = Client::builder()->setClientInfo('finance-browser', '1')->setProtocolVersion(ProtocolVersion::latestHandshake())->build();
         $client->connect(new HttpTransport('http://'.getenv('FINANCE_PROXY_IP').'/mcp', $headers, $http));
-        $descriptions = array_column($client->listTools()->tools, 'description', 'name');
+        $tools = $client->listTools()->tools;
+        $descriptions = array_column($tools, 'description', 'name');
+        $schemas = array_column($tools, 'inputSchema', 'name');
+        foreach (['edit_transaction', 'set_transaction_classification'] as $name) {
+            $properties = $schemas[$name]['properties'];
+            self::assertSame(['type' => 'string', 'enum' => array_column(TransactionMeaning::cases(), 'value')], $properties['meaning']);
+            self::assertSame(['type' => 'string', 'enum' => array_column(RecurrenceKind::cases(), 'value')], $properties['recurrence']);
+        }
         self::assertArrayHasKey('upload_statement', $descriptions);
         $call = static function (string $name, array $arguments) use ($client): array {
             $result = $client->callTool($name, $arguments);
@@ -78,11 +87,20 @@ final class FinanceMcpTest extends FinanceNetworkBrowserTest
         self::assertFalse($drafts['truncated']);
         $ids = array_column($drafts['transactions'], 'id');
         self::assertNotEmpty($ids);
+        $draft = $drafts['transactions'][0];
+        $readDraft = ['sql' => 'SELECT meaning, recurrence, is_draft FROM financial_transaction WHERE id = '.$ids[0]];
+        try {
+            $client->callTool('edit_transaction', ['transactionId' => $ids[0], 'meaning' => null, 'recurrence' => null]);
+            self::fail('Explicit null classifications must not be accepted as an edit.');
+        } catch (RequestException $error) {
+            self::assertSame(Error::INVALID_PARAMS, $error->getCode());
+        }
+        self::assertSame([[$draft['meaning'], $draft['recurrence'], 1]], $call('read_sql', $readDraft)['rows']);
         $expense = TransactionMeaning::Expense->value;
         $bill = RecurrenceKind::RecurringBill->value;
         $edited = $call('edit_transaction', ['transactionId' => $ids[0], 'meaning' => $expense, 'recurrence' => $bill]);
         self::assertSame([$expense, $bill], [$edited['meaning'], $edited['recurrence']]);
-        self::assertSame([[$expense, $bill, 1]], $call('read_sql', ['sql' => 'SELECT meaning, recurrence, is_draft FROM financial_transaction WHERE id = '.$ids[0]])['rows']);
+        self::assertSame([[$expense, $bill, 1]], $call('read_sql', $readDraft)['rows']);
         self::assertSame(\count($ids), $call('approve_statement', ['statementId' => $statement['id']])['approved']);
         $pair = [$ids[0], $ids[1]];
         $read = ['sql' => 'SELECT meaning, recurrence, is_draft FROM financial_transaction WHERE id IN ('.implode(',', $pair).') ORDER BY id'];

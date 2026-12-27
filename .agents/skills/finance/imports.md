@@ -12,7 +12,7 @@ A statement deletion removes its private copy and all linked transactions, not t
 
 ## Correcting transactions
 
-For one row use `edit_transaction` with `transactionId`. For a group of drafts from completed imports or approved transactions, show examples and get agreement first. Use `set_transaction_classification` with `transactionIds` (1–50 distinct IDs per call). Supply `meaning`, `recurrence` or both, using the exact values listed by `read_sql`. Omit fields to keep them; `unknown` sets a value. Each batch is atomic and `changed` counts rows, not fields. Verify the stored values by ID with `read_sql` before reporting success, including drafts when relevant.
+For one row use `edit_transaction` with `transactionId`. For a group of drafts from completed imports or approved transactions, show examples and get agreement first. Use `set_transaction_classification` with `transactionIds` (1–50 distinct IDs per call). Send `meaning`, `recurrence` or both as exact strings from `read_sql`, e.g. `{"meaning":"expense","recurrence":"recurring_bill"}`. Never send null. Omit unchanged fields; `unknown` sets a value. Each batch is atomic and `changed` counts rows, not fields. Verify the stored values by ID with `read_sql` before reporting success, including drafts when relevant.
 
 ## Categories and history
 
