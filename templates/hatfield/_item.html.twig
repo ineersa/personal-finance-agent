@@ -7,6 +7,15 @@
         {%- if message.images %}<ul class="chat-images">{% for number, file in message.images %}{% set url = path(constant('App\\Controller\\HatfieldController::IMAGE_ROUTE'), {id: chat_id, file: file}) %}<li><a href="{{ url }}" target="_blank" rel="noopener"><img src="{{ url }}" alt="Image #{{ number }}"></a></li>{% endfor %}</ul>{% endif -%}
         {%- if message.text %}<p>{{ message.text }}</p>{% endif -%}
     </div>
+{% elseif item.kind == constant(handler ~ 'THINKING') %}
+    {% if item.text|trim is not empty %}
+        <div id="{{ id }}">
+            <details class="chat-tool chat-thinking">
+                <summary><span class="chat-tool-indicator" aria-hidden="true">·</span>Thinking <span class="chat-tool-chevron" aria-hidden="true">›</span></summary>
+                <pre id="{{ id }}-text">{{ item.text }}</pre>
+            </details>
+        </div>
+    {% endif %}
 {% elseif item.kind == constant(handler ~ 'ASSISTANT') %}
     <div class="chat-reply" id="{{ id }}"{{ item.text|trim is empty ? ' hidden' }}><div class="chat-answer chat-markdown">{{ item.text|markdown_to_html|sanitize_html('app.chat') }}</div></div>
 {% elseif item.kind == constant(handler ~ 'NOTICE') %}
