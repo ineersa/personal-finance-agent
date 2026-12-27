@@ -39,9 +39,15 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
     {
         $page = $this->visit(self::CHAT);
         $this->ask(self::QUESTION);
+        $thinking = $page->locator('.chat-thinking')->first();
+        $thinking->waitFor();
+        self::assertNull($thinking->getAttribute('open'));
+        $thinking->locator('summary')->press('Enter');
         $page->locator('.chat-chart-link, '.self::FAILED)->first()->waitFor(['timeout' => 120000]);
         $page->locator('[data-chat-send]:not([disabled])')->waitFor(['timeout' => 120000]);
         self::assertSame(0, $page->locator(self::FAILED)->count(), 'The reply failed. If a recording is missing, the log of the model service names it.');
+        self::assertTrue($thinking->locator('pre')->isVisible());
+        self::assertTrue('' !== trim((string) $thinking->locator('pre')->textContent()));
         $src = (string) $page->locator('.chat-chart-panel iframe')->getAttribute('src');
         $page->frameLocator('.chat-chart-panel iframe')->locator('svg path[class$="-bar"]')->first()->waitFor();
 
@@ -59,6 +65,8 @@ final class HatfieldChatTest extends FinanceNetworkBrowserTest
         $page->reload();
         $page->getByText(self::QUESTION, ['exact' => true])->waitFor();
         $page->locator('.chat-chart-link')->waitFor();
+        $thinking->waitFor();
+        self::assertNull($thinking->getAttribute('open'));
         self::assertSame($src, $page->locator('.chat-chart-panel iframe')->getAttribute('src'));
 
         $page->locator('[data-chat-send]:not([disabled])')->waitFor();

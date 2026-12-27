@@ -2,7 +2,11 @@
     <turbo-stream action="update" target="hatfield-messages-{{ chat_id }}"><template>{% for key, item in items %}{{ include('hatfield/_item.html.twig') }}{% endfor %}</template></turbo-stream>
 {% else %}
     {% for key, item in items|default({}) %}
-        <turbo-stream action="{{ replace|default(false) ? 'replace' : 'append' }}" target="hatfield-{{ replace|default(false) ? chat_id ~ '-' ~ key : 'messages-' ~ chat_id }}"><template>{{ include('hatfield/_item.html.twig') }}</template></turbo-stream>
+        {% if replace|default(false) and item.kind == constant('App\\MessageHandler\\HatfieldHandler::THINKING') %}
+            <turbo-stream action="update" target="hatfield-{{ chat_id }}-{{ key }}-text"><template>{{ item.text }}</template></turbo-stream>
+        {% else %}
+            <turbo-stream action="{{ replace|default(false) ? 'replace' : 'append' }}" target="hatfield-{{ replace|default(false) ? chat_id ~ '-' ~ key : 'messages-' ~ chat_id }}"><template>{{ include('hatfield/_item.html.twig') }}</template></turbo-stream>
+        {% endif %}
     {% endfor %}
 {% endif %}
 {% if status is defined %}

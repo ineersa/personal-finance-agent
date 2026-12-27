@@ -52,6 +52,7 @@ final readonly class HatfieldHandler
 {
     public const string USER = 'user';
     public const string ASSISTANT = 'assistant';
+    public const string THINKING = 'thinking';
     public const string TOOL = 'tool';
     public const string NOTICE = 'notice';
     public const string LOADING = 'loading';
@@ -108,9 +109,6 @@ final readonly class HatfieldHandler
                 if (null !== $follow) {
                     $follow($update);
 
-                    return;
-                }
-                if ($update instanceof AgentThoughtChunk) {
                     return;
                 }
                 if ($update instanceof AgentMessageChunk) {
@@ -199,7 +197,7 @@ final readonly class HatfieldHandler
         /** @param Item $item */
         $show = function (string $key, array $item) use ($chat, $prefix, &$shown, &$waiting): void {
             // Appending an ID that is already last replaces it. A tool call has the same ID in a page reloaded mid-reply.
-            $this->publish($chat, ['items' => [(self::TOOL === $item['kind'] ? '' : $prefix).$key => $item], 'replace' => self::TOOL === $item['kind'] && isset($shown[$key])]);
+            $this->publish($chat, ['items' => [(self::TOOL === $item['kind'] ? '' : $prefix).$key => $item], 'replace' => self::ASSISTANT !== $item['kind'] && isset($shown[$key])]);
             $shown[$key] = true;
             $waiting = null;
         };
@@ -356,21 +354,27 @@ final readonly class HatfieldHandler
      */
     private function apply(array &$items, SessionUpdate $update): ?string
     {
-        if ($update instanceof UserMessageChunk || $update instanceof AgentMessageChunk) {
-            $kind = $update instanceof UserMessageChunk ? self::USER : self::ASSISTANT;
+        if ($update instanceof UserMessageChunk || $update instanceof AgentMessageChunk || $update instanceof AgentThoughtChunk) {
+            $kind = match (true) {
+                $update instanceof UserMessageChunk => self::USER,
+                $update instanceof AgentThoughtChunk => self::THINKING,
+                default => self::ASSISTANT,
+            };
+            $text = $update->content instanceof Text ? $update->content->text : '';
+            if (self::THINKING === $kind && '' === $text) {
+                return null;
+            }
             $key = array_key_last($items);
             if (null === $key || self::USER === $kind || $items[$key]['kind'] !== $kind) {
                 $key = 'message-'.\count($items);
                 $items[$key] = $this->item($kind);
             }
-            $items[$key]['text'] .= $update->content instanceof Text ? $update->content->text : '';
+            $items[$key]['text'] .= $text;
+            if (self::THINKING === $kind && '' === trim($items[$key]['text'])) {
+                return null;
+            }
 
             return $key;
-        }
-        $last = $items[array_key_last($items) ?? ''] ?? null;
-        if ($update instanceof AgentThoughtChunk && self::ASSISTANT === ($last['kind'] ?? null) && '' !== $last['text']) {
-            // The next text is another message: a background command ended during the reply.
-            $items['message-'.\count($items)] = $this->item(self::ASSISTANT);
         }
         if (!$update instanceof ToolCall && !$update instanceof ToolCallUpdate) {
             return null;

@@ -87,7 +87,7 @@ Hatfield answers the chat from its own container, with the finance tools, bash, 
 
 The owner can save rules: short lasting facts about their money, such as "Transfers to my savings account appear as QTX", for one source or for all. They manage them on a page or ask the chat, which saves, changes or deletes a rule only on request. Imports and the chat use the rules and the descriptions of the sources. See [ADR 0042](docs/adr/0042-owner-rules.md). Wishes about how to answer are kept in a private file next to the conversations.
 
-Show the answer as it is written, and tool calls in the order they happen. While the model thinks, show only that it does. Tool cards start collapsed and expand to escaped arguments and bounded results. Stop ends the running reply, also during an import. Several chats can reply at the same time. A reload loads the conversation from Hatfield and shows it; the application keeps no partial reply, run state or copy of the conversation.
+Show the answer as it is written, and tool calls in the order they happen. Group consecutive thinking text supplied by Hatfield into collapsed Thinking sections in conversation order. Let the owner expand or collapse them while the text streams without losing focus. On reload, show available thinking from history collapsed again. Tool cards start collapsed and expand to escaped arguments and bounded results. Stop ends the running reply, also during an import. Several chats can reply at the same time. A reload loads the conversation from Hatfield and shows it; the application keeps no partial reply, run state or copy of the conversation.
 
 ### Conversation history
 
