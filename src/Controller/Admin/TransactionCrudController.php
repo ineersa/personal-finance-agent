@@ -81,10 +81,10 @@ final class TransactionCrudController extends OwnedCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
+        $filters->add(ChoiceFilter::new('meaning')->setChoices(TransactionMeaning::cases()))
+            ->add(ChoiceFilter::new('recurrence')->setChoices(RecurrenceKind::cases()));
         if ($this->isDraftReview()) {
-            $filters->add(ChoiceFilter::new('meaning')->setChoices(TransactionMeaning::cases()))
-                ->add(ChoiceFilter::new('recurrence')->setChoices(RecurrenceKind::cases()))
-                ->add(ChoiceFilter::new('direction')->setChoices(Direction::cases()));
+            $filters->add(ChoiceFilter::new('direction')->setChoices(Direction::cases()));
         }
 
         return $filters
@@ -102,10 +102,8 @@ final class TransactionCrudController extends OwnedCrudController
         yield TextField::new('currency')->setRequired(true);
         yield ChoiceField::new('direction')->setChoices(['Credit' => Direction::Credit, 'Debit' => Direction::Debit])->setRequired(true);
         yield TextareaField::new('description')->setRequired(false)->setFormTypeOption('empty_data', '');
-        if (Crud::PAGE_INDEX !== $pageName || $this->isDraftReview()) {
-            yield ChoiceField::new('meaning');
-            yield ChoiceField::new('recurrence');
-        }
+        yield ChoiceField::new('meaning');
+        yield ChoiceField::new('recurrence');
         yield AssociationField::new('source')->setSortProperty('name')->renderAsNativeWidget()->setFormTypeOption('choice_label', 'name')
             ->setFormTypeOption('empty_data', static fn (FormInterface $form): never => throw new TransformationFailedException('A transaction source is required.'))
             ->setFormTypeOption('query_builder', fn (): QueryBuilder => $this->sources->query());
